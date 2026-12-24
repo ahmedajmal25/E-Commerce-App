@@ -132,6 +132,10 @@
     @apply px-4 py-2 bg-gray-900 text-white border border-gray-900 rounded-md hover:bg-gray-700 transition cursor-pointer;
   }
 
+  .nav-link {
+    @apply text-lg font-medium text-gray-900 hover:text-gray-600 transition;
+  }
+
   .flex-center {
     @apply flex items-center justify-center;
   }
@@ -158,6 +162,10 @@
 
   .update-item-btn {
     @apply px-4 py-2 bg-black text-white rounded-md hover:bg-gray-900 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
+  }
+
+  .field {
+    @apply w-full h-[42px] px-3 border border-gray-300 rounded-md bg-white outline-none focus:border-black focus:ring-1 focus:ring-black aria-invalid:border-red-500
   }
 
   .custom-overflow {

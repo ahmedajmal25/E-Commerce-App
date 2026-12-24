@@ -2,64 +2,67 @@ import ProductSection from "@/components/home/ProductSection";
 import ProductInfo from "@/components/productDetail/ProductInfo";
 import RatingProgressBar from "@/components/productDetail/RatingProgressBar";
 import ReviewCardContainer from "@/components/productDetail/ReviewCardContainer";
-import ReviewForm from "@/components/productDetail/ReviewForm";
-import Modal from "@/components/uiComponents/Modal";
-import { Star } from "lucide-react";
+import Stars from "@/components/store/Stars";
+import { getProduct, getProducts } from "@/lib/api";
 import React from "react";
 
-const ProductPage = () => {
+const LABELS = { 5: "Excellent", 4: "Very Good", 3: "Good", 2: "Fair", 1: "Poor" };
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { name, description } = await getProduct((await params).slug);
+  return { title: name, description: description.slice(0, 160) };
+}
+
+const ProductPage = async ({ params }: Props) => {
+  const product = await getProduct((await params).slug);
+  const { rating } = product;
+  const related = await getProducts({
+    category: product.category.slug,
+    exclude: product.slug,
+    page_size: 4,
+  });
+
   return (
     <>
-      <ProductInfo />
+      <ProductInfo product={product} />
 
       <div className="main-max-width padding-x mx-auto">
-        <h3 className="font-semibold text-xl text-center my-6 text-gray-800">
+        <h2 className="font-semibold text-xl text-center my-6 text-gray-800">
           Customer Reviews
-        </h3>
+        </h2>
 
         <div className="w-full flex py-6 gap-6 flex-wrap items-center justify-between max-md:justify-center">
-          {/* Rating display box */}
           <div className="w-[250px] h-[250px] bg-gray-100 rounded-lg px-4 py-6 flex flex-col gap-3 items-center justify-center shadow-lg">
-            <h1 className="text-5xl font-bold text-gray-800">5.0</h1>
-            <small className="text-gray-600 text-sm">of 10 review(s)</small>
-
-            <div className="flex gap-2">
-              <Star className="fill-black w-5 h-5 cursor-pointer" />
-              <Star className="fill-black w-5 h-5 cursor-pointer" />
-              <Star className="fill-black w-5 h-5 cursor-pointer" />
-              <Star className="fill-black w-5 h-5 cursor-pointer" />
-              <Star className="fill-gray-100 w-5 h-5 cursor-pointer" />
-            </div>
+            <p className="text-5xl font-bold text-gray-800">
+              {rating.count ? rating.average.toFixed(1) : "–"}
+            </p>
+            <small className="text-gray-600 text-sm">
+              {rating.count
+                ? `from ${rating.count} review${rating.count === 1 ? "" : "s"}`
+                : "No reviews yet"}
+            </small>
+            <Stars rating={rating.average} />
           </div>
-
-          {/* Rating Display Box ends */}
-
-          {/* Rating progress bar */}
 
           <div className="flex flex-col gap-6 w-[700px] max-md:w-full">
-            <RatingProgressBar rating="Excellent" numRating={10} />
-            <RatingProgressBar rating="Very Good" numRating={8} />
-            <RatingProgressBar rating="Good" numRating={6} />
-            <RatingProgressBar rating="Fair" numRating={5} />
-            <RatingProgressBar rating="Poor" numRating={3} />
+            {([5, 4, 3, 2, 1] as const).map((star) => (
+              <RatingProgressBar
+                key={star}
+                rating={LABELS[star]}
+                numRating={rating.breakdown[star]}
+                total={rating.count}
+              />
+            ))}
           </div>
-
-          {/* Rating progress bar ends */}
         </div>
-
-        {/* Review modal form */}
-
-        <div className="flex justify-center items-center w-full mb-5">
-          <Modal>
-            <ReviewForm />
-          </Modal>
-        </div>
-
-        {/* Review modal form ends */}
       </div>
 
-      <ReviewCardContainer />
-      <ProductSection title="Products from the same category" />
+      <ReviewCardContainer slug={product.slug} />
+      <ProductSection title="Products from the same category" products={related.results} />
     </>
   );
 };

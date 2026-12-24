@@ -1,12 +1,5 @@
 import React from "react";
 
-interface Props {
-  className: string;
-  children: React.ReactNode;
-}
-
-const Button = ({ className, children }: Props) => {
-  return <button className={className}>{children}</button>;
-};
+const Button = (props: React.ComponentProps<"button">) => <button {...props} />;
 
 export default Button;

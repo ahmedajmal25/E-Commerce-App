@@ -1,0 +1,89 @@
+"use client";
+
+import { api } from "@/lib/client";
+import type { Cart, Product, User } from "@/lib/types";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+interface Store {
+  currency: string;
+  /** undefined while we're still finding out. */
+  user: User | null | undefined;
+  cart: Cart | undefined;
+  wishlist: Product[] | undefined;
+  loadError: boolean;
+  setUser: (user: User) => void;
+  setCart: (cart: Cart) => void;
+  addToCart: (productId: number, quantity?: number) => Promise<void>;
+  toggleWishlist: (product: Product) => Promise<void>;
+  /** Load the account, cart and wishlist again, e.g. after signing in. */
+  reload: () => Promise<void>;
+  logout: () => Promise<void>;
+}
+
+const StoreContext = createContext<Store | null>(null);
+
+export function useStore() {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error("useStore must be used inside StoreProvider");
+  return store;
+}
+
+const StoreProvider = ({ currency, children }: { currency: string; children: React.ReactNode }) => {
+  const [user, setUser] = useState<User | null>();
+  const [cart, setCart] = useState<Cart>();
+  const [wishlist, setWishlist] = useState<Product[]>();
+  const [loadError, setLoadError] = useState(false);
+
+  const reload = useCallback(async () => {
+    try {
+      const { user } = await api<{ user: User | null }>("auth/me");
+      const [cart, wishlist] = await Promise.all([
+        api<Cart>("cart"),
+        user ? api<Product[]>("wishlist") : [],
+      ]);
+      setUser(user);
+      setCart(cart);
+      setWishlist(wishlist);
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  const store = useMemo<Store>(
+    () => ({
+      currency,
+      user,
+      cart,
+      wishlist,
+      loadError,
+      setUser,
+      setCart,
+      reload,
+      addToCart: async (productId, quantity = 1) =>
+        setCart(await api<Cart>("cart/items", "POST", { product_id: productId, quantity })),
+      toggleWishlist: async (product) => {
+        if (wishlist?.some((p) => p.id === product.id)) {
+          await api(`wishlist/${product.id}`, "DELETE");
+          setWishlist((list) => list?.filter((p) => p.id !== product.id));
+        } else {
+          await api("wishlist", "POST", { product_id: product.id });
+          setWishlist((list) => [product, ...(list ?? [])]);
+        }
+      },
+      logout: async () => {
+        await api("auth/logout", "POST");
+        await reload();
+      },
+    }),
+    [currency, user, cart, wishlist, loadError, reload]
+  );
+
+  return <StoreContext value={store}>{children}</StoreContext>;
+};
+
+export default StoreProvider;

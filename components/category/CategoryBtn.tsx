@@ -1,24 +1,22 @@
-import React from 'react'
-import Image from "next/image"
+import CategoryIcon from "@/components/store/CategoryIcon";
+import type { Category } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import Link from "next/link";
+import React from "react";
 
-const CategoryBtn = () => {
+const CategoryBtn = ({ category, active }: { category: Category; active?: boolean }) => {
   return (
-    <button className="cat-btn">
-      {/* Icon Container */}
+    <Link
+      href={`/categories/${category.slug}`}
+      aria-current={active ? "page" : undefined}
+      className={cn("cat-btn", active && "ring-2 ring-black")}
+    >
       <div className="w-[40px] h-[40px] bg-white rounded-full overflow-hidden flex items-center justify-center shadow-sm">
-        <Image
-          src="/electronics.svg"
-          width={30}
-          height={30}
-          className="object-contain"
-          alt="thumbnail"
-        />
+        <CategoryIcon icon={category.icon} className="size-5" />
       </div>
+      <p className="font-semibold text-gray-800 text-[16px]">{category.name}</p>
+    </Link>
+  );
+};
 
-      {/* Category Name */}
-      <p className="font-semibold text-gray-800 text-[16px]">Electronics</p>
-    </button>
-  )
-}
-
-export default CategoryBtn
+export default CategoryBtn;

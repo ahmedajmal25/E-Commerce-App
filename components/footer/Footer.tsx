@@ -1,72 +1,55 @@
-import React from 'react'
-import { FaLinkedin, FaFacebookF, FaYoutube } from "react-icons/fa";
-import { BsTwitterX } from "react-icons/bs";
+import type { Category } from "@/lib/types";
+import Link from "next/link";
+import React from "react";
 
-const Footer = () => {
-  return (
-    <footer className="bg-black text-white w-full py-16">
-      <div className="flex justify-between items-center main-max-width mx-auto padding-x flex-wrap gap-6 max-md:justify-center">
-        {/* Logo & Description */}
-        <div className="flex flex-col gap-6 w-[500px]">
-          <h1 className="text-3xl font-bold text-white">Shoppit</h1>
-          <p className="text-[15px] text-gray-400 leading-[1.6]">
-            Shoppit is a sleek and modern e-commerce website where you can
-            browse, shop, and securely checkout with ease. Whether you&apos;re
-            looking for the latest trends or everyday essentials, Shoppit makes
-            online shopping seamless and enjoyable. 🚀🛍️
-          </p>
-        </div>
-
-        {/* Quick Links */}
-        <div className="flex flex-col gap-5">
-          <h2 className="text-lg font-semibold">Quick Links</h2>
-          <ul className="text-gray-400 space-y-3">
-          
-
-            <li className="hover:text-white transition">Home</li>
-            <li className="hover:text-white transition">
-              Shop iPhone Accessories
-            </li>
-            <li className="hover:text-white transition">
-              Shop Samsung Accessories
-            </li>
-            <li className="hover:text-white transition">Best Sellers</li>
-            <li className="hover:text-white transition">Contact Us</li>
-          </ul>
-        </div>
-
-        {/* Customer Support */}
-        <div className="flex flex-col gap-5">
-          <h2 className="text-lg font-semibold">Categories</h2>
-          <ul className="text-gray-400 space-y-3">
-            
-            
-            <li className="hover:text-white transition">Shipping Information</li>
-            <li className="hover:text-white transition">Returns & Refunds</li>
-            <li className="hover:text-white transition">Warranty Policy</li>
-            <li className="hover:text-white transition">FAQ</li>
-            <li className="hover:text-white transition">Track Order</li>
-            <li className="hover:text-white transition">Contact Support</li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Social Media */}
-      <div className="flex justify-center items-center gap-6 mt-10">
-        <FaLinkedin className="text-2xl text-gray-400 hover:text-white transition cursor-pointer" />
-        <FaFacebookF className="text-2xl text-gray-400 hover:text-white transition cursor-pointer" />
-        <BsTwitterX className="text-2xl text-gray-400 hover:text-white transition cursor-pointer" />
-        <FaYoutube className="text-2xl text-gray-400 hover:text-white transition cursor-pointer" />
-        {/* <ContactLinks /> */}
-        
-      </div>
-
-      {/* Copyright */}
-      <div className="text-center text-gray-500 text-sm mt-8">
-        © {new Date().getFullYear()} Shoppit. All rights reserved.
-      </div>
-    </footer>
-  )
+interface Props {
+  shopName: string;
+  description: string;
+  categories: Category[];
 }
 
-export default Footer
+const Footer = ({ shopName, description, categories }: Props) => {
+  return (
+    <footer className="bg-black text-white w-full py-16">
+      <div className="flex justify-between items-start main-max-width mx-auto padding-x flex-wrap gap-10 max-md:justify-center">
+        <div className="flex flex-col gap-6 w-[500px]">
+          <p className="text-3xl font-bold text-white">{shopName}</p>
+          <p className="text-[15px] text-gray-400 leading-[1.6]">{description}</p>
+        </div>
+
+        <FooterLinks
+          title="Quick Links"
+          links={[
+            ["Home", "/"],
+            ["All Products", "/products"],
+            ["Cart", "/cart"],
+            ["My Orders", "/profile"],
+          ]}
+        />
+        <FooterLinks
+          title="Categories"
+          links={categories.map(({ name, slug }) => [name, `/categories/${slug}`])}
+        />
+      </div>
+
+      <div className="text-center text-gray-400 text-sm mt-12">
+        © {new Date().getFullYear()} {shopName}. All rights reserved.
+      </div>
+    </footer>
+  );
+};
+
+const FooterLinks = ({ title, links }: { title: string; links: [string, string][] }) => (
+  <div className="flex flex-col gap-5">
+    <h2 className="text-lg font-semibold">{title}</h2>
+    <ul className="text-gray-400 space-y-3">
+      {links.map(([name, href]) => (
+        <li key={href}>
+          <Link href={href} className="hover:text-white transition">{name}</Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+export default Footer;
