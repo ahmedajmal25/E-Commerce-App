@@ -1,26 +1,33 @@
-"""Turning a cart into a paid order.
+"""Turning a cart into an order, and an order into a paid one.
 
 Stock is set aside when the order is created, so two shoppers can't pay for the
 same last item. It goes back if the payment is abandoned.
 """
 
 import logging
+from dataclasses import asdict
 from datetime import timedelta
 from decimal import Decimal
 
 import stripe
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from rest_framework.exceptions import APIException, ValidationError
 
+from . import emails
 from .cart import check_stock
-from .models import Cart, CartItem, Order, OrderItem, Product, return_stock
+from .models import Cart, CartItem, DiscountCode, Order, OrderItem, Product, return_stock
+from .pricing import calculate
 
 logger = logging.getLogger(__name__)
 
 # Stripe's minimum is 30 minutes; the extra minutes allow for clock differences.
 PAYMENT_WINDOW = timedelta(minutes=35)
+STRIPE_MINIMUM = Decimal("0.50")
+
+Status, Payment = Order.Status, Order.Payment
 
 
 class PaymentUnavailable(APIException):
@@ -28,21 +35,37 @@ class PaymentUnavailable(APIException):
     default_detail = "We couldn't reach the payment provider. Please try again."
 
 
-def stripe_sessions():
-    return stripe.StripeClient(settings.STRIPE_SECRET_KEY).v1.checkout.sessions
+def stripe_client():
+    return stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 
-def start_checkout(user, shop, details):
+def for_account(account_id, **options):
+    """Payments happen in the shop's own Stripe account, if it has one."""
+    return {**options, **({"stripe_account": account_id} if account_id else {})}
+
+
+def start_checkout(cart, user, details, method, previous_orders):
     """Create the order and return (order, address to send the shopper to)."""
-    if not settings.STRIPE_SECRET_KEY and not settings.DEMO_PAYMENTS:
-        raise PaymentUnavailable("Payments have not been set up yet.")
+    if cart is None:
+        raise ValidationError({"detail": "Your cart is empty."})
+    shop = cart.shop
+    if not shop.payment_methods:
+        raise ValidationError({"detail": "This shop isn't taking orders right now."})
+    if method not in shop.payment_methods:
+        raise ValidationError({"detail": "This way of paying isn't available."})
 
-    for old in Order.objects.filter(user=user, shop=shop, status=Order.Status.PENDING):
+    for old in previous_orders.filter(shop=shop, status=Status.PENDING):
         refresh_payment(old, abandon=True)
 
-    order = create_order(user, shop, details)
+    order = create_order(cart, user, details, method)
+    order_page = f"{shop.url}/orders/{order.number}"
+    if method == Payment.DELIVERY:
+        return order, order_page
+    if order.total == 0:  # A discount covered everything.
+        mark_paid(order)
+        return order, order_page
     if settings.DEMO_PAYMENTS:
-        return order, f"/checkout/demo/{order.number}"
+        return order, f"{shop.url}/checkout/demo/{order.number}"
 
     try:
         session = create_stripe_session(order)
@@ -51,20 +74,23 @@ def start_checkout(user, shop, details):
         cancel_unpaid(order)
         raise PaymentUnavailable from error
 
-    saved = Order.objects.filter(pk=order.pk, status=Order.Status.PENDING).update(
+    saved = Order.objects.filter(pk=order.pk, status=Status.PENDING).update(
         stripe_session_id=session.id
     )
     if not saved:
         # A second checkout replaced this one while we were talking to Stripe.
-        stripe_sessions().expire(session.id)
+        stripe_client().v1.checkout.sessions.expire(
+            session.id, options=for_account(order.stripe_account_id)
+        )
         raise ValidationError({"detail": "This checkout was replaced by a newer one."})
     return order, session.url
 
 
 @transaction.atomic
-def create_order(user, shop, details):
-    cart = Cart.objects.select_for_update().filter(user=user, shop=shop).first()
-    items = list(cart.items.all()) if cart else []
+def create_order(cart, user, details, method):
+    cart = Cart.objects.select_for_update().get(pk=cart.pk)
+    shop = cart.shop
+    items = list(cart.items.all())
     if not items:
         raise ValidationError({"detail": "Your cart is empty."})
 
@@ -80,26 +106,49 @@ def create_order(user, shop, details):
         product.save(update_fields=["stock"])
         lines.append(
             OrderItem(
-                product=product, name=product.name, price=product.price, quantity=item.quantity
+                product=product, name=str(product), price=product.price, quantity=item.quantity
             )
         )
         subtotal += product.price * item.quantity
 
+    discount = None
+    if cart.discount_id:
+        discount = DiscountCode.objects.select_for_update().get(pk=cart.discount_id)
+        if problem := discount.problem(subtotal):
+            raise ValidationError({"detail": f"{discount.code}: {problem}"})
+        discount.used += 1
+        discount.save(update_fields=["used"])
+
+    totals = calculate(shop, subtotal, discount)
+    if method == Payment.CARD and 0 < totals.total < STRIPE_MINIMUM:
+        raise ValidationError(
+            {"detail": f"Card payments start at {STRIPE_MINIMUM} {shop.currency}."}
+        )
+
     order = Order.objects.create(
         shop=shop,
         user=user,
-        email=user.email,
+        cart=cart,
         currency=shop.currency,
-        **shop.totals(subtotal),
+        payment_method=method,
+        status=Status.CONFIRMED if method == Payment.DELIVERY else Status.PENDING,
+        discount_code=discount,
+        stripe_account_id=shop.stripe_account_id if shop.stripe_ready else "",
+        **asdict(totals),
         **details,
     )
     for line in lines:
         line.order = order
     OrderItem.objects.bulk_create(lines)
+    if method == Payment.DELIVERY:
+        order_placed(order)
     return order
 
 
 def create_stripe_session(order):
+    client = stripe_client()
+    options = for_account(order.stripe_account_id)
+
     def line(name, amount, quantity=1):
         return {
             "quantity": quantity,
@@ -111,22 +160,36 @@ def create_stripe_session(order):
         }
 
     lines = [line(item.name, item.price, item.quantity) for item in order.items.all()]
-    if order.tax:
+    if order.shipping:
+        lines.append(line("Shipping", order.shipping))
+    if order.tax and not order.tax_included:
         lines.append(line("Tax", order.tax))
-    page = f"{settings.FRONTEND_URL}/orders/{order.number}"
-    return stripe_sessions().create(
-        params={
-            "mode": "payment",
-            # Cards settle at once, so "completed" always means "paid".
-            "payment_method_types": ["card"],
-            "line_items": lines,
-            "client_reference_id": order.number,
-            "customer_email": order.email,
-            "success_url": page,
-            "cancel_url": f"{settings.FRONTEND_URL}/cart",
-            "expires_at": int((timezone.now() + PAYMENT_WINDOW).timestamp()),
-        },
-        options={"idempotency_key": f"checkout-{order.number}"},
+
+    params = {
+        "mode": "payment",
+        # Cards settle at once, so "completed" always means "paid".
+        "payment_method_types": ["card"],
+        "line_items": lines,
+        "client_reference_id": order.number,
+        "customer_email": order.email,
+        "success_url": f"{order.shop.url}/orders/{order.number}",
+        "cancel_url": f"{order.shop.url}/cart",
+        "expires_at": int((timezone.now() + PAYMENT_WINDOW).timestamp()),
+    }
+    if order.discount:
+        coupon = client.v1.coupons.create(
+            params={
+                "amount_off": int(order.discount * 100),
+                "currency": order.currency.lower(),
+                "duration": "once",
+                "max_redemptions": 1,
+                "name": order.discount_code.code,
+            },
+            options={**options, "idempotency_key": f"discount-{order.number}"},
+        )
+        params["discounts"] = [{"coupon": coupon.id}]
+    return client.v1.checkout.sessions.create(
+        params=params, options={**options, "idempotency_key": f"checkout-{order.number}"}
     )
 
 
@@ -135,61 +198,128 @@ def refresh_payment(order, abandon=False):
 
     With abandon=True, an unfinished payment is closed and its stock released.
     """
-    if order.status != Order.Status.PENDING:
+    if order.status != Status.PENDING:
         return
     if not order.stripe_session_id:
         if abandon:
             cancel_unpaid(order)
         return
+    sessions = stripe_client().v1.checkout.sessions
+    options = for_account(order.stripe_account_id)
     try:
-        session = stripe_sessions().retrieve(order.stripe_session_id)
+        session = sessions.retrieve(order.stripe_session_id, options=options)
         if session.payment_status == "paid":
-            mark_paid(order)
+            mark_paid(order, session.payment_intent)
             return
         if session.status == "open" and abandon:
-            session = stripe_sessions().expire(order.stripe_session_id)
+            session = sessions.expire(order.stripe_session_id, options=options)
     except stripe.StripeError as error:
         raise PaymentUnavailable from error
     if session.status == "expired":
         cancel_unpaid(order)
 
 
+def order_placed(order):
+    """Empty the cart of what was bought, and tell the customer and the shop."""
+    for item in order.items.all():
+        in_cart = CartItem.objects.filter(cart=order.cart_id, product=item.product_id).first()
+        if not order.cart_id or not in_cart:
+            continue
+        if in_cart.quantity > item.quantity:  # More was added after checkout began.
+            in_cart.quantity -= item.quantity
+            in_cart.save(update_fields=["quantity"])
+        else:
+            in_cart.delete()
+    Cart.objects.filter(pk=order.cart_id).update(discount=None)
+    transaction.on_commit(lambda: emails.quietly(emails.send_order_confirmation, order))
+    transaction.on_commit(lambda: emails.quietly(emails.send_new_order, order))
+
+
 @transaction.atomic
-def mark_paid(order):
+def mark_paid(order, payment_id=""):
     """Safe to call twice: the webhook and the shopper's return both do."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.paid_at:
         return
-    items = list(order.items.all())
-    if order.status == Order.Status.CANCELLED:
+    if order.status == Status.CANCELLED:
         # Paid at the very last moment, after the stock went back. Take it again.
         logger.warning("Order %s was paid after being cancelled; check its stock.", order.number)
-        for item in items:
+        for item in order.items.all():
             product = Product.objects.select_for_update().filter(pk=item.product_id).first()
             if product:
                 product.stock = max(0, product.stock - item.quantity)
                 product.save(update_fields=["stock"])
-    order.status = Order.Status.PAID
+    order.status = Status.PAID
     order.paid_at = timezone.now()
-    order.save(update_fields=["status", "paid_at"])
+    order.stripe_payment_id = payment_id or ""
+    order.save(update_fields=["status", "paid_at", "stripe_payment_id"])
+    order_placed(order)
 
-    # Remove what was bought, keeping anything added to the cart since.
-    for item in items:
-        in_cart = CartItem.objects.filter(
-            cart__user=order.user_id, cart__shop=order.shop_id, product=item.product_id
-        ).first()
-        if order.user_id and in_cart:
-            if in_cart.quantity > item.quantity:
-                in_cart.quantity -= item.quantity
-                in_cart.save(update_fields=["quantity"])
-            else:
-                in_cart.delete()
+
+def undo_reservation(order):
+    return_stock(order.items.all())
+    if order.discount_code_id:
+        DiscountCode.objects.filter(pk=order.discount_code_id, used__gt=0).update(
+            used=F("used") - 1
+        )
 
 
 @transaction.atomic
 def cancel_unpaid(order):
     order = Order.objects.select_for_update().get(pk=order.pk)
-    if order.status == Order.Status.PENDING:
-        order.status = Order.Status.CANCELLED
+    if order.status == Status.PENDING:
+        order.status = Status.CANCELLED
         order.save(update_fields=["status"])
-        return_stock(order.items.all())
+        undo_reservation(order)
+
+
+# --- What the shop does with an order ---------------------------------------
+
+
+@transaction.atomic
+def ship(order, tracking_number="", tracking_url=""):
+    order = Order.objects.select_for_update().get(pk=order.pk)
+    if order.status not in {Status.PAID, Status.CONFIRMED}:
+        raise ValidationError({"detail": "Only paid or confirmed orders can be shipped."})
+    order.status, order.shipped_at = Status.SHIPPED, timezone.now()
+    order.tracking_number, order.tracking_url = tracking_number, tracking_url
+    order.save(update_fields=["status", "shipped_at", "tracking_number", "tracking_url"])
+    transaction.on_commit(lambda: emails.quietly(emails.send_shipped, order))
+
+
+@transaction.atomic
+def deliver(order):
+    order = Order.objects.select_for_update().get(pk=order.pk)
+    if order.status != Status.SHIPPED:
+        raise ValidationError({"detail": "Mark the order as shipped first."})
+    order.status = Status.DELIVERED
+    if order.payment_method == Payment.DELIVERY:
+        order.paid_at = timezone.now()  # The customer paid at the door.
+    order.save(update_fields=["status", "paid_at"])
+
+
+@transaction.atomic
+def cancel(order):
+    """Cancel an order that hasn't shipped: refund the card and return the stock."""
+    order = Order.objects.select_for_update().get(pk=order.pk)
+    if order.status not in {Status.PAID, Status.CONFIRMED}:
+        raise ValidationError({"detail": "Only orders that haven't shipped can be cancelled."})
+    if order.stripe_payment_id:
+        try:
+            stripe_client().v1.refunds.create(
+                params={"payment_intent": order.stripe_payment_id},
+                options=for_account(
+                    order.stripe_account_id, idempotency_key=f"refund-{order.number}"
+                ),
+            )
+        except stripe.StripeError as error:
+            logger.exception("Could not refund %s", order.number)
+            raise PaymentUnavailable(
+                "Stripe couldn't refund this order, so it wasn't cancelled."
+            ) from error
+    if order.paid_at:
+        order.refunded_at = timezone.now()
+    order.status = Status.CANCELLED
+    order.save(update_fields=["status", "refunded_at"])
+    undo_reservation(order)
+    transaction.on_commit(lambda: emails.quietly(emails.send_cancelled, order))

@@ -1,15 +1,39 @@
+"""Working out which shop a request is for."""
+
+from django.core import signing
 from django.http import Http404
 
 from .models import Shop
 
+PREVIEW_SALT = "shop-preview"
+PREVIEW_SECONDS = 60 * 60 * 24
 
-def get_current_shop(request=None):
-    """The shop this request is for.
 
-    There is one shop today. When more arrive, pick it from the request's
-    hostname here; everything else already filters by shop.
+def preview_token(shop):
+    return signing.dumps(shop.slug, salt=PREVIEW_SALT)
+
+
+def is_previewing(request, shop):
+    token = request.headers.get("X-Shop-Preview", "")
+    try:
+        return bool(token) and shop.slug == signing.loads(
+            token, salt=PREVIEW_SALT, max_age=PREVIEW_SECONDS
+        )
+    except signing.BadSignature:
+        return False
+
+
+def find_shop(request):
+    """The shop named by the X-Shop header, which Next.js sets from the subdomain.
+
+    None on the platform's own pages. It may be unpublished.
     """
-    shop = Shop.objects.order_by("pk").first()
-    if shop is None:
-        raise Http404("No shop has been set up yet.")
+    slug = request.headers.get("X-Shop", "")
+    return Shop.objects.filter(slug=slug).first() if slug else None
+
+
+def get_current_shop(request):
+    shop = find_shop(request)
+    if shop is None or not (shop.is_published or is_previewing(request, shop)):
+        raise Http404("There is no shop at this address.")
     return shop

@@ -15,15 +15,17 @@ function csrfToken() {
 }
 
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const isForm = body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`/api/${path}`, {
       method,
       headers: {
-        ...(body !== undefined && { "Content-Type": "application/json" }),
+        // The browser sets the type itself for forms with files.
+        ...(body !== undefined && !isForm && { "Content-Type": "application/json" }),
         ...(method !== "GET" && { "X-CSRFToken": csrfToken() }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError("We couldn't reach the store. Check your connection and try again.", 0);
@@ -39,7 +41,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
     for (const [key, value] of Object.entries(data)) fields[key] = [value].flat().join(" ");
   }
   const message =
-    data?.detail ??
+    (data?.detail && [data.detail].flat().join(" ")) ||
     (Object.keys(fields).length
       ? "Please check the highlighted fields."
       : "Something went wrong. Please try again.");

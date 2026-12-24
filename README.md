@@ -1,10 +1,12 @@
 # ShopMind
 
-An online store: a Next.js storefront backed by a Django API. Products can be
-imported from a CSV file.
+Open an online shop in a few minutes: pick a name, upload a logo and a CSV of
+products, and publish. Owners pay a monthly subscription after a free trial.
+Next.js serves the pages; Django runs the API.
 
-It runs one shop today. Every product, category, cart and order already belongs
-to a shop, so shop sign-ups and subscriptions can be added later.
+- The main address is the platform: landing page, sign-up and owner dashboard.
+- Every shop has its own subdomain, such as `demo.example.com`.
+- One customer account works in every shop. Carts and orders stay separate.
 
 ## Run it locally
 
@@ -18,8 +20,8 @@ python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cp .env.example .env
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_store        # sample shop and products
-.venv/bin/python manage.py createsuperuser   # your admin sign-in
+.venv/bin/python manage.py seed_store        # a demo shop with products
+.venv/bin/python manage.py createsuperuser   # your platform admin sign-in
 ```
 
 **Start the API** (from `backend/`)
@@ -35,14 +37,16 @@ npm install
 npm run dev
 ```
 
-- Store: http://localhost:3000
-- Admin: http://localhost:8000/admin/
+- Platform: http://localhost:3000
+- Demo shop: http://demo.localhost:3000
+- Platform admin: http://localhost:8000/admin/
+
+`*.localhost` addresses work without any setup in current browsers.
 
 ## Import products
 
-In the admin, open **Products > Import from CSV**. You get a preview, with any
-problems listed by line, before anything is saved. The same page has a sample
-file.
+Owners import products from their dashboard. They get a preview, with any
+problems listed by line, before anything is saved. There is a sample file too.
 
 | Column | | Notes |
 | --- | --- | --- |
@@ -52,13 +56,14 @@ file.
 | `price` | required | A plain number, such as `19.99`. |
 | `description` | optional | |
 | `stock` | optional | New products start at 0. |
-| `image_url` | optional | A full `https://` address. Photos can also be uploaded in the admin. |
+| `image_url` | optional | A full `https://` address. Photos can also be uploaded one by one. |
 | `featured` | optional | `yes` shows the product on the home page. |
+| `compare_at_price` | optional | The price before a sale. Must be higher than `price`. |
+| `group` | optional | Products with the same group are shown as one, with options. |
+| `option` | with `group` | The name of this option, such as `Large`. |
 
 Blank optional cells leave an existing product's value unchanged. From the
-command line: `manage.py import_products products.csv --check`.
-
-The shop's name, logo, currency and tax rate are under **Shops** in the admin.
+command line: `manage.py import_products demo products.csv --check`.
 
 ## Payments
 
@@ -73,15 +78,33 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
 The webhook address is `/api/stripe/webhook`. It needs the events
-`checkout.session.completed` and `checkout.session.expired`. With the Stripe CLI
-you can forward them to your machine and get a webhook secret:
+`checkout.session.completed`, `checkout.session.expired`,
+`customer.subscription.created`, `customer.subscription.updated`,
+`customer.subscription.deleted` and `account.updated`. In production, add two
+webhooks: one for your account and one for connected accounts. With the Stripe
+CLI you can forward them to your machine and get a webhook secret:
 
 ```bash
-stripe listen --forward-to localhost:8000/api/stripe/webhook
+stripe listen --forward-to localhost:8000/api/stripe/webhook \
+  --forward-connect-to localhost:8000/api/stripe/webhook
 ```
 
 Stock is set aside when checkout starts and returned if the payment isn't
-finished. Refunds are made in Stripe, not here.
+finished. Cancelling a paid order refunds it.
+
+**Two kinds of payment.** Shoppers pay the shop directly: each owner connects
+their own Stripe account, so turn on Stripe Connect. Owners pay you for their
+plan: create a monthly price in Stripe, and set `STRIPE_PLAN_PRICE` to its ID and
+`PLAN_PRICE_LABEL` to the text shown for it. When a plan ends, the shop stays
+visible but can't take orders. A shop marked "complimentary" in the platform admin
+never pays and uses your own Stripe account.
+
+## Emails
+
+Customers get an email to reset their password and one when an order is paid.
+Without `EMAIL_HOST`, local development prints them in the API's terminal, so
+that's where to find a reset link. To send them, fill in the email settings from
+`backend/.env.example` with your email provider's SMTP details.
 
 ## Tests
 
@@ -92,16 +115,19 @@ npm run lint && npm run build
 
 ## Before going live
 
-- Set `SECRET_KEY`, `DATABASE_URL` (Postgres), `ALLOWED_HOSTS`, `FRONTEND_URL`
-  and the Stripe settings for the API. Leave `DEBUG` unset.
+- Set `SECRET_KEY`, `DATABASE_URL` (Postgres), `ALLOWED_HOSTS`, `FRONTEND_URL`,
+  the Stripe settings and the email settings for the API. Leave `DEBUG` unset.
+- Point your domain and `*.yourdomain` at the storefront, with a wildcard HTTPS
+  certificate, and set `ROOT_DOMAIN` to your domain when
+  building the storefront.
 - Set `API_URL` for the storefront to the API's address, both when building and
   when running.
 - Run `manage.py migrate` and `manage.py collectstatic`, then serve the API with
   `gunicorn config.wsgi`.
 - Django doesn't serve uploaded photos and logos in production. Have your web
   server or a storage service serve `/media/`.
-- Run `manage.py release_unpaid_orders` every few minutes, as a backup for missed
-  Stripe events.
+- Run `manage.py run_jobs` every few minutes. It releases abandoned checkouts and
+  sends back-in-stock emails and trial reminders.
 - Make sure your proxy or host overwrites the `X-Forwarded-For` header. Sign-in
   limits by address rely on it; the limit per account doesn't.
 - Sign-in limits are counted per API process. Configure a shared Django cache if
@@ -111,11 +137,16 @@ npm run lint && npm run build
 
 | Where | What |
 | --- | --- |
-| `app/`, `components/` | Storefront pages and components |
+| `middleware.ts` | Works out the shop from the subdomain |
+| `app/(shop)/` | Storefront pages |
+| `app/platform/` | Landing page, sign-up and owner dashboard |
 | `lib/api.ts` | Catalogue reads made on the Next.js server |
 | `lib/client.ts` | Calls made from the browser |
 | `backend/accounts/` | Users, who sign in by email |
-| `backend/store/checkout.py` | Orders, stock and Stripe |
+| `backend/store/pricing.py` | Discounts, shipping and tax |
+| `backend/store/checkout.py` | Orders, stock, card payments and refunds |
+| `backend/store/billing.py` | Owners' plans and their Stripe accounts |
+| `backend/store/manage_views.py` | The API behind the owner dashboard |
 | `backend/store/csv_import.py` | CSV checking and saving |
 | `backend/store/shop.py` | Decides which shop a request is for |
 

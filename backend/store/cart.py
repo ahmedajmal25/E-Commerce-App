@@ -2,14 +2,16 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from .models import Cart, CartItem
-from .shop import get_current_shop
+from .shop import find_shop, get_current_shop
 
 SESSION_KEY = "cart_id"
 
 
 def find_cart(request):
     """The visitor's cart, or None if they haven't added anything yet."""
-    shop = get_current_shop(request)
+    shop = find_shop(request)
+    if shop is None:  # The platform's own pages have no cart.
+        return None
     if request.user.is_authenticated:
         return Cart.objects.filter(shop=shop, user=request.user).first()
     cart_id = request.session.get(SESSION_KEY)
@@ -58,4 +60,7 @@ def merge_guest_cart(guest_cart, user):
             CartItem.objects.update_or_create(
                 cart=cart, product=item.product, defaults={"quantity": quantity}
             )
+    if guest_cart.discount_id and not cart.discount_id:
+        cart.discount = guest_cart.discount
+        cart.save(update_fields=["discount"])
     guest_cart.delete()

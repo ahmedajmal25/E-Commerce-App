@@ -2,12 +2,12 @@
 
 import { useStore } from "@/components/store/StoreProvider";
 import { errorMessage } from "@/lib/client";
-import type { Product } from "@/lib/types";
+import type { ProductDetail } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Button from "../uiComponents/Button";
 
-const ProductActions = ({ product }: { product: Product }) => {
+const ProductActions = ({ product }: { product: ProductDetail }) => {
   const { user, wishlist, addToCart, toggleWishlist } = useStore();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -28,7 +28,7 @@ const ProductActions = ({ product }: { product: Product }) => {
 
   const handleWishlist = () => {
     if (user === null) return router.push(`/login?next=/products/${product.slug}`);
-    run(() => toggleWishlist(product), "");
+    run(() => toggleWishlist({ ...product, rating: null }), "");
   };
 
   return (

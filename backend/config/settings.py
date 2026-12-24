@@ -37,7 +37,13 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
-CSRF_TRUSTED_ORIGINS = [FRONTEND_URL, *env_list("CSRF_TRUSTED_ORIGINS")]
+PLATFORM_NAME = "ShopMind"
+# Each shop lives on its own subdomain of FRONTEND_URL.
+CSRF_TRUSTED_ORIGINS = [
+    FRONTEND_URL,
+    FRONTEND_URL.replace("://", "://*.", 1),
+    *env_list("CSRF_TRUSTED_ORIGINS"),
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -110,17 +116,37 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "account": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "account": "10/min", "password_reset": "5/hour", "lookup": "10/min", "typing": "60/min"},
     # Next.js sits in front of the API and adds the visitor's address.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "1")),
 }
 
+# --- Email ----------------------------------------------------------------
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "store@localhost")
+if DEBUG and not EMAIL_HOST:
+    # Print emails in the API's terminal instead of sending them.
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+PASSWORD_RESET_TIMEOUT = 60 * 60  # One hour; the email says so too.
+
 # --- Payments -------------------------------------------------------------
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
+# The recurring price that shop owners subscribe to, e.g. price_123.
+STRIPE_PLAN_PRICE = os.environ.get("STRIPE_PLAN_PRICE", "")
+PLAN_PRICE_LABEL = os.environ.get("PLAN_PRICE_LABEL", "$19 a month")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 # Without a Stripe key, local development gets a pretend payment page.
 # This can never be on in production.
 DEMO_PAYMENTS = DEBUG and not STRIPE_SECRET_KEY
+
+# Largest request with a file: a product photo or a CSV.
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 # --- Production hardening -------------------------------------------------
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30

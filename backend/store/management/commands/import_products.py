@@ -3,21 +3,22 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 
 from store.csv_import import BadFile, decode, read_products, save_products
-from store.shop import get_current_shop
+from store.models import Shop
 
 
 class Command(BaseCommand):
-    help = "Import products from a CSV file."
+    help = "Import products into a shop from a CSV file."
 
     def add_arguments(self, parser):
+        parser.add_argument("shop", help="The shop's address, such as shopmind")
         parser.add_argument("file", type=Path)
         parser.add_argument("--check", action="store_true", help="Report problems, save nothing.")
 
-    def handle(self, file, check, **options):
-        shop = get_current_shop()
+    def handle(self, shop, file, check, **options):
         try:
+            shop = Shop.objects.get(slug=shop)
             rows = read_products(shop, decode(file.read_bytes()))
-        except (BadFile, OSError) as error:
+        except (Shop.DoesNotExist, BadFile, OSError) as error:
             raise CommandError(str(error))
         bad = [row for row in rows if row.errors]
         for row in bad:

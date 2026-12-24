@@ -55,6 +55,11 @@ const AccountForm = ({ mode, next }: { mode: "login" | "register"; next: string 
           required
           error={fields.password}
         />
+        {!registering && (
+          <Link href="/forgot-password" className="text-sm underline self-end -mt-2">
+            Forgot your password?
+          </Link>
+        )}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <Button className="checkout-btn mt-0" disabled={busy}>
           {registering ? "Create account" : "Sign in"}

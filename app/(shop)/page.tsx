@@ -5,8 +5,9 @@ import { getCategories, getProducts, getShop } from "@/lib/api";
 import React from "react";
 
 const HomePage = async () => {
-  const [shop, categories, featured] = await Promise.all([
-    getShop(),
+  const shop = await getShop();
+  if (!shop.is_open) return null; // The layout says "opening soon".
+  const [categories, featured] = await Promise.all([
     getCategories(),
     getProducts({ featured: "true", page_size: 8 }),
   ]);

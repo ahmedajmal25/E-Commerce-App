@@ -12,6 +12,7 @@ import MiniProductCard from "./MiniProductCard";
 const HEADINGS = {
   pending: "We're waiting for your payment.",
   paid: "Thank you! Your order is confirmed.",
+  confirmed: "Thank you! You pay when your order is delivered.",
   shipped: "Your order is on its way.",
   delivered: "Your order was delivered.",
   cancelled: "This order was cancelled.",

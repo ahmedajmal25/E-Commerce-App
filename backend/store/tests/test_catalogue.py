@@ -1,4 +1,4 @@
-from store.models import Category, Product, Review, Shop
+from store.models import Category, Product, Review
 
 from .base import StoreTestCase
 
@@ -19,7 +19,7 @@ class CatalogueTests(StoreTestCase):
 
     def test_hidden_and_other_shops_products_do_not_show(self):
         self.make_product("Hidden", is_active=False)
-        other = Shop.objects.create(name="Other", slug="other")
+        other = self.make_shop("other")
         category = Category.objects.create(shop=other, name="Books")
         foreign = self.make_product("Foreign", shop=other, category=category)
         self.assertEqual(self.names(), {"Red Book"})

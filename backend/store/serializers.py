@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Category, Order, OrderItem, Product, Review, Shop
+from .models import Category, Order, OrderItem, Product, Review, Shop, StockAlert
 
 
 class ShopSerializer(serializers.ModelSerializer):
@@ -8,7 +8,11 @@ class ShopSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Shop
-        fields = ["name", "tagline", "description", "logo", "currency", "tax_rate"]
+        fields = [
+            "name", "slug", "is_published", "tagline", "description", "logo", "accent",
+            "announcement", "contact_email", "returns_policy", "currency", "tax_rate",
+            "prices_include_tax", "shipping_fee", "free_shipping_over", "payment_methods",
+        ]
 
     def get_logo(self, shop):
         return shop.logo.url if shop.logo else ""
@@ -23,10 +27,19 @@ class CategorySerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer()
     image = serializers.CharField(source="picture")
+    rating = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
-        fields = ["id", "name", "slug", "price", "stock", "image", "category"]
+        fields = [
+            "id", "name", "slug", "price", "compare_at_price", "stock", "image", "category",
+            "group", "option", "rating",
+        ]
+
+    def get_rating(self, product):
+        """Only filled in where the query worked it out, such as product lists."""
+        average = getattr(product, "average_rating", None)
+        return None if average is None else round(average, 1)
 
 
 class ProductDetailSerializer(ProductSerializer):
@@ -37,12 +50,16 @@ class ProductDetailSerializer(ProductSerializer):
 class ReviewSerializer(serializers.ModelSerializer):
     author = serializers.CharField(source="user.display_name", read_only=True)
     is_mine = serializers.SerializerMethodField()
+    is_verified = serializers.BooleanField(read_only=True, default=False)
     content = serializers.CharField(max_length=2000)
 
     class Meta:
         model = Review
-        fields = ["id", "author", "is_mine", "rating", "content", "created_at", "edited_at"]
-        read_only_fields = ["created_at", "edited_at"]
+        fields = [
+            "id", "author", "is_mine", "is_verified", "rating", "content", "reply",
+            "created_at", "edited_at",
+        ]
+        read_only_fields = ["reply", "created_at", "edited_at"]
 
     def get_is_mine(self, review):
         return review.user_id == self.context["request"].user.pk
@@ -60,7 +77,7 @@ class QuantitySerializer(serializers.Serializer):
 class CheckoutSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
-        fields = ["full_name", "address", "city", "postal_code", "country"]
+        fields = ["email", "full_name", "address", "city", "postal_code", "country", "note"]
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -86,7 +103,27 @@ class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
-            "number", "status", "status_label", "currency", "subtotal", "tax", "total",
+            "number", "status", "status_label", "payment_method", "currency", "subtotal",
+            "discount", "shipping", "tax", "tax_included", "total", "note",
+            "tracking_number", "tracking_url", "shipped_at", "refunded_at",
             "email", "full_name", "address", "city", "postal_code", "country",
             "created_at", "paid_at", "items",
         ]
+
+
+class StockAlertSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StockAlert
+        fields = ["email"]
+
+
+class OrderLookupSerializer(serializers.Serializer):
+    """Either the emailed key, or the email address the order was placed with."""
+
+    key = serializers.CharField(max_length=40, required=False)
+    email = serializers.EmailField(required=False)
+
+    def validate(self, data):
+        if not data:
+            raise serializers.ValidationError({"email": "Enter the email used for the order."})
+        return data

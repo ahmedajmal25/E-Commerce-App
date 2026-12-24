@@ -1,5 +1,3 @@
-from rest_framework.test import APIClient
-
 from store.models import Cart
 
 from .base import StoreTestCase
@@ -24,7 +22,7 @@ class CartTests(StoreTestCase):
 
     def test_cannot_touch_someone_elses_cart(self):
         item = self.add().json()["items"][0]["id"]
-        stranger = APIClient()
+        stranger = self.new_client()
         self.assertEqual(stranger.delete(f"/api/cart/items/{item}").status_code, 404)
         self.assertEqual(stranger.get("/api/cart").json()["count"], 0)
 
@@ -97,7 +95,7 @@ class AccountTests(StoreTestCase):
         self.assertEqual((codes[0], codes[-1]), (400, 429))
 
     def test_csrf_is_enforced_even_for_guests(self):
-        client = APIClient(enforce_csrf_checks=True)
+        client = self.new_client(enforce_csrf_checks=True)
         data = {"product_id": self.product.pk}
         self.assertEqual(client.post("/api/cart/items", data, format="json").status_code, 403)
         self.assertEqual(

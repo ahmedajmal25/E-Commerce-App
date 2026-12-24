@@ -1,15 +1,18 @@
-sku,name,category,price,stock,description,image_url,featured
-EL-001,Gaming Controller,Electronics,59.99,25,"A comfortable controller with responsive triggers and textured grips.",/gaming_pad.jpg,yes
-EL-002,Noise-Cancelling Headphones,Electronics,149.00,12,"Over-ear headphones that quiet the room, with 30 hours of playback.",,yes
-EL-003,Smart Watch,Electronics,199.00,8,"Tracks workouts, sleep and heart rate, and shows your notifications.",,yes
-EL-004,Portable Speaker,Electronics,45.50,30,"A splash-proof speaker that fits in a backpack.",,no
-CL-001,Organic Cotton T-Shirt,Clothing,24.00,60,"A soft everyday T-shirt in a relaxed fit.",,yes
-CL-002,Classic Denim Jacket,Clothing,79.90,15,"A mid-weight denim jacket that suits most seasons.",,no
-CL-003,Merino Wool Beanie,Clothing,29.50,3,"Warm, light and itch-free.",,no
-HO-001,Ceramic Pour-Over Set,Home,38.00,20,"A coffee dripper and matching server for slow mornings.",,yes
-HO-002,Linen Cushion Cover,Home,19.95,40,"Washed linen, 50 x 50 cm.",,no
-HO-003,Desk Lamp,Home,54.00,0,"Dimmable warm light with an adjustable arm.",,no
-BO-001,The Weeknight Cookbook,Books,27.50,18,"Eighty simple dinners that take about half an hour.",,yes
-BO-002,A Field Guide to Night Skies,Books,22.00,10,"Learn to spot constellations with the naked eye.",,no
-SP-001,Yoga Mat,Sports,35.00,22,"A 5 mm non-slip mat with a carry strap.",,yes
-SP-002,Insulated Water Bottle,Sports,28.00,50,"Keeps drinks cold for 24 hours or hot for 12.",,yes
+sku,name,category,price,stock,description,image_url,featured,compare_at_price,group,option
+EL-001,Gaming Controller,Electronics,59.99,25,"A comfortable controller with responsive triggers and textured grips.",/gaming_pad.jpg,yes,,,
+EL-002,Noise-Cancelling Headphones,Electronics,129.00,12,"Over-ear headphones that quiet the room, with 30 hours of playback.",,yes,149.00,,
+EL-003,Smart Watch,Electronics,199.00,8,"Tracks workouts, sleep and heart rate, and shows your notifications.",,yes,,,
+EL-004,Portable Speaker,Electronics,45.50,30,"A splash-proof speaker that fits in a backpack.",,no,,,
+CL-001-1,Organic Cotton T-Shirt,Clothing,24.00,14,"A soft everyday T-shirt in a relaxed fit.",,yes,,t-shirt,Small
+CL-001-2,Organic Cotton T-Shirt,Clothing,24.00,25,"A soft everyday T-shirt in a relaxed fit.",,yes,,t-shirt,Medium
+CL-001-3,Organic Cotton T-Shirt,Clothing,24.00,21,"A soft everyday T-shirt in a relaxed fit.",,yes,,t-shirt,Large
+CL-001-4,Organic Cotton T-Shirt,Clothing,24.00,0,"A soft everyday T-shirt in a relaxed fit.",,yes,,t-shirt,Extra large
+CL-002,Classic Denim Jacket,Clothing,79.90,15,"A mid-weight denim jacket that suits most seasons.",,no,,,
+CL-003,Merino Wool Beanie,Clothing,29.50,3,"Warm, light and itch-free.",,no,,,
+HO-001,Ceramic Pour-Over Set,Home,38.00,20,"A coffee dripper and matching server for slow mornings.",,yes,,,
+HO-002,Linen Cushion Cover,Home,15.95,40,"Washed linen, 50 x 50 cm.",,no,19.95,,
+HO-003,Desk Lamp,Home,54.00,0,"Dimmable warm light with an adjustable arm.",,no,,,
+BO-001,The Weeknight Cookbook,Books,27.50,18,"Eighty simple dinners that take about half an hour.",,yes,,,
+BO-002,A Field Guide to Night Skies,Books,22.00,10,"Learn to spot constellations with the naked eye.",,no,,,
+SP-001,Yoga Mat,Sports,35.00,22,"A 5 mm non-slip mat with a carry strap.",,yes,,,
+SP-002,Insulated Water Bottle,Sports,28.00,50,"Keeps drinks cold for 24 hours or hot for 12.",,yes,,,

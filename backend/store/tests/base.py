@@ -8,6 +8,7 @@ from accounts.models import User
 from store.models import Category, Product, Shop
 
 ADDRESS = {
+    "email": "ada@example.test",
     "full_name": "Ada Shopper",
     "address": "1 Main Street",
     "city": "Springfield",
@@ -19,11 +20,27 @@ ADDRESS = {
 class StoreTestCase(TestCase):
     def setUp(self):
         cache.clear()  # Sign-in rate limits are kept in the cache.
-        self.client = APIClient()
-        self.shop = Shop.objects.create(name="Test shop", slug="test", tax_rate=Decimal("5"))
+        self.client = self.new_client()
+        self.shop = self.make_shop("test")
         self.category = Category.objects.create(shop=self.shop, name="Books")
         self.product = self.make_product("Red Book", price="10.00", stock=5)
         self.user = User.objects.create_user("ada@example.test", "correct-horse-9", first_name="Ada")
+
+    def new_client(self, shop="test", **options):
+        """Another browser. Next.js would set X-Shop from the subdomain."""
+        return APIClient(**options, HTTP_X_SHOP=shop)
+
+    def make_shop(self, slug, **extra):
+        return Shop.objects.create(
+            **{
+                "name": f"{slug} shop", "slug": slug, "is_published": True,
+                "tax_rate": Decimal("5"), **extra,
+            }
+        )  # fmt: skip
+
+    def set_shop(self, **values):
+        Shop.objects.filter(pk=self.shop.pk).update(**values)
+        self.shop.refresh_from_db()
 
     def make_product(self, name, price="10.00", stock=5, **extra):
         return Product.objects.create(
