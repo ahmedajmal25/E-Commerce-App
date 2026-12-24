@@ -1,17 +1,23 @@
-import CategorySection from '@/components/home/CategorySection'
-import Hero from '@/components/home/Hero'
-import ProductSection from '@/components/home/ProductSection'
-import React from 'react'
+import CategorySection from "@/components/home/CategorySection";
+import Hero from "@/components/home/Hero";
+import ProductSection from "@/components/home/ProductSection";
+import { getCategories, getProducts, getShop } from "@/lib/api";
+import React from "react";
 
-const HomePage = () => {
-    return (
-        <>
-            <Hero />
-            <CategorySection />
-            <ProductSection title="Featured Products" />
-  
-        </>
-    )
-}
+const HomePage = async () => {
+  const [shop, categories, featured] = await Promise.all([
+    getShop(),
+    getCategories(),
+    getProducts({ featured: "true", page_size: 8 }),
+  ]);
 
-export default HomePage
+  return (
+    <>
+      <Hero title={shop.tagline || shop.name} text={shop.description} />
+      <CategorySection categories={categories} />
+      <ProductSection id="product_section" title="Featured Products" products={featured.results} />
+    </>
+  );
+};
+
+export default HomePage;

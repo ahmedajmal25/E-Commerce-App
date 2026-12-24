@@ -1,32 +1,38 @@
-import CategoryBtn from '@/components/category/CategoryBtn'
-import ProductCard from '@/components/home/ProductCard'
-import React from 'react'
+import ProductBrowser from "@/components/category/ProductBrowser";
+import { getCategories, getProducts, pageNumber } from "@/lib/api";
+import { notFound } from "next/navigation";
+import React from "react";
 
-const CategoryPage = () => {
-  return (
-    <div className='main-max-width mx-auto padding-x py-9'>
-        <p className="font-semibold text-center">Clothing</p>
-
-
-        <div className="flex-center flex-wrap my-6 gap-4">
-            <CategoryBtn />
-            <CategoryBtn />
-            <CategoryBtn />
-            <CategoryBtn />
-            <CategoryBtn />
-        </div>
-
-
-        <div className='flex-center flex-wrap my-6 gap-4'>
-            <ProductCard />
-            <ProductCard />
-            <ProductCard />
-            <ProductCard />
-        </div>
-
-
-    </div>
-  )
+interface Props {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 }
 
-export default CategoryPage
+async function findCategory(slug: string) {
+  return (await getCategories()).find((category) => category.slug === slug) ?? notFound();
+}
+
+export async function generateMetadata({ params }: Props) {
+  return { title: (await findCategory((await params).slug)).name };
+}
+
+const CategoryPage = async ({ params, searchParams }: Props) => {
+  const { slug } = await params;
+  const category = await findCategory(slug);
+  const page = pageNumber((await searchParams).page);
+  const [categories, products] = await Promise.all([
+    getCategories(),
+    getProducts({ category: slug, page }),
+  ]);
+
+  return (
+    <ProductBrowser
+      title={category.name}
+      path={`/categories/${slug}`}
+      activeCategory={slug}
+      {...{ categories, products, page }}
+    />
+  );
+};
+
+export default CategoryPage;

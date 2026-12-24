@@ -1,23 +1,25 @@
+import type { Product } from "@/lib/types";
 import React from "react";
 import ProductCard from "./ProductCard";
 
-interface Props{
-  title: string
+interface Props {
+  id?: string;
+  title: string;
+  products: Product[];
 }
 
-const ProductSection = ({title}: Props) => {
+const ProductSection = ({ id, title, products }: Props) => {
+  if (!products.length) return null;
   return (
-    <section className="main-max-width padding-x mx-auto my-16">
+    <section id={id} className="main-max-width padding-x mx-auto my-16 scroll-mt-24">
       <h2 className="my-9 text-center text-xl font-bold text-gray-800">
         {title}
       </h2>
 
-      {/* Content */}
-      <div className="flex-center flex-wrap gap-4">
-        <ProductCard />
-        <ProductCard />
-        <ProductCard />
-        <ProductCard />
+      <div className="flex justify-center flex-wrap gap-4">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
       </div>
     </section>
   );

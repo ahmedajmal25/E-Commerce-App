@@ -1,53 +1,44 @@
-import React from 'react'
-import Image from "next/image"
-import Button from '../uiComponents/Button'
+import Price from "@/components/store/Price";
+import ProductImage from "@/components/store/ProductImage";
+import type { ProductDetail } from "@/lib/types";
+import React from "react";
+import ProductActions from "./ProductActions";
 
-const ProductInfo = () => {
+const ProductInfo = ({ product }: { product: ProductDetail }) => {
   return (
-    <div className="bg-gray-50 padding-x py-10 flex items-start flex-wrap gap-12 main-max-width padding-x mx-auto">
-      {/* Product Image */}
-    
+    <div className="bg-gray-50 py-10 flex items-start flex-wrap gap-12 main-max-width padding-x mx-auto">
       <div className="w-[350px] h-[400px] relative overflow-hidden rounded-lg shadow-sm border border-gray-200">
-        <Image
-          src="/gaming_pad.jpg"
-          alt="gaming"
-          fill
-          className="object-cover rounded-lg"
-        />
+        <ProductImage src={product.image} alt={product.name} icon={product.category.icon} />
       </div>
 
-      {/* Product Info */}
       <div className="flex flex-1 flex-col gap-6 max-w-[500px] max-md:w-full">
         <div className="flex flex-col gap-3">
-          <h1 className="text-3xl font-bold">AppleSmart Watch</h1>
-          <h3 className="text-2xl font-semibold text-black">$200</h3>
-          
-        </div>
-
-        {/* Product Details */}
-        <div>
-          <h3 className="font-medium text-lg mb-3">Details</h3>
-          <p className="text-gray-600 text-justify leading-6 text-[14px] max-md:text-[12px]">
-            {/* {product.description} */}
-            Just as a book is judged by its cover, the first thing you notice when you pick up a modern smartphone is the display. Advanced technologies allow for edge-to-edge screens with minimal cutouts, and Apple consistently excels in this area. 
-            The 6.7-inch Retina panels with ProMotion from last year received widespread praise for their exceptional quality.
+          <h1 className="text-3xl font-bold">{product.name}</h1>
+          <p className="text-2xl font-semibold text-black">
+            <Price amount={product.price} />
+          </p>
+          <p className="text-sm text-gray-600">
+            {product.stock === 0
+              ? "Out of stock"
+              : product.stock <= 5
+                ? `Only ${product.stock} left`
+                : "In stock"}
           </p>
         </div>
 
-        {/* Buttons */}
-        <div className='flex py-3 items-center gap-4 flex-wrap'>
-            <Button className="default-btn">
-                Add to Cart
-            </Button>
+        {product.description && (
+          <div>
+            <h2 className="font-medium text-lg mb-3">Details</h2>
+            <p className="text-gray-600 leading-6 text-[14px] whitespace-pre-line">
+              {product.description}
+            </p>
+          </div>
+        )}
 
-            <Button className="wish-btn">
-                Add to Wishlist
-            </Button>
-        </div>
-        
+        <ProductActions product={product} />
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ProductInfo
+export default ProductInfo;

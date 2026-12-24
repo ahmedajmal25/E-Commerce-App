@@ -10,6 +10,7 @@ const SearchButton = ({ handleSearch, showSearchForm }: Props) => {
   return (
     <button
       onClick={handleSearch}
+      aria-label={showSearchForm ? "Close search" : "Open search"}
       className="size-[30px] rounded-full bg-black flex justify-center items-center cursor-pointer text-white"
     >
       {showSearchForm ? (

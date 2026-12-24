@@ -1,30 +1,27 @@
-import React from 'react'
-import Image from "next/image"
+import Price from "@/components/store/Price";
+import ProductImage from "@/components/store/ProductImage";
+import type { Product } from "@/lib/types";
+import Link from "next/link";
+import React from "react";
 
-const ProductCard = () => {
+const ProductCard = ({ product }: { product: Product }) => {
   return (
-    <div className="w-[260px] rounded-lg shadow-md bg-white flex flex-col items-center gap-4 px-5 py-6 transition-all duration-300 hover:shadow-xl hover:scale-105 cursor-pointer">
-        
-      
-    <div className="w-[200px] h-[200px] rounded-md overflow-hidden">
-    <Image
-          src="/gaming_pad.jpg"
-          className="object-cover w-full h-full"
-          width={200}
-          height={200}
-          alt="thumbnail"
-        />
-    </div>
+    <Link
+      href={`/products/${product.slug}`}
+      className="w-[260px] rounded-lg shadow-md bg-white flex flex-col items-center gap-4 px-5 py-6 transition-all duration-300 hover:shadow-xl hover:scale-105"
+    >
+      <div className="w-[200px] h-[200px] rounded-md overflow-hidden relative">
+        <ProductImage src={product.image} alt={product.name} icon={product.category.icon} />
+      </div>
 
-    {/* Product Name */}
-    <p className="text-center text-lg font-semibold text-gray-800">Apple Gaming Pad</p>
+      <p className="text-center text-lg font-semibold text-gray-800">{product.name}</p>
 
-    {/* Product Price */}
-    <p className="text-[18px] text-center font-bold text-black">$300.00</p>
+      <p className="text-[18px] text-center font-bold text-black mt-auto">
+        <Price amount={product.price} />
+      </p>
+      {product.stock === 0 && <p className="text-sm text-red-600 -mt-3">Out of stock</p>}
+    </Link>
+  );
+};
 
-   
-  </div>
-  )
-}
-
-export default ProductCard
+export default ProductCard;

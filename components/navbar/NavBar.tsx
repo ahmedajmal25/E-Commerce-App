@@ -1,5 +1,6 @@
 "use client";
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import SearchForm from './SearchForm'
@@ -7,7 +8,12 @@ import NavItems from './NavItems'
 import MobileNavbar from './MobileNavbar'
 import SearchButton from './SearchButton'
 
-const NavBar = () => {
+interface Props {
+    shopName: string;
+    logo: string;
+}
+
+const NavBar = ({ shopName, logo }: Props) => {
 
     const [showSearchForm, setShowSearchForm] = useState(false);
 
@@ -18,7 +24,11 @@ const NavBar = () => {
         <nav className="bg-[whitesmoke] sticky top-0 z-20 w-full py-4">
             <div className="flex justify-between items-center main-max-width mx-auto padding-x ">
                 <Link href="/">
-                    <h1 className='text-2xl font-extrabold text-gray-900'>ShopMind</h1>
+                    {logo ? (
+                        <Image src={logo} alt={shopName} width={160} height={40} unoptimized className="h-10 w-auto" />
+                    ) : (
+                        <span className='text-2xl font-extrabold text-gray-900'>{shopName}</span>
+                    )}
                 </Link>
                 <div className='max-lg:hidden'>
                     <SearchForm />
@@ -33,7 +43,7 @@ const NavBar = () => {
                     <NavItems />
                 </div>
                 <div className="max-md:block hidden">
-                    <MobileNavbar />
+                    <MobileNavbar shopName={shopName} />
                 </div>
             </div>
             {showSearchForm && (

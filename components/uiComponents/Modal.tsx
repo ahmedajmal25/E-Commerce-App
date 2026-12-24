@@ -1,28 +1,28 @@
+"use client";
+
 import React from "react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import Button from "./Button";
 
 interface Props {
+  title: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
 }
 
-const Modal = ({ children }: Props) => {
+const Modal = ({ title, open, onOpenChange, children }: Props) => {
   return (
-    <Dialog>
-      <DialogTrigger>
-        <Button className="default-btn max-sm:text-[12px] max-sm:px-4 my-6">
-          Click to add a review
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="hidden">Are you absolutely sure?</DialogTitle>
+          <DialogTitle className="text-center">{title}</DialogTitle>
+          <DialogDescription className="sr-only">{title}</DialogDescription>
         </DialogHeader>
 
         {children}
