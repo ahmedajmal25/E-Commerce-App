@@ -23,7 +23,7 @@ const LanguagePicker = ({ className }: { className?: string }) => {
       <select
         value={locale}
         onChange={(event) => change(event.target.value as Language)}
-        className="h-11 rounded-shop border border-edge bg-white px-2.5 text-base text-ink"
+        className="dropdown h-11 rounded-shop border border-edge bg-white pl-3 text-base text-ink"
       >
         {Object.entries(LANGUAGES).map(([code, name]) => (
           <option key={code} value={code} lang={code}>{name}</option>

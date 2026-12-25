@@ -127,7 +127,6 @@
       &:disabled { background: var(--ground); color: var(--muted-ink); }
     }
     & textarea.control { min-height: 6.5rem; line-height: 1.45; }
-    & select.control { appearance: auto; }
     & input[type="checkbox"],
     & input[type="radio"] {
       width: 1.2rem;

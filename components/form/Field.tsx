@@ -55,7 +55,7 @@ export const Select = ({
   label, error, hint, className, ...select
 }: Shared & Omit<React.ComponentProps<"select">, "className">) => (
   <Labelled {...{ label, error, hint, className }} optional={!select.required}>
-    {(shared) => <select {...shared} className={cn(control, "h-11")} {...select} />}
+    {(shared) => <select {...shared} className={cn(control, "dropdown h-11")} {...select} />}
   </Labelled>
 );
 

@@ -3,6 +3,7 @@
 import { useStore } from "@/components/store/StoreProvider";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
@@ -25,7 +26,14 @@ const Filters = ({ listing, categories }: { listing: Listing; categories: Catego
   };
 
   return (
-    <div className="grid grid-cols-2 items-center gap-x-4 gap-y-2 border-y border-line py-3 sm:flex sm:flex-wrap sm:gap-x-6" aria-busy={pending}>
+    <div
+      className={cn(
+        "grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap",
+        // The shelf has them in the coloured band with the title.
+        theme !== "shelf" && "border-y border-line py-3"
+      )}
+      aria-busy={pending}
+    >
       {pending && <span className="loading-bar" aria-hidden />}
       {categories.length > 1 && (
         <Select
@@ -37,8 +45,8 @@ const Filters = ({ listing, categories }: { listing: Listing; categories: Catego
           options={[["", t("list.allCategories")], ...categories.map(({ slug, name }): [string, string] => [slug, name])]}
         />
       )}
-      <Check label={t("list.inStock")} checked={shown.in_stock} onChange={(in_stock) => change({ in_stock })} />
-      <Check label={t("list.onSale")} checked={shown.on_sale} onChange={(on_sale) => change({ on_sale })} />
+      <Toggle label={t("list.inStock")} checked={shown.in_stock} onChange={(in_stock) => change({ in_stock })} />
+      <Toggle label={t("list.onSale")} checked={shown.on_sale} onChange={(on_sale) => change({ on_sale })} />
       <Select
         label={t("list.sortBy")}
         className={cn("sm:ml-auto", categories.length < 2 && "max-sm:col-span-2")}
@@ -64,21 +72,22 @@ const Select = ({ label, value, options, className, onChange }: SelectProps) => 
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="h-11 w-full min-w-0 max-w-64 rounded-shop border border-edge bg-white px-2.5 text-base max-sm:max-w-none"
+      className="dropdown h-11 w-full min-w-0 rounded-shop border border-edge bg-white pl-3 text-base sm:w-56"
     >
       {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
     </select>
   </label>
 );
 
-const Check = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) => (
-  <label className="flex min-h-11 items-center gap-2 max-sm:order-last">
+const Toggle = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) => (
+  <label className="flex min-h-11 items-center justify-center gap-2 rounded-shop border border-edge bg-white px-4 text-center leading-tight font-medium hover:border-ink has-checked:border-brand-edge has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink max-sm:order-last">
     <input
       type="checkbox"
       checked={checked}
       onChange={(event) => onChange(event.target.checked)}
-      className="size-5 accent-ink"
+      className="sr-only"
     />
+    {checked && <Check className="size-4 shrink-0" aria-hidden />}
     {label}
   </label>
 );

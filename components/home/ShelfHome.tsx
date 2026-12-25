@@ -8,7 +8,7 @@ import { onceEach, pickDisplay } from "./choices";
 import Directory from "./Directory";
 import ShopWindow, { WINDOW_SIZE } from "./ShopWindow";
 
-const ROW = 4;
+const ROW = 6;
 const WORTH_A_SECTION = 3;
 
 const ShelfHome = async ({ shop }: { shop: Shop }) => {
