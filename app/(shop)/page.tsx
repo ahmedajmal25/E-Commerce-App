@@ -7,6 +7,10 @@ import type { Product } from "@/lib/types";
 
 const ROW = 4;
 
+/** What's for sale goes in the window first, and photos make the best display. */
+const displayValue = ({ stock, group, image }: Product) =>
+  (stock || group ? 2 : 0) + (image ? 1 : 0);
+
 const HomePage = async () => {
   const shop = await getShop();
   if (!shop.is_open) return null; // The layout says "opening soon".
@@ -18,12 +22,9 @@ const HomePage = async () => {
     getProducts({ page_size: WINDOW_SIZE + ROW }),
   ]);
 
-  const candidates = (featured.count ? featured : newest).results;
-  // Photos make the best display, so those products go first.
-  const inWindow = [
-    ...candidates.filter(({ image }) => image),
-    ...candidates.filter(({ image }) => !image),
-  ].slice(0, WINDOW_SIZE);
+  const inWindow = [...(featured.count ? featured : newest).results]
+    .sort((a, b) => displayValue(b) - displayValue(a))
+    .slice(0, WINDOW_SIZE);
   // Each product appears once, so a small shop doesn't look like it repeats itself.
   const shown = new Set(inWindow.map(({ id }) => id));
   const notShown = (products: Product[], limit: number) => {

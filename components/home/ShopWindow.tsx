@@ -34,7 +34,7 @@ const ShopWindow = ({ shop, products }: { shop: Shop; products: Product[] }) => 
         <ul className={cn("grid items-end gap-3 sm:gap-5", DISPLAY[products.length])}>
           {products.map((product, index) => (
             <li key={product.id} className={cn(products.length === 3 && index === 0 && "max-sm:col-span-2")}>
-              <Display product={product} tall={index === 0} />
+              <Display product={product} shape={shapeOf(index, products.length)} />
             </li>
           ))}
         </ul>
@@ -44,14 +44,20 @@ const ShopWindow = ({ shop, products }: { shop: Shop; products: Product[] }) => 
 );
 
 const DISPLAY: Record<number, string> = {
-  1: "grid-cols-1 lg:max-w-lg lg:justify-self-end lg:w-full",
+  1: "grid-cols-1 sm:max-w-md lg:justify-self-end lg:w-full",
   2: "grid-cols-2",
   3: "grid-cols-2 sm:grid-cols-[1.35fr_1fr_1fr]",
 };
 
-const Display = ({ product, tall }: { product: Product; tall: boolean }) => (
+/** The first of three stands taller; on phones it's the wide one above the others. */
+function shapeOf(index: number, count: number) {
+  if (count === 1) return "aspect-square";
+  return count === 3 && index === 0 ? "aspect-[4/5] max-sm:aspect-[4/3]" : "aspect-[4/5]";
+}
+
+const Display = ({ product, shape }: { product: Product; shape: string }) => (
   <Link href={`/products/${product.slug}`} className="group block text-ink">
-    <span className={cn("relative block overflow-hidden rounded-t-[4px]", tall ? "aspect-[4/5] max-sm:aspect-[4/3]" : "aspect-[4/5]")}>
+    <span className={cn("relative block overflow-hidden rounded-t-[4px]", shape)}>
       <ProductImage
         src={product.image}
         alt=""

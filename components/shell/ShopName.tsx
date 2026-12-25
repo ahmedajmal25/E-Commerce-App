@@ -19,7 +19,7 @@ const ShopName = ({ name, logo, className }: { name: string; logo: string; class
       className={cn("h-10 w-auto max-w-40 object-contain object-left sm:h-12 sm:max-w-56", className)}
     />
   ) : (
-    <span className={cn("sign line-clamp-2 text-xl sm:text-2xl", className)}>{name}</span>
+    <span className={cn("sign line-clamp-2 text-lg sm:text-2xl", className)}>{name}</span>
   );
 };
 

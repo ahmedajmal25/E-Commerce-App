@@ -12,6 +12,11 @@ import { useCallback, useEffect, useState } from "react";
 
 const PHOTOS = 4;
 
+function describe([first, ...others]: Order["items"]) {
+  if (!first) return "";
+  return others.length ? `${first.name} and ${others.length} more` : first.name;
+}
+
 const OrderList = () => {
   const [orders, setOrders] = useState<Order[]>();
   const [failed, setFailed] = useState(false);
@@ -55,6 +60,7 @@ const OrderList = () => {
         <li key={order.number} className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-line py-5">
           <div className="min-w-52 flex-1">
             <Link href={`/orders/${order.number}`} className="link font-semibold break-all">{order.number}</Link>
+            <p className="break-words">{describe(order.items)}</p>
             <p className="text-ink-soft"><DateText date={order.created_at} /></p>
           </div>
           <div className="flex gap-1.5" aria-hidden>

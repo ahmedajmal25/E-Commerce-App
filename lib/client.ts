@@ -60,5 +60,7 @@ export function safePath(path: string | string[] | undefined) {
   if (typeof path !== "string" || !path.startsWith("/")) return "/";
   // Parsed the way browsers do, because "//evil.com" and "/<tab>/evil.com" leave the site.
   const site = "http://this.site";
-  return URL.canParse(path, site) && new URL(path, site).origin === site ? path : "/";
+  if (!URL.canParse(path, site)) return "/";
+  const { origin, pathname } = new URL(path, site);
+  return origin === site && !pathname.startsWith("//") ? path : "/";
 }

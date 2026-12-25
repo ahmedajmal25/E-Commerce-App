@@ -15,7 +15,7 @@ const MobileMenu = ({ categories }: { categories: Category[] }) => {
   const close = () => setOpen(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger aria-label="Menu" className="-ml-2.5 grid size-11 place-items-center lg:hidden">
+      <SheetTrigger aria-label="Menu" className="-ml-2.5 grid size-11 shrink-0 place-items-center lg:hidden">
         <Menu className="size-6" aria-hidden />
       </SheetTrigger>
       <SheetContent side="left" className="w-[min(22rem,88vw)] gap-6 overflow-y-auto p-5">

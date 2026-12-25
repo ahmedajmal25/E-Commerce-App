@@ -21,12 +21,11 @@ const Filters = ({ listing, categories }: { listing: Listing; categories: Catego
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-line py-3" aria-busy={pending}>
+    <div className="grid grid-cols-2 items-center gap-x-4 gap-y-2 border-y border-line py-3 sm:flex sm:flex-wrap sm:gap-x-6" aria-busy={pending}>
       {pending && <span className="loading-bar" aria-hidden />}
       {categories.length > 1 && (
         <Select
           label="Category"
-          className="max-sm:flex-1"
           value={shown.category}
           onChange={(category) => change({ category })}
           options={[["", "All categories"], ...categories.map(({ slug, name }): [string, string] => [slug, name])]}
@@ -36,7 +35,7 @@ const Filters = ({ listing, categories }: { listing: Listing; categories: Catego
       <Check label="On sale" checked={shown.on_sale} onChange={(on_sale) => change({ on_sale })} />
       <Select
         label="Sort by"
-        className="max-sm:w-full sm:ml-auto"
+        className="sm:ml-auto"
         value={shown.sort}
         onChange={(sort) => change({ sort: sort as Sort })}
         options={Object.entries(SORTS)}
@@ -67,7 +66,7 @@ const Select = ({ label, value, options, className, onChange }: SelectProps) => 
 );
 
 const Check = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) => (
-  <label className="flex min-h-11 items-center gap-2">
+  <label className="flex min-h-11 items-center gap-2 max-sm:order-last">
     <input
       type="checkbox"
       checked={checked}

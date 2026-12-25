@@ -21,9 +21,17 @@ const HEADINGS: Record<Order["status"], string> = {
   cancelled: "This order was cancelled",
 };
 
+function headingOf({ status, refunded_at }: Order) {
+  return refunded_at && status !== "cancelled" ? "Your payment was refunded" : HEADINGS[status];
+}
+
+/** Where the parcel is only matters once there will be one. */
+const showsProgress = ({ status, refunded_at }: Order) =>
+  status === "shipped" || status === "delivered" || ((status === "paid" || status === "confirmed") && !refunded_at);
+
 const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => void }) => (
   <div className="container-shop py-10">
-    <h1 className="sign text-3xl sm:text-4xl">{HEADINGS[order.status]}</h1>
+    <h1 className="sign text-3xl sm:text-4xl">{headingOf(order)}</h1>
     <p className="mt-2 text-lg">
       Order <strong className="break-all">{order.number}</strong>, placed <DateText date={order.created_at} />
     </p>
@@ -31,7 +39,7 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
 
     <div className="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_24rem]">
       <div className="min-w-0 space-y-10">
-        {order.status !== "cancelled" && order.status !== "pending" && <OrderTimeline order={order} />}
+        {showsProgress(order) && <OrderTimeline order={order} />}
         <Tracking order={order} />
         <section>
           <h2 className="mb-3 text-xl font-semibold">Items</h2>
