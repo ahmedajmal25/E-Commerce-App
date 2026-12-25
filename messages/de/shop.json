@@ -58,7 +58,7 @@
     "openingSoonText": "Die Regale werden noch eingeräumt. Schauen Sie in Kürze wieder vorbei.",
     "report": "Diesen Shop melden",
     "closed": "Vorübergehend geschlossen",
-    "closedText": "Dieser Shop ist zurzeit nicht geöffnet. Wenn Sie auf eine Bestellung warten, funktioniert der Link in Ihrer Bestell-E-Mail weiterhin."
+    "closedText": "Dieser Shop ist zurzeit nicht geöffnet. Wenn Sie auf eine Bestellung warten, antworten Sie auf Ihre Bestell-E-Mail, um den Shop zu erreichen."
   },
   "states": {
     "missingTitle": "Diese Seite gibt es nicht",

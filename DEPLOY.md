@@ -147,6 +147,12 @@ Try this once before you need it.
 - Name a contact address for authorities and users.
 - Sign data processing agreements with your hosting and email providers.
 
+## Known gap
+
+While a shop is suspended, all its pages show "Closed for now", including
+customers' order pages and the withdrawal form. The data is kept; the pages
+need to stay reachable before you rely on suspensions with real orders.
+
 ## Not tested
 
 Docker was not available where this was built, so the Dockerfiles, `compose.yaml`
