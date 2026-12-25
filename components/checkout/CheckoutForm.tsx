@@ -108,8 +108,8 @@ const Checkout = ({ cart }: { cart: Cart }) => {
   };
 
   return (
-    <div className="container-shop py-10">
-      <h1 className="sign mb-2 text-3xl sm:text-4xl">{t("checkout.title")}</h1>
+    <div className="container-shop pt-8 lg:pt-12">
+      <h1 className="sign mb-2 text-3xl sm:text-5xl">{t("checkout.title")}</h1>
       <p className="mb-8">
         {user ? (
           <span className="break-all">{t("checkout.signedInAs", { email: user.email })}</span>
@@ -119,7 +119,7 @@ const Checkout = ({ cart }: { cart: Cart }) => {
           })
         )}
       </p>
-      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_24rem]">
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_26rem]">
         <form id={FORM} method="post" onSubmit={handleSubmit} className="space-y-10">
           <AddressFields
             shop={shop}
@@ -135,7 +135,7 @@ const Checkout = ({ cart }: { cart: Cart }) => {
           {shop.eu_guarantee && <GuaranteeNotice />}
         </form>
 
-        <aside aria-label={t("titles.order")} className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
+        <aside aria-label={t("titles.order")} className="space-y-6 rounded-card bg-tile p-5 sm:p-7">
           <ul className="space-y-3">
             {cart.items.map((item) => (
               <li key={item.id}>
@@ -166,7 +166,7 @@ const Checkout = ({ cart }: { cart: Cart }) => {
           <FormError>{error}</FormError>
           {legal && <Consent legal={legal} />}
           {/* The law wants the button itself to say that ordering costs money. */}
-          <Button form={FORM} disabled={busy || leaving || hasProblems || !current || !legal} className="w-full text-lg">
+          <Button form={FORM} disabled={busy || leaving || hasProblems || !current || !legal} className="min-h-12 w-full text-lg">
             {busy || leaving ? t("common.oneMoment") : legal?.button}
           </Button>
         </aside>

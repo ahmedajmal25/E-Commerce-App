@@ -2,7 +2,7 @@
 
 import LinkProgress from "@/components/store/LinkProgress";
 import { useStore } from "@/components/store/StoreProvider";
-import type { Category, Theme } from "@/lib/types";
+import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ShoppingBag, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -13,134 +13,96 @@ import MobileMenu from "./MobileMenu";
 import SearchForm from "./SearchForm";
 import ShopName from "./ShopName";
 
-interface Props {
-  categories: Category[];
-}
+/** How many categories fit in the header. */
+const LINKS = 8;
 
-/** A counter in the shop's colour. The search box gets the space, and lists have the categories. */
-const CatalogueHeader = ({ categories }: Props) => (
-  <header className="sticky top-0 z-30 bg-brand text-on-brand [&_:focus-visible]:outline-current">
-    <div className="container-shop flex flex-wrap items-center gap-x-1 gap-y-1 pb-3 lg:h-16 lg:flex-nowrap lg:gap-x-6 lg:pb-0">
-      <MobileMenu categories={categories} />
-      <HomeLink plate className="max-lg:flex-1 max-lg:basis-0 max-lg:py-2.5 lg:max-w-72" />
-      <Search className="lg:mx-auto lg:max-w-2xl" />
-      <AccountLink />
-      <CartLink inverted />
-    </div>
-  </header>
-);
-
-/** The sign above the door in the shop's colour, with the departments on a darker board below it. */
-const ShelfHeader = ({ categories }: Props) => (
-  <header className="sticky top-0 z-30 bg-brand text-on-brand lg:static [&_:focus-visible]:outline-current">
-    <div className="container-shop flex flex-wrap items-center gap-x-1 pb-3 lg:h-20 lg:flex-nowrap lg:gap-x-8 lg:pb-0">
-      <MobileMenu categories={categories} />
-      <HomeLink plate className="flex-1 basis-0 max-lg:py-3" />
-      <Search className="lg:max-w-lg" />
-      <AccountLink />
-      <CartLink inverted />
-    </div>
-    <div className="bg-deep text-white">
-      <CategoryBar
-        categories={categories}
-        className="flex flex-wrap gap-x-7"
-        linkClassName="py-3 font-medium decoration-pop aria-[current]:text-pop"
-      />
-    </div>
-  </header>
-);
-
-/** A name on a gallery wall: centred, large and with nothing around it. */
-const ShowcaseHeader = ({ categories }: Props) => (
-  <header className="bg-white">
-    <div className="container-shop grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 pt-4 lg:pt-8">
-      <div className="lg:max-w-60">
-        <MobileMenu categories={categories} />
-        <Search className="max-lg:hidden" plain />
-      </div>
-      <HomeLink large className="text-center" />
-      <div className="flex justify-end">
-        <AccountLink className="max-sm:hidden" />
-        <CartLink />
-      </div>
-    </div>
-    <div className="container-shop pt-3 lg:hidden"><Search plain /></div>
-    <CategoryBar categories={categories} className="flex flex-wrap justify-center gap-x-9 pt-4" linkClassName="py-2 underline-offset-4" />
-  </header>
-);
-
-const HEADERS: Record<Theme, React.ComponentType<Props>> = {
-  catalogue: CatalogueHeader,
-  shelf: ShelfHeader,
-  showcase: ShowcaseHeader,
-};
-
-const Header = (props: Props) => {
-  const ThemedHeader = HEADERS[useStore().shop.theme];
-  return <ThemedHeader {...props} />;
-};
-
-const CategoryBar = ({ categories, ...look }: Props & { className: string; linkClassName: string }) => {
+/** A slim bar that stays, and below it a row that scrolls away: categories, or the search on phones. */
+const Header = ({ categories }: { categories: Category[] }) => {
   const t = useTranslations("shop.shell");
+  const { name, logo, theme } = useStore().shop;
+  const centred = theme === "showcase";
   return (
-    categories.length > 1 && (
-      <nav aria-label={t("categories")} className="container-shop hidden lg:block">
-        <CategoryLinks categories={categories} limit={7} {...look} />
-      </nav>
-    )
+    <header className="contents">
+      <div className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+        <div
+          className={cn(
+            "container-shop flex h-15 items-center gap-1 lg:h-18 lg:gap-8",
+            centred && "lg:grid lg:grid-cols-[1fr_auto_1fr]"
+          )}
+        >
+          <MobileMenu categories={categories} />
+          <Link href="/" className={cn("flex min-h-11 min-w-0 items-center max-lg:flex-1", centred ? "lg:max-w-xl" : "lg:max-w-88")}>
+            <ShopName name={name} logo={logo} />
+            <LinkProgress />
+          </Link>
+          <Search className={cn("max-lg:hidden", centred ? "order-first w-full max-w-72" : "mx-auto w-full max-w-xl")} />
+          <div className="-mr-2.5 flex shrink-0 justify-end gap-1">
+            <AccountLink />
+            <CartLink />
+          </div>
+        </div>
+      </div>
+      <div className={cn("container-shop pt-3 lg:hidden", centred && "pb-3")}><Search /></div>
+      {/* The catalogue has them down the side of its lists. */}
+      {theme !== "catalogue" && categories.length > 1 && (
+        <nav aria-label={t("categories")} className="container-shop max-lg:hidden">
+          <CategoryLinks
+            categories={categories}
+            limit={LINKS}
+            className={cn(
+              "-mx-2 flex flex-wrap gap-x-3",
+              centred && "justify-center",
+              // Two fewer on a small laptop, so the link to all of them stays on the same line.
+              categories.length > LINKS && "max-xl:[&>li:nth-last-child(-n+3):not(:last-child)]:hidden"
+            )}
+            linkClassName="px-2 py-3 text-[0.9375rem] -outline-offset-2 font-medium text-ink-soft hover:text-ink aria-[current]:text-ink"
+          />
+        </nav>
+      )}
+    </header>
   );
 };
 
-/** On phones it takes the row below the shop's name. */
-const Search = ({ className, plain }: { className?: string; plain?: boolean }) => (
-  <div className={cn("w-full max-lg:order-last", className)}>
+const Search = ({ className }: { className?: string }) => (
+  <div className={className}>
     {/* useSearchParams needs a boundary. */}
-    <Suspense>
-      <SearchForm className={plain ? "border-x-0 border-t-0 [&_input]:px-0" : ""} />
-    </Suspense>
+    <Suspense><SearchForm /></Suspense>
   </div>
 );
 
-const HomeLink = ({ className, large, plate }: { className?: string; large?: boolean; plate?: boolean }) => {
-  const { name, logo } = useStore().shop;
+const ICON = "relative grid size-11 place-items-center rounded-full hover:bg-tile";
+
+const AccountLink = () => {
+  const t = useTranslations("shop");
+  const { user } = useStore();
+  const label = user ? t("shell.yourAccount") : t("common.signIn");
+  // On phones it's in the menu.
   return (
-    <Link href="/" className={cn("min-w-0", className)}>
-      <ShopName name={name} logo={logo} large={large} plate={plate} />
+    <Link href={user ? "/profile" : "/login"} title={label} className={cn(ICON, "max-sm:hidden")}>
+      <UserRound className="size-5.5" aria-hidden />
+      <span className="sr-only">{label}</span>
       <LinkProgress />
     </Link>
   );
 };
 
-const AccountLink = ({ className }: { className?: string }) => {
-  const t = useTranslations("shop");
-  const { user } = useStore();
-  const label = user ? t("shell.yourAccount") : t("common.signIn");
-  return (
-    <Link href={user ? "/profile" : "/login"} title={label} className={cn("grid size-11 shrink-0 place-items-center", className)}>
-      <UserRound className="size-6" aria-hidden />
-      <span className="sr-only">{label}</span>
-    </Link>
-  );
-};
-
-const CartLink = ({ inverted }: { inverted?: boolean }) => {
+const CartLink = () => {
   const t = useTranslations("shop.shell");
   const count = useStore().cart?.count ?? 0;
   return (
-    <Link href="/cart" className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 font-medium hover:underline">
-      <ShoppingBag className="size-6 shrink-0" aria-hidden />
-      <span className="max-lg:sr-only">{t("cart")}</span>
+    <Link href="/cart" title={t("cart")} className={ICON}>
+      <ShoppingBag className="size-5.5" aria-hidden />
+      <span className="sr-only">{t("cart")}</span>
       {count > 0 && (
         <span
-          className={cn(
-            "-ml-1 min-w-6 rounded-full border px-1.5 text-center text-sm leading-[1.375rem] font-semibold tabular-nums",
-            inverted ? "border-current bg-white text-ink" : "border-brand-edge bg-brand text-on-brand"
-          )}
+          key={count}
+          className="bump absolute top-0.5 right-0 min-w-5 rounded-full border border-brand-line bg-brand px-1 text-center text-xs leading-[1.125rem] font-bold text-on-brand tabular-nums"
         >
           <span aria-hidden>{count}</span>
           <span className="sr-only">{t("items", { count })}</span>
         </span>
       )}
+      <LinkProgress />
     </Link>
   );
 };

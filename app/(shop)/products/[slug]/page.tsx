@@ -44,7 +44,7 @@ const ProductPage = async ({ params }: Props) => {
         breadcrumb={
           hasCategories && (
             <nav aria-label={t("breadcrumb")} className="mb-3">
-              <Link href={`/categories/${category.slug}`} className="link inline-block py-1">{category.name}</Link>
+              <Link href={`/categories/${category.slug}`} className="inline-block py-1 font-medium text-ink-soft underline-offset-4 hover:text-ink hover:underline">{category.name}</Link>
             </nav>
           )
         }
@@ -64,7 +64,7 @@ const ProductPage = async ({ params }: Props) => {
 const Related = async ({ title, category, exclude }: { title: string; category: string; exclude: string }) => {
   const [t, { results }] = await Promise.all([
     getTranslations("shop.product"),
-    getProducts({ category, exclude, page_size: 6 }),
+    getProducts({ category, exclude, page_size: 4 }),
   ]);
   return (
     <ProductSection

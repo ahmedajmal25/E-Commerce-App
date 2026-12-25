@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const t = await getTranslations("aftersales.legal.pages");
   return (
-    <div className="container-shop py-10">
+    <div className="container-shop pt-8 lg:pt-12">
       <h1 className="sign mb-8 text-3xl sm:text-4xl">{t("guarantee")}</h1>
       <GuaranteeNotice />
     </div>

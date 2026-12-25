@@ -5,7 +5,7 @@ import { useSubmit } from "@/components/form/useSubmit";
 import { useStore } from "@/components/store/StoreProvider";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Check, ShoppingBag } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
@@ -32,7 +32,12 @@ const QuickAdd = ({ product }: { product: Product }) => {
       <Button
         disabled={disabled}
         onClick={add}
-        className={cn("w-full px-1 leading-tight max-sm:text-sm", inCart > 0 && "border-deep bg-deep text-white enabled:hover:bg-deep")}
+        className={cn(
+          "w-full px-2",
+          inCart
+            ? "border-ink bg-ink text-white enabled:hover:bg-ink"
+            : "border-transparent bg-brand-soft text-brand-text enabled:hover:bg-brand enabled:hover:text-on-brand"
+        )}
       >
         <span aria-hidden>{inCart ? t("inCart", { count: inCart }) : t("add")}</span>
         <span className="sr-only">
@@ -54,7 +59,7 @@ export const CartButton = ({ product, className }: { product: Product; className
         href={`/products/${product.slug}`}
         tabIndex={-1}
         aria-hidden
-        className={cn("flex h-11 items-center rounded-full border border-edge bg-white px-4 text-sm font-semibold text-ink hover:bg-wash", className)}
+        className={cn("flex h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-wash", className)}
       >
         {t("choose")}
       </Link>
@@ -72,18 +77,11 @@ export const CartButton = ({ product, className }: { product: Product; className
         disabled={disabled}
         onClick={add}
         className={cn(
-          "relative grid size-11 lg:size-10 place-items-center rounded-full border transition-colors disabled:cursor-not-allowed",
-          inCart
-            ? "border-deep bg-deep text-white"
-            : "border-white bg-brand text-on-brand enabled:hover:bg-brand-hover"
+          "grid size-11 place-items-center rounded-full border font-semibold tabular-nums shadow-[0_2px_8px_rgb(0_0_0/0.18)] transition-colors disabled:cursor-not-allowed",
+          inCart ? "border-ink bg-ink text-white" : "border-brand-line bg-brand text-on-brand enabled:hover:bg-brand-hover"
         )}
       >
-        {inCart >= product.stock ? <Check className="size-5" aria-hidden /> : <ShoppingBag className="size-5" aria-hidden />}
-        {inCart > 0 && (
-          <span aria-hidden className="absolute -top-1.5 -right-1 min-w-5 rounded-full bg-pop px-1 text-center text-xs leading-5 font-semibold text-ink tabular-nums">
-            {inCart}
-          </span>
-        )}
+        {inCart ? <span key={inCart} className="bump">{inCart}</span> : <Plus className="size-5" aria-hidden />}
       </button>
     </span>
   );

@@ -9,7 +9,7 @@ const RatingLink = ({ rating: { average, count } }: { rating: ProductDetail["rat
   return (
     count > 0 && (
       <a href="#reviews" className="flex w-fit items-center gap-2 hover:underline">
-        <Stars rating={average} />
+        <Stars rating={average} className="text-brand-text" />
         {t("summary", { count, rating: formatRating(average) })}
       </a>
     )

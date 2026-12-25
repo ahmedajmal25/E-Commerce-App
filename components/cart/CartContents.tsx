@@ -20,15 +20,15 @@ const CartContents = () => {
   return (
     <CartGate>
       {(cart) => (
-        <div className="container-shop py-10">
-          <h1 className="sign mb-6 text-3xl sm:text-4xl">{t("cart.title")}</h1>
-          <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[1fr_24rem]">
+        <div className="container-shop pt-8 lg:pt-12">
+          <h1 className="sign mb-6 text-3xl sm:text-5xl lg:mb-8">{t("cart.title")}</h1>
+          <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[1fr_26rem]">
             <ul className="border-t border-line">
               {cart.items.map((item) => (
                 <CartItem key={item.id} item={item} problem={problemWith(item)} />
               ))}
             </ul>
-            <div className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
+            <div className="space-y-6 rounded-card bg-tile p-5 sm:p-7 lg:sticky lg:top-24">
               <FreeShipping cart={cart} />
               <DiscountCode key={cart.discount_code} cart={cart} />
               <Totals of={cart} discountCode={cart.discount_code} />

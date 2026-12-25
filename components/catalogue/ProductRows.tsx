@@ -6,22 +6,23 @@ import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ListProps } from "./ProductGrid";
 import QuickAdd, { CartButton } from "./QuickAdd";
 
 /** The catalogue's list: everything needed to pick the right one, without opening it. */
-const ProductRows = ({ products, className }: { products: Product[]; className?: string }) => {
+const ProductRows = ({ products, className }: ListProps) => {
   const t = useTranslations("shop");
   // The photo column is only there when something goes in it.
   const hasPhotos = products.some(({ image }) => image);
   return (
-    <ul className={cn("overflow-hidden rounded-shop border border-line bg-white [&>li:last-child]:border-b-0", className)}>
+    <ul className={cn("overflow-hidden rounded-card border border-line bg-white [&>li:last-child]:border-b-0", className)}>
       {products.map((product) => (
         <li
           key={product.id}
-          className="relative flex min-h-16 items-center gap-2 border-b border-line px-2 py-2.5 has-[a:hover]:bg-wash min-[23rem]:gap-3 min-[23rem]:px-2.5 sm:gap-5 sm:px-4"
+          className="relative flex min-h-16 items-center gap-2 border-b border-line px-2 py-2.5 transition-colors has-[a:hover]:bg-wash min-[23rem]:gap-3 min-[23rem]:px-2.5 sm:gap-5 sm:px-4"
         >
           {hasPhotos && (
-            <span className="relative size-14 shrink-0 overflow-hidden rounded-shop sm:size-16">
+            <span className="relative size-14 shrink-0 overflow-hidden rounded-shop sm:size-18">
               {product.image && <ProductImage src={product.image} alt="" icon={product.category.icon} />}
             </span>
           )}
@@ -65,7 +66,7 @@ const Stock = ({ product: { stock, group } }: { product: Product }) => {
   const t = useTranslations("shop");
   if (group) return <span className="text-ink-soft">{t("common.severalOptions")}</span>;
   if (!stock) return <span className="text-ink-soft">{t("common.soldOut")}</span>;
-  return stock <= LOW_STOCK ? <strong className="font-semibold">{t("list.onlyLeft", { count: stock })}</strong> : t("list.inStock");
+  return stock <= LOW_STOCK ? <strong className="font-semibold">{t("list.onlyLeft", { count: stock })}</strong> : <span className="text-ink-soft">{t("list.inStock")}</span>;
 };
 
 export default ProductRows;

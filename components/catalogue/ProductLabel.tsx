@@ -8,9 +8,9 @@ export const isSoldOut = ({ stock, group }: Product) => stock === 0 && !group;
 const ProductLabel = ({ product }: { product: Product }) => {
   const t = useTranslations("shop");
   return isSoldOut(product) ? (
-    <span className="inline-block rounded-[2px] border border-edge bg-white px-2 py-0.5 text-sm font-semibold text-ink">{t("common.soldOut")}</span>
+    <span className="block w-fit rounded-full border border-line bg-white px-3 py-1 text-sm leading-tight font-semibold text-ink">{t("common.soldOut")}</span>
   ) : product.compare_at_price ? (
-    <span className="inline-block rounded-[2px] bg-pop px-2 py-0.5 text-sm font-bold text-ink">{t("list.sale")}</span>
+    <span className="block w-fit rounded-full border border-brand-line bg-brand px-3 py-1 text-sm leading-tight font-semibold text-on-brand">{t("list.sale")}</span>
   ) : null;
 };
 

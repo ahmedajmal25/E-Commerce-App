@@ -26,7 +26,7 @@ const AccountNav = () => {
 
   return (
     <>
-      <h1 className="sign text-3xl break-words sm:text-4xl">{t("account.hello", { name: user?.display_name ?? "" })}</h1>
+      <h1 className="sign text-3xl break-words sm:text-5xl">{t("account.hello", { name: user?.display_name ?? "" })}</h1>
       <nav aria-label={t("account.nav")} className="mt-6 mb-8 border-b border-line">
         <ul className="flex flex-wrap items-center gap-x-7">
           {LINKS.map(({ href, key }) => (

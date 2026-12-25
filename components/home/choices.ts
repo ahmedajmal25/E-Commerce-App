@@ -12,16 +12,16 @@ export function pickDisplay(products: Product[], size: number) {
   ).slice(0, size);
 }
 
-/** Hands out products once each, so a small shop doesn't look like it repeats itself. */
-export function onceEach(shown: Product[]) {
+/** Hands out products once each, so a small shop doesn't look like it repeats itself,
+    and only in whole rows. What's left over stays available for the next list. */
+export function onceEach(shown: Product[], row = 1) {
   const ids = new Set(shown.map(({ id }) => id));
-  return (products: Product[], limit = Infinity, atLeast = 0) => {
-    const rest: Product[] = [];
-    for (const product of products) {
-      if (rest.length < limit && !ids.has(product.id) && !rest.some(({ id }) => id === product.id)) rest.push(product);
-    }
-    if (rest.length < atLeast) return []; // They stay available for the next list.
-    rest.forEach(({ id }) => ids.add(id));
-    return rest;
+  return (products: Product[], limit: number) => {
+    const rest = products.filter(({ id }, index) => !ids.has(id) && products.findIndex((other) => other.id === id) === index);
+    const count = Math.min(rest.length - (rest.length % row), limit);
+    return rest.slice(0, count).map((product) => {
+      ids.add(product.id);
+      return product;
+    });
   };
 }
