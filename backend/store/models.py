@@ -14,6 +14,8 @@ from django.utils.text import slugify
 from .pricing import CENT
 
 TRIAL = timedelta(days=14)
+# Starts the code we make up for a product whose list has no codes.
+AUTO_SKU = "auto-"
 
 # Addresses the platform needs for itself, or that could be used to impersonate it.
 RESERVED_SLUGS = {
@@ -110,6 +112,8 @@ class Shop(models.Model):
 
     plan = models.CharField(max_length=15, choices=Plan, default=Plan.TRIALING)
     trial_ends_at = models.DateTimeField(default=trial_end)
+    # {field: column header} from the last import, so the next one needs no questions.
+    list_columns = models.JSONField(default=dict, blank=True, editable=False)
     trial_reminder_sent = models.BooleanField(default=False)
     stripe_customer_id = models.CharField(max_length=255, blank=True)
     stripe_subscription_id = models.CharField(max_length=255, blank=True)
@@ -204,6 +208,8 @@ class Product(models.Model):
         help_text="Used when no image is uploaded.",
     )
     is_active = models.BooleanField("visible in store", default=True)
+    # So a product comes back when a later list mentions it again.
+    hidden_by_list = models.BooleanField(default=False, editable=False)
     is_featured = models.BooleanField("featured on home page", default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -235,6 +241,14 @@ class Product(models.Model):
     @property
     def picture(self):
         return self.image.url if self.image else self.image_url
+
+
+class ListDraft(models.Model):
+    """An uploaded product list that hasn't been saved to a shop yet. The visitor's
+    session holds its id, so it's there after they sign up."""
+
+    data = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class DiscountCode(models.Model):

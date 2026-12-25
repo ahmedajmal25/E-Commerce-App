@@ -6,3 +6,5 @@ Pillow>=11
 stripe>=12,<16
 gunicorn>=23
 whitenoise>=6.9
+openpyxl>=3.1,<4
+defusedxml>=0.7

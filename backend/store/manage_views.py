@@ -1,10 +1,13 @@
 """The API behind the shop owner's dashboard."""
 
+from contextlib import contextmanager
+from dataclasses import asdict
 from datetime import timedelta
 from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.db.models import Count, F, ProtectedError, Q, Sum
 from django.db.models.functions import TruncDate
 from django.http import FileResponse, HttpResponse
@@ -20,18 +23,10 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import billing, checkout, jobs
-from .csv_import import (
-    BadFile,
-    MAX_BYTES,
-    decode,
-    export_orders,
-    export_products,
-    read_products,
-    save_products,
-)
 from .manage_serializers import (
     CategorySettingsSerializer,
     DiscountSerializer,
+    ListChangesSerializer,
     ManageOrderSerializer,
     ProductSettingsSerializer,
     ReviewModerationSerializer,
@@ -39,13 +34,23 @@ from .manage_serializers import (
     ShopSettingsSerializer,
     create_shop,
 )
-from .models import Order, OrderItem, Review, Shop, validate_shop_slug
+from .models import ListDraft, Order, OrderItem, Review, Shop, validate_shop_slug
 from .pricing import money
+from .product_list import (
+    DEFAULT_CATEGORY,
+    FIELDS,
+    ProductList,
+    export_orders,
+    export_products,
+    save_products,
+)
+from .serializers import shown_sku
 from .shop import preview_token
+from .tables import MAX_BYTES, BadFile
 
 SAMPLE_CSV = Path(__file__).parent / "sample_data" / "products.csv"
 LOW_STOCK = 5
-IMPORT_KEY = "csv_import"
+DRAFT_KEY = "list_draft"
 
 
 class OwnerView(APIView):
@@ -285,62 +290,146 @@ class CategoryView(OwnerView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-# --- CSV ------------------------------------------------------------------
+# --- Product list ------------------------------------------------------------------
 
 
-class ImportView(OwnerView):
-    """Checks a file and shows what it would do. Nothing is saved yet."""
+class ListView(APIView):
+    """An uploaded product list, before it's saved. Open to everyone, so people can
+    see their own shop before they sign up."""
 
-    parser_classes = [MultiPartParser]
+    parser_classes = [JSONParser, MultiPartParser]
+
+    def get_throttles(self):
+        self.throttle_scope = "upload" if self.request.method == "POST" else "typing"
+        return [ScopedRateThrottle()]
+
+    def draft(self):
+        return get_object_or_404(ListDraft, pk=self.request.session.get(DRAFT_KEY))
+
+    def shop(self):
+        user = self.request.user
+        return Shop.objects.filter(owner=user).first() if user.is_authenticated else None
+
+    def answer(self, products, status=200):
+        return Response(preview(products, self.shop()), status=status)
+
+    def get(self, request):
+        return self.answer(ProductList(**self.draft().data))
 
     def post(self, request):
         file = request.FILES.get("file")
         if not file:
-            raise ValidationError({"detail": "Choose a CSV file."})
-        try:
-            text = decode(file.read(MAX_BYTES + 1))
-            rows = read_products(self.shop, text)
-        except BadFile as error:
-            raise ValidationError({"detail": str(error)})
-        request.session[IMPORT_KEY] = text
-        good = [row for row in rows if not row.errors]
-        return Response(
+            raise ValidationError({"detail": "Choose your product list."})
+        shop = self.shop()
+        with reading_a_list():
+            products = ProductList.read(
+                file.read(MAX_BYTES + 1), file.name, shop.list_columns if shop else None
+            )
+            response = self.answer(products, status=201)
+        ListDraft.objects.filter(pk=request.session.get(DRAFT_KEY)).delete()
+        request.session[DRAFT_KEY] = ListDraft.objects.create(data=asdict(products)).pk
+        return response
+
+    def patch(self, request):
+        draft = self.draft()
+        products = ProductList(**draft.data)
+        serializer = ListChangesSerializer(data=request.data, context={"products": products})
+        serializer.is_valid(raise_exception=True)
+        changes = serializer.validated_data
+        products.mapping |= changes.get("mapping", {})
+        products.default_stock = changes.get("default_stock", products.default_stock)
+        with reading_a_list():
+            response = self.answer(products)
+        draft.data = asdict(products)
+        draft.save()
+        return response
+
+    def delete(self, request):
+        ListDraft.objects.filter(pk=request.session.pop(DRAFT_KEY, None)).delete()
+        return Response(status=204)
+
+
+@contextmanager
+def reading_a_list():
+    try:
+        yield
+    except BadFile as error:
+        raise ValidationError({"detail": str(error)})
+
+
+def preview(products, shop):
+    rows = products.check(shop)
+    good = [row for row in rows if not row.errors]
+    bad = [row for row in rows if row.errors]
+    return {
+        "filename": products.filename,
+        "columns": products.columns(),
+        "fields": [
             {
-                "to_add": sum(row.is_new for row in good),
-                "to_update": sum(not row.is_new for row in good),
-                "problems": [
-                    {"line": r.line, "sku": r.sku, "name": r.name, "errors": r.errors}
-                    for r in rows
-                    if r.errors
-                ][:200],
-                "problem_count": len(rows) - len(good),
-                "rows": [
-                    {
-                        "line": r.line,
-                        "is_new": r.is_new,
-                        "sku": r.sku,
-                        "name": r.name,
-                        "option": r.values.get("option", ""),
-                        "category": r.values["category"],
-                        "price": str(r.values["price"]),
-                        "stock": r.values.get("stock"),
-                    }
-                    for r in good[:50]
-                ],
+                "name": field.name,
+                "label": field.label,
+                "required": field.required,
+                "column": products.mapping.get(field.name),
             }
-        )
+            for field in FIELDS
+        ],
+        "missing_fields": products.missing_fields(),
+        "default_stock": products.default_stock,
+        "currency": products.currency(),
+        "to_add": sum(row.is_new for row in good),
+        "to_update": sum(not row.is_new for row in good),
+        "not_in_list": len(products.not_in_list(shop, rows)) if shop and rows else 0,
+        "problem_count": len(bad),
+        "problems": [
+            {"line": row.line, "sku": shown_sku(row.sku), "name": row.name, "errors": row.errors}
+            for row in bad[:200]
+        ],
+        "categories": list(
+            dict.fromkeys(row.values.get("category") or DEFAULT_CATEGORY for row in good)
+        ),
+        "rows": [
+            {
+                "line": row.line,
+                "is_new": row.is_new,
+                "sku": shown_sku(row.sku),
+                "group": row.values.get("group", ""),
+                "option": row.values.get("option", ""),
+                "name": row.name,
+                "category": row.values.get("category") or DEFAULT_CATEGORY,
+                "description": row.values.get("description", ""),
+                "price": str(row.values["price"]),
+                "compare_at_price": str(row.values.get("compare_at_price") or "") or None,
+                "stock": row.values.get("stock"),
+                "image": row.values.get("image_url", ""),
+            }
+            for row in good[:50]
+        ],
+    }
 
 
 class ImportConfirmView(OwnerView):
+    @transaction.atomic
     def post(self, request):
-        text = request.session.pop(IMPORT_KEY, "")
-        if not text:
-            raise ValidationError(
-                {"detail": "That preview has expired. Please upload the file again."}
-            )
-        created, updated = save_products(self.shop, read_products(self.shop, text))
-        jobs.send_stock_alerts(self.shop)
-        return Response({"added": created, "updated": updated})
+        draft = (
+            ListDraft.objects.select_for_update()
+            .filter(pk=request.session.get(DRAFT_KEY))
+            .first()
+        )
+        if draft is None:
+            raise ValidationError({"detail": "This list has expired. Please upload it again."})
+        products = ProductList(**draft.data)
+        if products.missing_fields():
+            raise ValidationError({"detail": "Choose the name and price columns first."})
+        with reading_a_list():
+            rows = products.check(self.shop)
+        hide = products.not_in_list(self.shop, rows) if request.data.get("hide_missing") is True else []
+        added, updated, hidden = save_products(self.shop, rows, hide)
+        self.shop.list_columns = products.remember()
+        self.shop.save(update_fields=["list_columns"])
+        draft.delete()
+        del request.session[DRAFT_KEY]
+        transaction.on_commit(lambda: jobs.send_stock_alerts(self.shop))
+        return Response({"added": added, "updated": updated, "hidden": hidden})
 
 
 class ImportSampleView(APIView):

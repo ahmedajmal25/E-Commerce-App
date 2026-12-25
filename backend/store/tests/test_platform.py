@@ -66,10 +66,11 @@ class OpeningTests(PlatformTestCase):
 
         self.assertEqual(self.post("shop/publish", {"published": True}).status_code, 400)
         file = SimpleUploadedFile("p.csv", b"sku,name,category,price\nA,Beans,Coffee,9\nB,Bad,Coffee,?")
-        preview = self.owner.post("/api/manage/import", {"file": file}).json()
+        preview = self.owner.post("/api/list", {"file": file}).json()
         self.assertEqual((preview["to_add"], preview["problem_count"]), (1, 1))
         self.assertEqual(self.get("products").json()["count"], 0)
-        self.assertEqual(self.post("import/confirm").json(), {"added": 1, "updated": 0})
+        added = self.post("import/confirm").json()
+        self.assertEqual(added, {"added": 1, "updated": 0, "hidden": 0})
         self.assertEqual(self.post("import/confirm").status_code, 400)
 
         visitor = self.new_client("bean-bar")

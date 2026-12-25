@@ -123,6 +123,7 @@ REST_FRAMEWORK = {
         "lookup": "10/min",
         "checkout": "10/min",
         "typing": "60/min",
+        "upload": "40/hour",
     },
     # Next.js sits in front of the API and adds the visitor's address.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "1")),

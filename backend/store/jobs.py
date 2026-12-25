@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from . import emails
 from .checkout import PAYMENT_WINDOW, PaymentUnavailable, refresh_payment
-from .models import Order, Shop, StockAlert
+from .models import ListDraft, Order, Shop, StockAlert
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +50,12 @@ def send_trial_reminders():
             emails.quietly(emails.send_trial_ending, shop)
 
 
+def delete_old_drafts():
+    ListDraft.objects.filter(created_at__lt=timezone.now() - timedelta(days=7)).delete()
+
+
 def run_all():
+    delete_old_drafts()
     release_unpaid_orders()
     send_stock_alerts()
     send_trial_reminders()
