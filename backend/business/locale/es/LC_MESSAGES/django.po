@@ -20,7 +20,7 @@ msgstr ""
 "1 : 2;\n"
 #: access.py:15
 msgid "Owner"
-msgstr ""
+msgstr "Propietario"
 
 #: access.py:17
 msgid "Manager"

@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 #: access.py:15
 msgid "Owner"
-msgstr ""
+msgstr "Propriétaire"
 
 #: access.py:17
 msgid "Manager"

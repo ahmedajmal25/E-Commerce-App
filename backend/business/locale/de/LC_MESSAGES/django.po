@@ -17,9 +17,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
 #: access.py:15
 msgid "Owner"
-msgstr ""
+msgstr "Inhaber"
 
 #: access.py:17
 msgid "Manager"
