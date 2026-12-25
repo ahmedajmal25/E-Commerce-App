@@ -216,5 +216,20 @@
     "text": "Ihr Konto, Ihre Bewertungen und gespeicherten Artikel werden entfernt. Shops bewahren Ihre Bestellungen auf, wie es das Steuerrecht verlangt.",
     "password": "Ihr Passwort",
     "delete": "Konto löschen"
+  },
+  "confirmEmail": {
+    "title": "Bestätigen Sie Ihre E-Mail-Adresse",
+    "ownerText": "Wir haben einen Link an {email} geschickt. Danach kann Ihr Shop öffnen.",
+    "shopperText": "Wir haben einen Link an {email} geschickt. Bitte öffnen Sie ihn, damit wir wissen, dass die Adresse Ihnen gehört.",
+    "send": "Link erneut senden",
+    "sent": "Gesendet. Es kann einige Minuten dauern; sehen Sie auch im Spam-Ordner nach.",
+    "demo": "Testmodus: Es wird keine E-Mail verschickt.",
+    "open": "Link öffnen",
+    "pageTitle": "E-Mail bestätigen",
+    "pageText": "Ein Klick, und wir wissen, dass diese Adresse Ihnen gehört.",
+    "confirm": "E-Mail bestätigen",
+    "done": "Ihre E-Mail-Adresse ist bestätigt",
+    "incomplete": "Dieser Link ist unvollständig. Öffnen Sie ihn erneut aus der E-Mail.",
+    "continue": "Weiter zu Ihrem Shop"
   }
 }

@@ -78,6 +78,27 @@ def send_password_reset(shop, user):
     )
 
 
+def send_confirmation(shop, user):
+    """Returns the link, which development shows on the page."""
+    from accounts.serializers import CONFIRM_DAYS, confirmation_token
+
+    link = f"{shop.url if shop else settings.FRONTEND_URL}/confirm-email#{confirmation_token(user)}"
+    send(
+        user.email,
+        _("Confirm your email address"),
+        [
+            # Without their name: anyone can sign up with someone else's address,
+            # and shouldn't be able to send them words of their choosing.
+            _("Use this link to confirm that this is your email address. It works for %(days)s days:")
+            % {"days": CONFIRM_DAYS},
+            link,
+            _("If you didn't create an account, you can ignore this email."),
+        ],
+        shop,
+    )
+    return link
+
+
 def summary(order):
     def line(label, amount):
         return f"{label}: {money_text(amount, order.currency)}"

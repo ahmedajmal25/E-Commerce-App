@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.cache import cache
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
@@ -24,7 +25,9 @@ class StoreTestCase(TestCase):
         self.shop = self.make_shop("test")
         self.category = Category.objects.create(shop=self.shop, name="Books")
         self.product = self.make_product("Red Book", price="10.00", stock=5)
-        self.user = User.objects.create_user("ada@example.test", "correct-horse-9", first_name="Ada")
+        self.user = User.objects.create_user(
+            "ada@example.test", "correct-horse-9", first_name="Ada", email_confirmed_at=timezone.now()
+        )
 
     def new_client(self, shop="test", **options):
         """Another browser. Next.js would set X-Shop from the subdomain."""

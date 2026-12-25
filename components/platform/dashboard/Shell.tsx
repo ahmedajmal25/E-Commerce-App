@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import EmailReminder from "../account/EmailReminder";
 import SessionGuard from "../account/SessionGuard";
 import SignOutButton from "../account/SignOutButton";
 import { ShopProvider, useShop } from "../ShopContext";
@@ -45,6 +46,7 @@ const Shell = ({ user, platform, shop: initial, shops, role, children }: Props) 
             <main className="mx-auto w-full max-w-5xl px-4 pb-32 pt-6 sm:px-8 lg:pb-16 lg:pt-9 print:max-w-none print:p-0">
               {/* The overview puts it under its heading; the billing page says it itself. */}
               <SuspensionNotice />
+              <EmailReminder className="no-print mb-5" />
               {pathname !== "/dashboard" && pathname !== "/dashboard/billing" && <PlanNotice />}
               <CrossBorderNotice />
               {children}

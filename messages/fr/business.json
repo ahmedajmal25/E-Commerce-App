@@ -216,5 +216,20 @@
     "text": "Votre compte, vos avis et vos articles enregistrés sont supprimés. Les boutiques conservent vos commandes, comme l’exige le droit fiscal.",
     "password": "Votre mot de passe",
     "delete": "Supprimer mon compte"
+  },
+  "confirmEmail": {
+    "title": "Confirmez votre adresse e-mail",
+    "ownerText": "Nous avons envoyé un lien à {email}. Votre boutique pourra ouvrir une fois l’adresse confirmée.",
+    "shopperText": "Nous avons envoyé un lien à {email}. Ouvrez-le pour confirmer que cette adresse est bien la vôtre.",
+    "send": "Renvoyer le lien",
+    "sent": "Envoyé. Cela peut prendre quelques minutes ; vérifiez aussi les courriers indésirables.",
+    "demo": "Mode test : aucun e-mail n’est envoyé.",
+    "open": "Ouvrir le lien",
+    "pageTitle": "Confirmer votre e-mail",
+    "pageText": "Un clic suffit pour confirmer que cette adresse est bien la vôtre.",
+    "confirm": "Confirmer l’e-mail",
+    "done": "Votre adresse e-mail est confirmée",
+    "incomplete": "Ce lien est incomplet. Ouvrez-le à nouveau depuis l’e-mail.",
+    "continue": "Continuer vers votre boutique"
   }
 }

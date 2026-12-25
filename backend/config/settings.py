@@ -126,6 +126,7 @@ REST_FRAMEWORK = {
         "auth": "20/min",
         "account": "10/min",
         "password_reset": "5/hour",
+        "confirm_email": "5/hour",
         "lookup": "10/min",
         "checkout": "10/min",
         "typing": "60/min",
@@ -154,6 +155,7 @@ if (DEBUG and not EMAIL_HOST) or EMAIL_HOST == "console":
 # Gets questions from shops and reports about them, and the answers to our emails.
 # Without it, every staff account is told.
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "")
+DEMO_EMAILS = DEBUG and not EMAIL_HOST  # Never on in production.
 PASSWORD_RESET_TIMEOUT = 60 * 60  # One hour; the email says so too.
 
 # --- Payments -------------------------------------------------------------

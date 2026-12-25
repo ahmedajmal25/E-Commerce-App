@@ -528,3 +528,21 @@ msgstr "Diesen Code kennen wir nicht."
 msgid "We couldn't find an order with that number and email."
 msgstr "Wir konnten keine Bestellung mit dieser Nummer und E-Mail-Adresse finden."
 
+msgid "Confirm your email address"
+msgstr "Bestätigen Sie Ihre E-Mail-Adresse"
+
+#, python-format
+msgid "Use this link to confirm that this is your email address. It works for %(days)s days:"
+msgstr "Mit diesem Link bestätigen Sie, dass dies Ihre E-Mail-Adresse ist. Er gilt %(days)s Tage:"
+
+msgid "If you didn't create an account, you can ignore this email."
+msgstr "Wenn Sie kein Konto angelegt haben, können Sie diese E-Mail ignorieren."
+
+msgid "This link has expired. Sign in and ask for a new one."
+msgstr "Dieser Link ist abgelaufen. Melden Sie sich an und fordern Sie einen neuen an."
+
+msgid "Confirm your email address before you open."
+msgstr "Bestätigen Sie Ihre E-Mail-Adresse, bevor Sie öffnen."
+
+msgid "The owner has to confirm their email address before the shop can open."
+msgstr "Der Inhaber muss seine E-Mail-Adresse bestätigen, bevor der Shop öffnen kann."

@@ -102,8 +102,11 @@ never pays and uses your own Stripe account.
 ## Emails
 
 Customers get an email to reset their password and one when an order is paid.
+New accounts get a link to confirm their address. They work straight away, but a
+shop can't open until its owner has used that link.
 Without `EMAIL_HOST`, local development prints them in the API's terminal, so
-that's where to find a reset link. To send them, fill in the email settings from
+that's where to find a reset link. (The "send again" button also shows the
+confirmation link on the page.) To send them, fill in the email settings from
 `backend/.env.example` with your email provider's SMTP details.
 
 They are written in the customer's language, and in the shop's for its owner.

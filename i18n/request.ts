@@ -27,6 +27,9 @@ export default getRequestConfig(async () => {
     namespaces.map((name) => import(`../messages/${locale}/${name}.json`))
   );
   const messages = Object.fromEntries(namespaces.map((name, i) => [name, files[i].default]));
-  if (isShop) messages.business = { account: messages.business.account };
+  if (isShop) {
+    const { account, confirmEmail } = messages.business;
+    messages.business = { account, confirmEmail };
+  }
   return { locale, messages, timeZone: "UTC" };
 });

@@ -82,6 +82,8 @@ class OpeningTests(PlatformTestCase):
         self.set_shop(is_published=False)
         self.assertEqual(other.get("/api/products", HTTP_X_SHOP_PREVIEW=token).status_code, 404)
 
+        self.assertIn("email", self.post("shop/publish", {"published": True}).json()["detail"])
+        self.newcomer.confirm_email()
         self.assertTrue(self.post("shop/publish", {"published": True}).json()["is_published"])
         self.assertEqual(visitor.get("/api/products").json()["count"], 1)
 
