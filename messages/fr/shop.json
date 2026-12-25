@@ -340,5 +340,13 @@
     "changesSaved": "Modifications enregistrées",
     "changePassword": "Pour changer de mot de passe, <link>demandez un lien par e-mail</link>.",
     "wishlistEmpty": "Rien pour l’instant. Utilisez « Ajouter à la liste d’envies » sur un produit pour le garder ici."
+  },
+  "search": {
+    "list": "Suggestions",
+    "categories": "Catégories",
+    "products": "Produits",
+    "seeAll": "Voir tous les résultats pour « {query} »",
+    "none": "Aucun résultat pour « {query} ». Essayez un mot plus court.",
+    "count": "{count, plural, one {# suggestion} other {# suggestions}}"
   }
 }

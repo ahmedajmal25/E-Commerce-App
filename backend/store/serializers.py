@@ -67,6 +67,16 @@ class ProductSerializer(serializers.ModelSerializer):
         return None if average is None else round(average, 1)
 
 
+class SuggestionSerializer(ProductSerializer):
+    """Just what a row under the search box shows."""
+
+    class Meta(ProductSerializer.Meta):
+        fields = [
+            "id", "name", "slug", "price", "compare_at_price", "unit_price", "stock", "image",
+            "category", "group",
+        ]
+
+
 class ProductDetailSerializer(ProductSerializer):
     class Meta(ProductSerializer.Meta):
         fields = [*ProductSerializer.Meta.fields, "description"]

@@ -340,5 +340,13 @@
     "changesSaved": "Änderungen gespeichert",
     "changePassword": "Um Ihr Passwort zu ändern, <link>fordern Sie einen Link per E-Mail an</link>.",
     "wishlistEmpty": "Noch nichts gemerkt. Mit „Auf die Merkliste“ bei einem Artikel landet er hier."
+  },
+  "search": {
+    "list": "Vorschläge",
+    "categories": "Kategorien",
+    "products": "Produkte",
+    "seeAll": "Alle Ergebnisse für „{query}“ anzeigen",
+    "none": "Keine Treffer für „{query}“. Versuchen Sie ein kürzeres Wort.",
+    "count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}"
   }
 }

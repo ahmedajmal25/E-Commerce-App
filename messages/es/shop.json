@@ -340,5 +340,13 @@
     "changesSaved": "Cambios guardados",
     "changePassword": "Para cambiar la contraseña, <link>pida un enlace por correo</link>.",
     "wishlistEmpty": "Todavía no hay nada. Use «Guardar en la lista de deseos» en un producto para tenerlo aquí."
+  },
+  "search": {
+    "list": "Sugerencias",
+    "categories": "Categorías",
+    "products": "Productos",
+    "seeAll": "Ver todos los resultados de «{query}»",
+    "none": "No hay resultados para «{query}». Pruebe con una palabra más corta.",
+    "count": "{count, plural, one {# sugerencia} other {# sugerencias}}"
   }
 }
