@@ -198,5 +198,11 @@
         "p": "Puede pedir acceso, rectificación, supresión, limitación o una copia de sus datos, oponerse y reclamar ante una autoridad de control. Escriba a <email></email>."
       }
     }
+  },
+  "crossBorder": {
+    "nearTitle": "Las ventas a otros países de la UE se acercan a {limit}",
+    "overTitle": "Las ventas a otros países de la UE han superado {limit}",
+    "near": "En {year} ha vendido {amount} (sin IVA) a consumidores de otros países de la UE. Por encima de {limit} al año se aplica el IVA del país del cliente, no el suyo. Consulte ya a un asesor fiscal, también sobre la «ventanilla única» (OSS).",
+    "over": "En {year} vendió {amount} (sin IVA) a consumidores de otros países de la UE. Ahora se aplica el IVA del país del cliente, pero su tienda sigue cobrando el suyo. Consulte a un asesor fiscal, también sobre la «ventanilla única» (OSS)."
   }
 }

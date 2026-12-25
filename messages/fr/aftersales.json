@@ -198,5 +198,11 @@
         "p": "Vous pouvez demander l’accès, la rectification, l’effacement, la limitation ou une copie de vos données, vous opposer et saisir une autorité de contrôle. Écrivez à <email></email>."
       }
     }
+  },
+  "crossBorder": {
+    "nearTitle": "Les ventes vers d’autres pays de l’UE approchent {limit}",
+    "overTitle": "Les ventes vers d’autres pays de l’UE ont dépassé {limit}",
+    "near": "En {year}, vous avez vendu {amount} (hors TVA) à des consommateurs d’autres pays de l’UE. Au-delà de {limit} par an, c’est la TVA du pays du client qui s’applique. Consultez dès maintenant un conseiller fiscal, aussi sur le « guichet unique » (OSS).",
+    "over": "En {year}, vous avez vendu {amount} (hors TVA) à des consommateurs d’autres pays de l’UE. La TVA du pays du client s’applique désormais, mais votre boutique facture toujours votre taux. Consultez un conseiller fiscal, aussi sur le « guichet unique » (OSS)."
   }
 }

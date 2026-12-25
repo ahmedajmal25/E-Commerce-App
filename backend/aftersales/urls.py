@@ -8,6 +8,7 @@ urlpatterns = [
     path("orders/<str:number>/aftersales", views.OrderAftersalesView.as_view()),
     path("orders/<str:number>/returns", views.OrderReturnsView.as_view()),
     path("orders/<str:number>/documents/<str:document>", views.OrderDocumentView.as_view()),
+    path("manage/cross-border", manage_views.CrossBorderView.as_view()),
     path("manage/seller", manage_views.SellerView.as_view()),
     path("manage/orders/<str:number>/aftersales", manage_views.OrderAftersalesView.as_view()),
     path("manage/orders/<str:number>/refund", manage_views.OrderRefundView.as_view()),

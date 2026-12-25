@@ -198,5 +198,11 @@
         "p": "You may ask for access, correction, deletion, restriction or a copy of your data, object to processing, and complain to a data protection authority. Write to <email></email>."
       }
     }
+  },
+  "crossBorder": {
+    "nearTitle": "Sales to other EU countries are close to {limit}",
+    "overTitle": "Sales to other EU countries have passed {limit}",
+    "near": "In {year} you’ve sold {amount} (without VAT) to consumers in other EU countries. Above {limit} a year, the VAT of the customer’s country applies instead of yours. Ask a tax adviser now, and about the “One Stop Shop” for declaring it.",
+    "over": "In {year} you sold {amount} (without VAT) to consumers in other EU countries. The VAT of the customer’s country now applies, but your shop still charges your own rate. Ask a tax adviser what to do, and about the “One Stop Shop” for declaring it."
   }
 }

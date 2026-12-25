@@ -2,6 +2,7 @@
 
 import { daysUntil } from "@/lib/platform/format";
 import { hasWayToPay } from "@/lib/platform/shop";
+import { useLoad } from "@/lib/platform/useLoad";
 import { useFormat } from "@/lib/platform/useFormat";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -48,6 +49,26 @@ export const PlanNotice = () => {
     );
   }
   return null;
+};
+
+/** Selling much to other EU countries changes which VAT applies. */
+export const CrossBorderNotice = () => {
+  const { may } = useShop();
+  return may("manager") ? <CrossBorderWarning /> : null;
+};
+
+const CrossBorderWarning = () => {
+  const t = useTranslations("aftersales.crossBorder");
+  const { money } = useFormat();
+  const { data } = useLoad<{ warning: { over: boolean; amount: string; year: number } | null }>("manage/cross-border");
+  const warning = data?.warning;
+  if (!warning) return null;
+  const values = { amount: money(warning.amount, "EUR"), year: String(warning.year), limit: money("10000", "EUR") };
+  return (
+    <Notice tone="warning" className="no-print mb-5" title={t(warning.over ? "overTitle" : "nearTitle", values)}>
+      {t(warning.over ? "over" : "near", values)}
+    </Notice>
+  );
 };
 
 export const PaymentNotice = () => {

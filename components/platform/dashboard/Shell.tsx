@@ -19,7 +19,7 @@ import Badge from "../ui/Badge";
 import Dialog from "../ui/Dialog";
 import { ToasterProvider, useToaster } from "../ui/Toaster";
 import { isCurrent, MAIN_NAV, MORE_GROUPS, type NavItem } from "./nav";
-import { PlanNotice } from "./Notices";
+import { CrossBorderNotice, PlanNotice } from "./Notices";
 import SuspensionNotice from "../../operations/help/SuspensionNotice";
 
 interface Props {
@@ -46,6 +46,7 @@ const Shell = ({ user, platform, shop: initial, shops, role, children }: Props) 
               {/* The overview puts it under its heading; the billing page says it itself. */}
               <SuspensionNotice />
               {pathname !== "/dashboard" && pathname !== "/dashboard/billing" && <PlanNotice />}
+              <CrossBorderNotice />
               {children}
             </main>
             <PhoneTabs />

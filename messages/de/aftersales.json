@@ -198,5 +198,11 @@
         "p": "Sie können Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragung verlangen, widersprechen und sich bei einer Aufsichtsbehörde beschweren. Schreiben Sie an <email></email>."
       }
     }
+  },
+  "crossBorder": {
+    "nearTitle": "Verkäufe in andere EU-Länder nähern sich {limit}",
+    "overTitle": "Verkäufe in andere EU-Länder haben {limit} überschritten",
+    "near": "{year} haben Sie für {amount} (netto) an Verbraucher in anderen EU-Ländern verkauft. Über {limit} im Jahr gilt statt Ihrer Umsatzsteuer die des Ziellandes. Fragen Sie jetzt eine Steuerberatung, auch nach dem „One-Stop-Shop“ für die Meldung.",
+    "over": "{year} haben Sie für {amount} (netto) an Verbraucher in anderen EU-Ländern verkauft. Nun gilt die Umsatzsteuer des Ziellandes, Ihr Shop berechnet aber weiter Ihren eigenen Satz. Fragen Sie eine Steuerberatung, was zu tun ist, auch nach dem „One-Stop-Shop“."
   }
 }
