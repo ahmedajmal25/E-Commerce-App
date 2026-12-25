@@ -14,7 +14,7 @@ const LANGUAGE_COOKIE = "language";
 const PREVIEW_COOKIE = "shop_preview";
 const THEMES = ["catalogue", "shelf", "showcase"];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const hostname = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const isShop = hostname.endsWith(`.${ROOT_DOMAIN}`) && hostname !== `www.${ROOT_DOMAIN}`;

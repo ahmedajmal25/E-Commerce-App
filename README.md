@@ -152,7 +152,7 @@ See [DEPLOY.md](DEPLOY.md).
 
 | Where | What |
 | --- | --- |
-| `middleware.ts` | Works out the shop from the subdomain |
+| `proxy.ts` | Works out the shop from the subdomain |
 | `app/(shop)/` | Storefront pages |
 | `app/platform/` | Landing page, sign-up and owner dashboard |
 | `lib/api.ts` | Catalogue reads made on the Next.js server |

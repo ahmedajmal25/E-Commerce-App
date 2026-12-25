@@ -43,7 +43,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npx eslint app components lib i18n middleware.ts
+      - run: npx eslint app components lib i18n proxy.ts
       - run: npm run check:messages
       - run: npm run build
       - run: npx tsc --noEmit
