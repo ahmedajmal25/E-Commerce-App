@@ -249,7 +249,8 @@
       "customers": "Customers",
       "staff": "Staff",
       "stock": "Stock",
-      "reports": "Reports"
+      "reports": "Reports",
+      "help": "Help"
     },
     "groups": {
       "shop": "Your shop",

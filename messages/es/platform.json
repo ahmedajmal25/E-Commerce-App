@@ -320,7 +320,8 @@
       "customers": "Clientes",
       "staff": "Equipo",
       "stock": "Existencias",
-      "reports": "Informes"
+      "reports": "Informes",
+      "help": "Ayuda"
     },
     "groups": {
       "shop": "Su tienda",

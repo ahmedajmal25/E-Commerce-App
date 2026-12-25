@@ -1,1 +1,204 @@
-{}
+{
+  "admin": {
+    "title": "Administration {name}",
+    "overview": "Vue d’ensemble",
+    "shops": "Boutiques",
+    "help": "Questions",
+    "reports": "Signalements",
+    "log": "Journal",
+    "jobsLate": "Les tâches en arrière-plan ne s’exécutent pas",
+    "jobsLast": "Dernière réussite le {when}.",
+    "jobsNever": "Elles ne se sont jamais exécutées.",
+    "jobsError": "Dernière erreur : {error}."
+  },
+  "overview": {
+    "title": "Vue d’ensemble",
+    "income": "Revenu mensuel",
+    "unpaid": "{amount} supplémentaires en retard de paiement.",
+    "newShops": "Nouvelles boutiques en 30 jours",
+    "before": "{count} durant les 30 jours précédents.",
+    "allShops": "Boutiques au total",
+    "plans": "Boutiques par abonnement",
+    "setup": "Où la mise en route s’arrête",
+    "setupNote": "Boutiques créées ces 90 derniers jours.",
+    "stopped": "{count} se sont arrêtées ici",
+    "steps": {
+      "created": "Créée",
+      "products": "Produits ajoutés",
+      "payments": "Paiement configuré",
+      "published": "Publiée",
+      "first_order": "Première commande"
+    },
+    "trials": "Essais se terminant cette semaine",
+    "noTrials": "Aucun essai ne se termine cette semaine.",
+    "failed": "Paiements échoués",
+    "noFailed": "Tous les paiements sont passés."
+  },
+  "shops": {
+    "title": "Boutiques",
+    "search": "Nom, adresse ou e-mail du propriétaire",
+    "plan": "Abonnement",
+    "anyPlan": "Tous les abonnements",
+    "state": "État",
+    "anyState": "Tous les états",
+    "none": "Aucune boutique trouvée",
+    "noOwner": "sans propriétaire",
+    "since": "depuis le {date}",
+    "published": "Publiée",
+    "unpublished": "Non publiée",
+    "suspended": "Suspendue",
+    "plans": {
+      "trialing": "Essai gratuit",
+      "trial_ended": "Essai terminé",
+      "active": "Payant",
+      "past_due": "Paiement en retard",
+      "cancelled": "Résilié",
+      "complimentary": "Offert"
+    }
+  },
+  "shop": {
+    "back": "Boutiques",
+    "facts": "Informations",
+    "address": "Adresse",
+    "owner": "Propriétaire",
+    "contact": "E-mail de contact",
+    "created": "Créée",
+    "trialEnds": "Fin de l’essai",
+    "products": "Produits",
+    "productCount": "{all} ({hidden} masqués, {soldOut} épuisés)",
+    "orders": "Commandes",
+    "recent": "30 derniers jours",
+    "recentValue": "{count} commandes pour {amount}",
+    "problems": "Problèmes",
+    "noProblems": "Rien n’empêche cette boutique de vendre.",
+    "problemList": {
+      "suspended": "Suspendue par nous",
+      "past_due": "Le dernier paiement de l’abonnement a échoué",
+      "plan_ended": "L’abonnement est terminé : aucune commande possible",
+      "no_products": "Aucun produit visible",
+      "no_payment": "Les clients ne peuvent pas payer",
+      "stripe_unfinished": "La configuration de Stripe n’est pas terminée",
+      "unpublished": "Non publiée",
+      "slow_to_ship": "Des commandes attendent depuis plus de cinq jours",
+      "no_contact": "Aucun e-mail de contact"
+    },
+    "latest": "Dernières commandes",
+    "noOrders": "Pas encore de commande.",
+    "questions": "Questions",
+    "noQuestions": "Aucune question.",
+    "history": "Nos actions",
+    "suspendedOn": "Suspendue le {date}.",
+    "openReports": "{count} signalements en attente pour cette boutique.",
+    "seeReports": "Voir les signalements"
+  },
+  "orderStatus": {
+    "pending": "En attente de paiement",
+    "paid": "Payée",
+    "confirmed": "Confirmée",
+    "shipped": "Expédiée",
+    "delivered": "Livrée",
+    "cancelled": "Annulée"
+  },
+  "actions": {
+    "trial": "Modifier l’essai",
+    "trialText": "La boutique peut prendre des commandes jusqu’à la fin de ce jour.",
+    "lastDay": "Dernier jour d’essai",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "done": "C’est fait.",
+    "complimentary": "Offrir l’abonnement",
+    "complimentaryText": "La boutique n’aura jamais à payer.",
+    "complimentaryStops": "La boutique n’aura jamais à payer. L’abonnement en cours est résilié.",
+    "suspend": "Suspendre la boutique",
+    "suspendText": "Les visiteurs ne peuvent plus y accéder et aucune commande n’est acceptée. Le propriétaire reçoit votre motif par e-mail.",
+    "ground": "Fondement",
+    "terms": "Non-respect de nos conditions",
+    "illegal": "Contenus ou produits illicites",
+    "reason": "Motif",
+    "reasonHint": "Le propriétaire le lit. Indiquez ce qui s’est passé et comment y remédier.",
+    "reopen": "Rouvrir la boutique",
+    "reopenText": "La suspension est levée et le propriétaire en est informé par e-mail."
+  },
+  "help": {
+    "title": "Questions",
+    "filter": "État",
+    "all": "Toutes les questions",
+    "none": "Aucune question",
+    "close": "Clore la question"
+  },
+  "status": {
+    "waiting": "En attente de réponse",
+    "answered": "Répondue",
+    "closed": "Close"
+  },
+  "thread": {
+    "you": "Vous",
+    "support": "Assistance",
+    "reply": "Votre réponse",
+    "send": "Envoyer la réponse"
+  },
+  "reports": {
+    "title": "Signalements de boutiques",
+    "filter": "État",
+    "open": "En attente de décision",
+    "decided": "Traités",
+    "none": "Aucun signalement",
+    "page": "Page : {page}",
+    "anonymous": "Anonyme",
+    "decidedOn": "Traité le {date}",
+    "decision": "Votre décision",
+    "decisionHint": "Envoyée à l’auteur du signalement. Pour suspendre la boutique, ouvrez-la d’abord.",
+    "send": "Envoyer la décision"
+  },
+  "kinds": {
+    "illegal": "Contenus ou produits illicites",
+    "counterfeit": "Contrefaçon",
+    "scam": "Fraude ou arnaque",
+    "privacy": "Usage abusif de données personnelles",
+    "child_safety": "Mise en danger d’enfants",
+    "other": "Autre chose"
+  },
+  "log": {
+    "title": "Journal",
+    "note": "Toutes les actions de l’équipe. Les entrées ne peuvent être ni modifiées ni supprimées.",
+    "none": "Rien pour l’instant",
+    "until": "Essai jusqu’au {date}",
+    "actions": {
+      "trial_set": "Essai modifié",
+      "made_complimentary": "Abonnement offert",
+      "suspended": "Suspendue",
+      "reopened": "Rouverte",
+      "help_answered": "Question répondue",
+      "help_closed": "Question close",
+      "report_decided": "Signalement traité"
+    }
+  },
+  "ownerHelp": {
+    "title": "Aide",
+    "intro": "Posez-nous vos questions sur votre boutique. Nous répondons ici et par e-mail.",
+    "subject": "Objet",
+    "question": "Votre question",
+    "send": "Envoyer la question",
+    "none": "Vous n’avez encore rien demandé"
+  },
+  "suspended": {
+    "title": "Votre boutique est suspendue",
+    "text": "Les visiteurs ne peuvent ni y accéder ni commander. Vous pouvez toujours expédier les commandes reçues.",
+    "write": "Nous écrire"
+  },
+  "report": {
+    "title": "Signaler {shop}",
+    "intro": "Dites-nous ce qui ne va pas. Une personne lit chaque signalement. Il nous est adressé, pas à la boutique.",
+    "kind": "De quoi s’agit-il ?",
+    "explanation": "Que s’est-il passé ?",
+    "explanationHint": "Expliquez pourquoi cela vous semble illégal ou malhonnête.",
+    "page": "Lien vers la page",
+    "anonymous": "Vous pouvez faire ce signalement sans nom ni e-mail. Avec un e-mail, nous pouvons vous informer de notre décision.",
+    "name": "Votre nom",
+    "email": "Votre e-mail",
+    "goodFaith": "Je crois de bonne foi que mes informations sont exactes et complètes.",
+    "send": "Envoyer le signalement",
+    "sent": "Merci, nous avons reçu votre signalement",
+    "sentText": "Si vous avez indiqué un e-mail, nous vous avons envoyé une confirmation et vous communiquerons notre décision."
+  }
+}

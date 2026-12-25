@@ -29,6 +29,10 @@ export default async function ShopLayout({ children }: Readonly<{ children: Reac
   const shop = await getShop();
   if (!shop.is_open) return <OpeningSoon shop={shop} />;
 
+  const host = (await headers()).get("host") ?? "";
+  // The report form is on the main address, which the shop can't change.
+  const reportUrl = `//${host.slice(shop.slug.length + 1)}/report?shop=${shop.slug}`;
+
   const [categories, triedTheme, t] = await Promise.all([
     getCategories(),
     getTriedTheme(),
@@ -45,7 +49,7 @@ export default async function ShopLayout({ children }: Readonly<{ children: Reac
         <Notices shop={shop} />
         <Header categories={categories} />
         <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
-        <Footer shop={shop} categories={categories} />
+        <Footer shop={shop} categories={categories} reportUrl={reportUrl} />
         <CartDrawer />
       </StoreProvider>
     </div>

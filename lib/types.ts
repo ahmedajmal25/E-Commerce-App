@@ -62,6 +62,8 @@ export interface Shop {
 /** What visitors get before a shop is published. */
 export interface ClosedShop {
   is_open: false;
+  /** Closed by the platform, not merely unpublished. */
+  is_suspended: boolean;
   name: string;
   logo: string;
   accent: string;

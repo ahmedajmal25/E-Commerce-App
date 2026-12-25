@@ -45,7 +45,7 @@ class StaffView(APIView):
 
     def page(self, queryset, serializer_class):
         pages = PageNumberPagination()
-        pages.page_size = 25
+        pages.page_size = 20
         rows = pages.paginate_queryset(queryset, self.request, view=self)
         return pages.get_paginated_response(serializer_class(rows, many=True).data)
 

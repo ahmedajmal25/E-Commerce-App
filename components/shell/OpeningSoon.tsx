@@ -18,9 +18,9 @@ const OpeningSoon = ({ shop }: { shop: ClosedShop }) => {
       </div>
       <div className="shutter flex flex-1 items-center justify-center px-5 py-16">
         <div className="w-full max-w-lg -rotate-2 border-2 border-ink bg-white px-6 py-10 text-center sm:px-10 sm:py-14">
-          <h1 className="sign text-4xl sm:text-6xl">{t("openingSoon")}</h1>
+          <h1 className="sign text-4xl sm:text-6xl">{t(shop.is_suspended ? "closed" : "openingSoon")}</h1>
           <p className="mx-auto mt-5 max-w-sm text-lg text-balance">
-            {t("openingSoonText")}
+            {t(shop.is_suspended ? "closedText" : "openingSoonText")}
           </p>
         </div>
       </div>
