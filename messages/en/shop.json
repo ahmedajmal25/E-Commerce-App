@@ -51,14 +51,19 @@
     "lookAround": "{shop} isn’t taking orders right now. You can still look around.",
     "footer": "Footer",
     "shop": "Shop",
-    "questions": "Questions? Write to <mail>{email}</mail>",
     "ordersAndDelivery": "Orders and delivery",
     "returns": "Returns",
     "openingSoon": "Opening soon",
     "openingSoonText": "The shelves are still being filled. Come back in a little while to have a look around.",
     "report": "Report this shop",
     "closed": "Closed for now",
-    "closedText": "This shop isn't open at the moment. If you're waiting for an order, you can still use the link in your order email."
+    "closedText": "This shop isn't open at the moment. If you're waiting for an order, you can still use the link in your order email.",
+    "freeDelivery": "{place}: free delivery",
+    "freeDeliveryOver": "{place}: free delivery from {price}",
+    "deliveryFee": "{place}: delivery {price}",
+    "freePickup": "Free pickup",
+    "readReturns": "Read our returns policy",
+    "helpAndAccount": "Help and account"
   },
   "states": {
     "missingTitle": "We can’t find that page",

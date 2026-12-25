@@ -51,14 +51,19 @@
     "lookAround": "{shop} no acepta pedidos en este momento, pero puede echar un vistazo.",
     "footer": "Pie de página",
     "shop": "Tienda",
-    "questions": "¿Alguna pregunta? Escriba a <mail>{email}</mail>",
     "ordersAndDelivery": "Pedidos y envíos",
     "returns": "Devoluciones",
     "openingSoon": "Abrimos pronto",
     "openingSoonText": "Todavía estamos llenando las estanterías. Vuelva dentro de poco para echar un vistazo.",
     "report": "Denunciar esta tienda",
     "closed": "Cerrada por ahora",
-    "closedText": "Esta tienda no está abierta en este momento. Si está esperando un pedido, el enlace del correo de su pedido sigue funcionando."
+    "closedText": "Esta tienda no está abierta en este momento. Si está esperando un pedido, el enlace del correo de su pedido sigue funcionando.",
+    "freeDelivery": "{place}: envío gratis",
+    "freeDeliveryOver": "{place}: envío gratis a partir de {price}",
+    "deliveryFee": "{place}: envío {price}",
+    "freePickup": "Recogida gratis",
+    "readReturns": "Leer nuestra política de devoluciones",
+    "helpAndAccount": "Ayuda y cuenta"
   },
   "states": {
     "missingTitle": "No encontramos esa página",
