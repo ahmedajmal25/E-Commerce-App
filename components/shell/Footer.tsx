@@ -20,7 +20,7 @@ const Footer = ({ shop, categories }: { shop: Shop; categories: Category[] }) =>
         <h2 className="mb-2 font-semibold">Shop</h2>
         <ul>
           <FooterLink href="/products">All products</FooterLink>
-          {categories.slice(0, 8).map(({ slug, name }) => (
+          {categories.length > 1 && categories.slice(0, 8).map(({ slug, name }) => (
             <FooterLink key={slug} href={`/categories/${slug}`}>{name}</FooterLink>
           ))}
         </ul>

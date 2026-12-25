@@ -21,7 +21,7 @@ const CartContents = () => {
                 <CartItem key={item.id} item={item} problem={problemWith(item)} />
               ))}
             </ul>
-            <div className="space-y-6 rounded-[4px] bg-wash p-5 sm:p-6">
+            <div className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
               <FreeShipping cart={cart} />
               <DiscountCode key={cart.discount_code} cart={cart} />
               <Totals of={cart} discountCode={cart.discount_code} />

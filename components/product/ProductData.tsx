@@ -12,7 +12,7 @@ const ProductData = async ({ product, shop }: { product: ProductDetail; shop: Sh
     "@context": "https://schema.org",
     "@type": "Product",
     name: option ? `${name}, ${option}` : name,
-    sku,
+    sku: sku || undefined,
     description: description || undefined,
     image: image ? absolute(image) : undefined,
     offers: {

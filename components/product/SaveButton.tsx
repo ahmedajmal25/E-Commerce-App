@@ -24,9 +24,9 @@ const SaveButton = ({ product }: { product: ProductDetail }) => {
       <button
         onClick={handleClick}
         disabled={busy || user === undefined}
-        className="flex h-11 items-center gap-2 font-medium hover:underline"
+        className="flex h-11 items-center gap-1.5 text-sm text-ink-soft hover:underline"
       >
-        <Heart className={cn("size-5", saved && "fill-brand stroke-brand-edge")} aria-hidden />
+        <Heart className={cn("size-4", saved && "fill-brand stroke-brand-edge")} aria-hidden />
         {saved ? "Remove from wishlist" : "Save to wishlist"}
       </button>
       <FormError>{error}</FormError>

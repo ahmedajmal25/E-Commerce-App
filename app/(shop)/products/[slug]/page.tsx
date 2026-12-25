@@ -1,13 +1,9 @@
+import { listingHref } from "@/components/catalogue/listing";
 import ProductSection from "@/components/catalogue/ProductSection";
-import BuyBox from "@/components/product/BuyBox";
-import OptionPicker from "@/components/product/OptionPicker";
+import { PRODUCT_LAYOUTS } from "@/components/product/layouts";
 import ProductData from "@/components/product/ProductData";
 import Reviews from "@/components/product/Reviews";
-import DeliveryCost from "@/components/store/DeliveryCost";
-import ProductImage from "@/components/store/ProductImage";
-import ProductPrice from "@/components/store/ProductPrice";
-import Stars from "@/components/store/Stars";
-import { getProduct, getProducts, getShop } from "@/lib/api";
+import { getCategories, getProduct, getProducts, getShop } from "@/lib/api";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -29,78 +25,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const ProductPage = async ({ params }: Props) => {
-  const [product, shop] = await Promise.all([getProduct((await params).slug), getShop()]);
+  const { slug } = await params;
+  const [product, shop, categories] = await Promise.all([getProduct(slug), getShop(), getCategories()]);
   if (!shop.is_open) return null;
-  const { name, category, rating, description } = product;
+  const { category, rating } = product;
+  const Layout = PRODUCT_LAYOUTS[shop.theme];
+  // A lone category holds everything, so naming it tells nobody anything.
+  const hasCategories = categories.length > 1;
 
   return (
     <>
       <ProductData product={product} shop={shop} />
-      <div className="container-shop pt-6">
-        <nav aria-label="Breadcrumb" className="mb-5">
-          <Link href={`/categories/${category.slug}`} className="link inline-block py-1">{category.name}</Link>
-        </nav>
-
-        <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[1.15fr_1fr]">
-          <div className="relative aspect-square overflow-hidden rounded-[4px] max-lg:max-h-[70vh] max-lg:w-full lg:sticky lg:top-6">
-            <ProductImage
-              key={product.image}
-              src={product.image}
-              alt={name}
-              icon={category.icon}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              priority
-            />
-          </div>
-
-          <div className="flex min-w-0 flex-col gap-7">
-            <div className="space-y-3">
-              <h1 className="sign text-3xl sm:text-4xl">{name}</h1>
-              {rating.count > 0 && (
-                <a href="#reviews" className="flex w-fit items-center gap-2 hover:underline">
-                  <Stars rating={rating.average} />
-                  {rating.average.toFixed(1)} from {rating.count} {rating.count === 1 ? "review" : "reviews"}
-                </a>
-              )}
-              <p className="text-2xl"><ProductPrice product={product} /></p>
-            </div>
-
-            {product.options.length > 0 && <OptionPicker product={product} />}
-            <BuyBox key={product.id} product={product} />
-
-            {description && <p className="max-w-prose text-lg whitespace-pre-line">{description}</p>}
-
-            <dl className="divide-y divide-line border-y border-line [&_dd]:mt-1 [&_dt]:font-semibold [&>div]:py-4">
-              <div>
-                <dt>Delivery</dt>
-                <dd><DeliveryCost shop={shop} /></dd>
-              </div>
-              {shop.returns_policy && (
-                <div>
-                  <dt>Returns</dt>
-                  <dd className="max-w-prose whitespace-pre-line">{shop.returns_policy}</dd>
-                </div>
-              )}
-            </dl>
-          </div>
-        </div>
-      </div>
-
+      <Layout
+        product={product}
+        shop={shop}
+        breadcrumb={
+          hasCategories && (
+            <nav aria-label="Breadcrumb" className="mb-3">
+              <Link href={`/categories/${category.slug}`} className="link inline-block py-1">{category.name}</Link>
+            </nav>
+          )
+        }
+      />
       <Reviews slug={product.slug} rating={rating} />
       <Suspense>
-        <Related category={category.slug} exclude={product.slug} name={category.name} />
+        <Related
+          title={hasCategories ? `More in ${category.name}` : "More products"}
+          category={category.slug}
+          exclude={product.slug}
+        />
       </Suspense>
     </>
   );
 };
 
-const Related = async ({ category, exclude, name }: { category: string; exclude: string; name: string }) => {
+const Related = async ({ title, category, exclude }: { title: string; category: string; exclude: string }) => {
   const { results } = await getProducts({ category, exclude, page_size: 4 });
   return (
     <ProductSection
-      title={`More in ${name}`}
+      title={title}
       products={results}
-      more={{ href: `/categories/${category}`, label: "See them all" }}
+      more={{ href: listingHref({ category }), label: "See them all" }}
     />
   );
 };

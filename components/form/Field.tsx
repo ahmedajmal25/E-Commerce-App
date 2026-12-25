@@ -9,7 +9,7 @@ interface Shared {
 }
 
 const control =
-  "w-full rounded-[4px] border border-edge bg-white px-3 py-2 text-base read-only:bg-wash aria-invalid:border-problem aria-invalid:ring-1 aria-invalid:ring-problem";
+  "w-full rounded-shop border border-edge bg-white px-3 py-2 text-base read-only:bg-wash aria-invalid:border-problem aria-invalid:ring-1 aria-invalid:ring-problem";
 
 interface LabelledProps extends Shared {
   optional: boolean;

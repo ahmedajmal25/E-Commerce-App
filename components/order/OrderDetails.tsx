@@ -46,9 +46,11 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
           <ul className="border-t border-line">
             {order.items.map((item) => (
               <li key={item.id} className="flex items-center gap-4 border-b border-line py-4">
-                <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded-[4px]">
-                  <ProductImage src={item.image} alt="" />
-                </span>
+                {item.image && (
+                  <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded-shop">
+                    <ProductImage src={item.image} alt="" />
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
                   {item.slug ? (
                     <Link href={`/products/${item.slug}`} className="font-medium break-words hover:underline">{item.name}</Link>
@@ -67,7 +69,7 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
         </section>
       </div>
 
-      <div className="space-y-6 rounded-[4px] bg-wash p-5 sm:p-6">
+      <div className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
         <Totals of={order} currency={order.currency} />
         <div>
           <h2 className="font-semibold">Delivery address</h2>

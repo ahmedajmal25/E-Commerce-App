@@ -5,9 +5,11 @@ import Notices from "@/components/shell/Notices";
 import OpeningSoon from "@/components/shell/OpeningSoon";
 import ShopTheme from "@/components/store/ShopTheme";
 import StoreProvider from "@/components/store/StoreProvider";
-import { getCategories, getShop } from "@/lib/api";
+import ThemeTrial from "@/components/store/ThemeTrial";
+import { getCategories, getShop, getTriedTheme } from "@/lib/api";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [shop, incoming] = await Promise.all([getShop(), headers()]);
@@ -26,10 +28,11 @@ export default async function ShopLayout({ children }: Readonly<{ children: Reac
   const shop = await getShop();
   if (!shop.is_open) return <OpeningSoon shop={shop} />;
 
-  const categories = await getCategories();
+  const [categories, triedTheme] = await Promise.all([getCategories(), getTriedTheme()]);
   return (
     <div className="shop flex min-h-dvh flex-col">
-      <ShopTheme accent={shop.accent} />
+      <ShopTheme accent={shop.accent} theme={shop.theme} />
+      {triedTheme && <Suspense><ThemeTrial theme={triedTheme} /></Suspense>}
       <StoreProvider shop={shop}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:p-3">
           Skip to content

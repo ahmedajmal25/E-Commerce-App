@@ -28,9 +28,11 @@ const CartItem = ({ item, problem, onNavigate }: Props) => {
 
   return (
     <li className="flex gap-4 border-b border-line py-5">
-      <span className="relative h-24 w-20 shrink-0 overflow-hidden rounded-[4px]">
-        <ProductImage src={product.image} alt="" icon={product.category.icon} />
-      </span>
+      {product.image && (
+        <span className="relative h-24 w-20 shrink-0 overflow-hidden rounded-shop">
+          <ProductImage src={product.image} alt="" icon={product.category.icon} />
+        </span>
+      )}
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex justify-between gap-4">
           <div className="min-w-0">

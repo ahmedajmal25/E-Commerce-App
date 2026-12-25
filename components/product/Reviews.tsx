@@ -1,7 +1,6 @@
 "use client";
 
 import Button from "@/components/form/Button";
-import { buttonStyles } from "@/components/form/buttonStyles";
 import FormError from "@/components/form/FormError";
 import { useSubmit } from "@/components/form/useSubmit";
 import Stars from "@/components/store/Stars";
@@ -57,16 +56,16 @@ const Reviews = ({ slug, rating }: { slug: string; rating: ProductDetail["rating
   const visible = showAll ? reviews : reviews?.slice(0, AT_FIRST);
 
   return (
-    <section id="reviews" className="container-shop mt-20 scroll-mt-24">
-      <h2 className="sign mb-6 text-2xl sm:text-3xl">Reviews</h2>
+    <section id="reviews" className="container-shop mt-16 scroll-mt-32">
+      {rating.count > 0 && <h2 className="sign mb-6 text-2xl sm:text-3xl">Reviews</h2>}
       <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[20rem_1fr]">
-        <div className="space-y-5">
-          {rating.count > 0 ? <Summary rating={rating} /> : <p>No one has reviewed this yet.</p>}
+        <div className={rating.count > 0 ? "space-y-5" : "flex flex-wrap items-baseline gap-x-3"}>
+          {rating.count > 0 ? <Summary rating={rating} /> : <p>No reviews yet.</p>}
           {user && reviews && !mine && !writing && (
-            <Button look="plain" onClick={() => setWriting(true)}>Write a review</Button>
+            <button className="link min-h-11" onClick={() => setWriting(true)}>Write a review</button>
           )}
           {user === null && (
-            <Link className={buttonStyles({ look: "plain" })} href={`/login?next=/products/${slug}`}>
+            <Link className="link inline-block py-2.5" href={`/login?next=/products/${slug}`}>
               Sign in to write a review
             </Link>
           )}

@@ -9,26 +9,25 @@ import Link from "next/link";
 export const WINDOW_SIZE = 3;
 
 /** The front of the shop: its colour, what it's about, and a few things on display. */
-const ShopWindow = ({ shop, products }: { shop: Shop; products: Product[] }) => (
+const ShopWindow = ({ shop, products, isEmpty }: { shop: Shop; products: Product[]; isEmpty: boolean }) => (
   <section
     className="bg-brand text-on-brand"
     // The display stands on the pavement: the colour stops a little above its feet.
     style={{ backgroundImage: products.length ? "linear-gradient(to top, #fff 3rem, transparent 3rem)" : undefined }}
   >
-    <div className={cn("container-shop grid gap-x-14 gap-y-10 pt-12 lg:pt-16", products.length ? "lg:grid-cols-[5fr_6fr]" : "pb-16")}>
-      <div className="flex flex-col items-start gap-6 lg:pb-28 lg:self-center">
+    <div className={cn("container-shop grid gap-x-14 gap-y-10 pt-12 lg:pt-16", products.length ? "lg:grid-cols-[5fr_6fr]" : "pb-12 lg:pb-16")}>
+      <div className={cn("flex flex-col items-start gap-6", products.length && "lg:self-center lg:pb-28")}>
         <h1 className="sign text-[clamp(2.25rem,4.6vw,4.25rem)]">{shop.tagline || shop.name}</h1>
         {shop.description && (
           <p className="line-clamp-5 max-w-[34rem] text-lg whitespace-pre-line">{shop.description}</p>
         )}
-        {products.length ? (
+        {products.length > 0 && (
           <Link href="/products" className={cn(buttonStyles({ look: "plain" }), "border-ink text-lg")}>
             See all products
             <LinkProgress />
           </Link>
-        ) : (
-          <p className="text-lg font-semibold">The first products are on their way. Come back soon.</p>
         )}
+        {isEmpty && <p className="text-lg font-semibold">The first products are on their way. Come back soon.</p>}
       </div>
       {products.length > 0 && (
         <ul className={cn("grid items-end gap-3 sm:gap-5", DISPLAY[products.length])}>
@@ -57,7 +56,7 @@ function shapeOf(index: number, count: number) {
 
 const Display = ({ product, shape }: { product: Product; shape: string }) => (
   <Link href={`/products/${product.slug}`} className="group block text-ink">
-    <span className={cn("relative block overflow-hidden rounded-t-[4px]", shape)}>
+    <span className={cn("relative block overflow-hidden rounded-t-shop", shape)}>
       <ProductImage
         src={product.image}
         alt=""
@@ -66,7 +65,7 @@ const Display = ({ product, shape }: { product: Product; shape: string }) => (
         priority
       />
     </span>
-    <span className="block rounded-b-[4px] border border-t-0 border-line bg-white p-3">
+    <span className="block rounded-b-shop border border-t-0 border-line bg-white p-3">
       <span className="line-clamp-2 font-medium group-hover:underline">{product.name}</span>
       <ProductPrice product={product} />
     </span>

@@ -24,7 +24,7 @@ const ReviewCard = ({ review, children }: { review: Review; children?: React.Rea
       </p>
       <p className="mt-2 max-w-prose break-words whitespace-pre-line">{review.content}</p>
       {review.reply && (
-        <div className="mt-4 max-w-prose rounded-[4px] bg-wash p-4">
+        <div className="mt-4 max-w-prose rounded-shop bg-wash p-4">
           <p className="font-semibold">Reply from {shop.name}</p>
           <p className="mt-1 break-words whitespace-pre-line">{review.reply}</p>
         </div>

@@ -1,28 +1,36 @@
-import CategoryIcon from "@/components/store/CategoryIcon";
 import LinkProgress from "@/components/store/LinkProgress";
 import type { Category } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 
+const MANY = 9;
+
 /** The categories, like the board by a department store's lifts. */
-const Directory = ({ categories }: { categories: Category[] }) =>
-  categories.length > 1 && (
-    <section className="container-shop mt-20" aria-labelledby="directory">
-      <h2 id="directory" className="mb-4 text-lg font-semibold">Find your way around</h2>
-      <ul className="grid gap-x-10 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">
-        {categories.map(({ id, slug, name, icon }) => (
-          <li key={id} className="border-b border-line">
-            <Link
-              href={`/categories/${slug}`}
-              className="sign flex items-center gap-4 py-4 text-2xl decoration-brand-edge decoration-2 underline-offset-8 hover:underline sm:text-3xl"
-            >
-              <CategoryIcon icon={icon} className="size-7 shrink-0 stroke-[1.5] text-brand-edge" />
-              <span className="min-w-0">{name}</span>
-              <LinkProgress />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+const Directory = ({ categories, limit = Infinity }: { categories: Category[]; limit?: number }) => {
+  const many = categories.length > MANY;
+  const tooMany = categories.length > limit;
+  const links = categories
+    .slice(0, tooMany ? limit - 1 : undefined)
+    .map(({ slug, name }) => ({ name, href: `/categories/${slug}` }));
+  if (tooMany) links.push({ name: `All ${categories.length} categories`, href: "/categories" });
+  return (
+    <ul className={cn("grid gap-x-6 border-t-2 border-ink sm:gap-x-10 lg:grid-cols-3", many ? "grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-2")}>
+      {links.map(({ name, href }) => (
+        <li key={href} className="flex min-w-0 border-b border-line">
+          <Link
+            href={href}
+            className={cn(
+              "flex-1 self-center decoration-brand-edge decoration-2 underline-offset-8 wrap-anywhere hover:underline",
+              many ? "py-2.5 leading-snug font-medium" : "sign py-4 text-2xl sm:text-3xl"
+            )}
+          >
+            {name}
+            <LinkProgress />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
+};
 
 export default Directory;

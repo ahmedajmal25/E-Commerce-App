@@ -8,16 +8,22 @@ import { usePathname } from "next/navigation";
 
 interface Props {
   categories: Category[];
+  /** Show this many, and link to a page with all of them. */
+  limit?: number;
   className?: string;
   linkClassName?: string;
   onNavigate?: () => void;
 }
 
-const CategoryLinks = ({ categories, className, linkClassName, onNavigate }: Props) => {
+const CategoryLinks = ({ categories, limit = Infinity, className, linkClassName, onNavigate }: Props) => {
   const path = usePathname();
+  const tooMany = categories.length > limit;
+  const shown = tooMany ? categories.slice(0, limit - 1) : categories;
   const links = [
     { name: "All products", href: "/products" },
-    ...categories.map(({ name, slug }) => ({ name, href: `/categories/${slug}` })),
+    // With a single category, it holds everything anyway.
+    ...(categories.length > 1 ? shown.map(({ name, slug }) => ({ name, href: `/categories/${slug}` })) : []),
+    ...(tooMany ? [{ name: `All ${categories.length} categories`, href: "/categories" }] : []),
   ];
   return (
     <ul className={className}>
@@ -27,7 +33,7 @@ const CategoryLinks = ({ categories, className, linkClassName, onNavigate }: Pro
             href={href}
             onClick={onNavigate}
             aria-current={path === href ? "page" : undefined}
-            className={cn("block whitespace-nowrap decoration-brand-edge decoration-2 underline-offset-8 hover:underline aria-[current]:underline", linkClassName)}
+            className={cn("block decoration-brand-edge decoration-2 underline-offset-8 hover:underline aria-[current]:underline", linkClassName)}
           >
             {name}
             <LinkProgress />

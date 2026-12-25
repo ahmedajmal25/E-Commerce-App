@@ -64,7 +64,7 @@ const OrderList = () => {
             <p className="text-ink-soft"><DateText date={order.created_at} /></p>
           </div>
           <div className="flex gap-1.5" aria-hidden>
-            {order.items.slice(0, PHOTOS).map((item) => (
+            {order.items.filter(({ image }) => image).slice(0, PHOTOS).map((item) => (
               <span key={item.id} className="relative h-14 w-11 overflow-hidden rounded-[2px]">
                 <ProductImage src={item.image} alt="" />
               </span>

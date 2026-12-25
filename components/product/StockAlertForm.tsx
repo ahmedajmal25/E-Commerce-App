@@ -20,7 +20,7 @@ const StockAlertForm = ({ slug }: { slug: string }) => {
   };
 
   return (
-    <div className="rounded-[4px] bg-wash p-5">
+    <div className="rounded-shop bg-wash p-5">
       <p className="text-lg font-semibold">Sold out</p>
       {sentTo ? (
         <p role="status" className="mt-1 break-words">

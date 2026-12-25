@@ -14,7 +14,7 @@ interface Props {
 const PaymentChoice = ({ methods, value, onChange }: Props) => (
   <fieldset>
     <legend className="mb-4 text-xl font-semibold">Payment</legend>
-    <div className="divide-y divide-edge rounded-[4px] border border-edge">
+    <div className="divide-y divide-edge rounded-shop border border-edge">
       {methods.map((method) => (
         <label key={method} className="flex gap-3 p-4 has-checked:bg-wash">
           <input

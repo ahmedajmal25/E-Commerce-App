@@ -38,7 +38,7 @@ const ReviewForm = ({ slug, review, onSaved, onCancel }: Props) => {
   };
 
   return (
-    <form method="post" onSubmit={handleSubmit} className="mb-8 max-w-prose space-y-5 rounded-[4px] bg-wash p-5">
+    <form method="post" onSubmit={handleSubmit} className="mb-8 max-w-prose space-y-5 rounded-shop bg-wash p-5">
       <fieldset>
         <legend className="font-medium">Your rating</legend>
         <div className="mt-1 -ml-1.5 flex items-center">

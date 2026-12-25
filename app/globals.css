@@ -143,14 +143,27 @@
   }
 }
 
-/* The wide cut of the shop's typeface: the lettering on its sign. */
+/* The lettering on the shop's sign. Each theme cuts it differently. */
 @utility sign {
-  font-stretch: 118%;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-family: var(--sign-font), sans-serif;
+  font-stretch: var(--sign-width);
+  font-weight: var(--sign-weight);
+  letter-spacing: var(--sign-spacing);
   line-height: 1.1;
   text-wrap: balance;
   overflow-wrap: break-word;
+}
+
+@utility rounded-shop {
+  border-radius: var(--shop-radius);
+}
+
+@utility rounded-t-shop {
+  border-radius: var(--shop-radius) var(--shop-radius) 0 0;
+}
+
+@utility rounded-b-shop {
+  border-radius: 0 0 var(--shop-radius) var(--shop-radius);
 }
 
 @utility link {
@@ -191,4 +204,23 @@
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Cut corners along the top, and a hole for the string. */
+@utility tag-shape {
+  clip-path: polygon(3.5rem 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%, 0 3.5rem);
+  mask-image: radial-gradient(circle at 3.6rem 3.4rem, transparent 0.7rem, #000 0.75rem);
+}
+
+@keyframes swing {
+  0% { transform: rotate(4deg); }
+  35% { transform: rotate(-2deg); }
+  70% { transform: rotate(0.8deg); }
+  100% { transform: none; }
+}
+
+/* A shop's closed roller shutter, visible in any colour. */
+@utility shutter {
+  --slat: color-mix(in srgb, var(--brand), var(--on-brand) 20%);
+  background: repeating-linear-gradient(var(--brand) 0 1.9rem, var(--slat) 1.9rem 2.1rem);
 }

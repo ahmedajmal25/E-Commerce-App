@@ -99,7 +99,7 @@ const Checkout = ({ cart }: { cart: Cart }) => {
           <PaymentChoice methods={shop.payment_methods} value={method} onChange={setMethod} />
         </form>
 
-        <aside aria-label="Your order" className="space-y-6 rounded-[4px] bg-wash p-5 sm:p-6">
+        <aside aria-label="Your order" className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
           <ul className="space-y-3">
             {cart.items.map((item) => (
               <li key={item.id}>

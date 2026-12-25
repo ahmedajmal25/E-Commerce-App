@@ -15,7 +15,7 @@ const button =
   "grid size-11 place-items-center enabled:hover:bg-wash disabled:cursor-not-allowed disabled:text-edge";
 
 const QuantityPicker = ({ value, max, name, disabled, onChange }: Props) => (
-  <div role="group" aria-label={`Quantity of ${name}`} className="inline-flex items-center rounded-[4px] border border-edge bg-white">
+  <div role="group" aria-label={`Quantity of ${name}`} className="inline-flex items-center rounded-shop border border-edge bg-white">
     <button type="button" aria-label="One fewer" className={button} disabled={disabled || value <= 1} onClick={() => onChange(value - 1)}>
       <Minus className="size-4" aria-hidden />
     </button>

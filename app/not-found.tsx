@@ -1,27 +1,41 @@
-import Message from "@/components/store/Message";
 import ShopTheme from "@/components/store/ShopTheme";
 import { headers } from "next/headers";
+import { Fragment } from "react";
 
 /** For addresses without a shop. Shops that exist use app/(shop)/not-found.tsx. */
 export default async function NotFound() {
-  const isShopAddress = Boolean((await headers()).get("x-shop"));
+  const incoming = await headers();
+  const isShopAddress = Boolean(incoming.get("x-shop"));
   return (
-    <main className="shop">
+    <main className="shop grid min-h-dvh place-items-center bg-tile px-5 py-16 text-ink">
       <ShopTheme />
       <title>Not found</title>
-      {isShopAddress ? (
-        <Message title="There's no shop at this address">
-          <p className="max-w-prose text-lg">
-            Check the spelling of the address. If you followed a link, the shop may have moved or closed.
+      <div className="flex w-full max-w-3xl flex-col items-center text-center">
+        {isShopAddress && <AddressPlate address={incoming.get("host") ?? ""} />}
+        <h1 className="sign mt-12 text-4xl sm:text-6xl">
+          {isShopAddress ? "There’s no shop at this address" : "We couldn’t find that page"}
+        </h1>
+        {isShopAddress ? (
+          <p className="mt-5 max-w-[34rem] text-lg text-balance">
+            Check the spelling. If you followed a link here, the shop may have moved or closed.
           </p>
-        </Message>
-      ) : (
-        <Message title="We couldn't find that page">
-          {/* A plain link, because the platform and the shops are separate apps to the router. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className="link text-lg">Go to the home page</a>
-        </Message>
-      )}
+        ) : (
+          // A plain link, because the platform and the shops are separate apps to the router.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
+          <a href="/" className="link mt-5 text-lg">Go to the home page</a>
+        )}
+      </div>
     </main>
   );
 }
+
+/** An enamel sign screwed to the wall, like a house number. */
+const AddressPlate = ({ address }: { address: string }) => (
+  <p className="relative max-w-full rounded-[10px] bg-ink p-2">
+    <span className="sign block rounded-[5px] border-2 border-white px-10 py-7 text-2xl wrap-anywhere text-white sm:px-16 sm:py-10 sm:text-5xl">
+      {address.split(/(?=[.:])/).map((part) => <Fragment key={part}><wbr />{part}</Fragment>)}
+    </span>
+    <span aria-hidden className="absolute top-1/2 left-5 size-3 -translate-y-1/2 rounded-full bg-white/60" />
+    <span aria-hidden className="absolute top-1/2 right-5 size-3 -translate-y-1/2 rounded-full bg-white/60" />
+  </p>
+);

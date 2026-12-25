@@ -24,8 +24,8 @@ const ShareButton = ({ name }: { name: string }) => {
 
   return (
     <div className="flex flex-wrap items-center gap-x-3">
-      <button onClick={share} className="flex h-11 items-center gap-2 font-medium hover:underline">
-        <Share2 className="size-5" aria-hidden />
+      <button onClick={share} className="flex h-11 items-center gap-1.5 text-sm text-ink-soft hover:underline">
+        <Share2 className="size-4" aria-hidden />
         Share
       </button>
       <span role="status" className="break-all">{message}</span>

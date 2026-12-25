@@ -1,12 +1,11 @@
 import { buttonStyles } from "@/components/form/buttonStyles";
 import LinkProgress from "@/components/store/LinkProgress";
-import { PAGE_SIZE } from "@/lib/api";
 import Link from "next/link";
 import { listingHref, type Listing } from "./listing";
 
-const Pagination = ({ listing, count }: { listing: Listing; count: number }) => {
+const Pagination = ({ listing, count, pageSize }: { listing: Listing; count: number; pageSize: number }) => {
   const { page } = listing;
-  const pages = Math.ceil(count / PAGE_SIZE);
+  const pages = Math.ceil(count / pageSize);
   if (pages <= 1) return null;
 
   const link = (page: number, label: string, rel: string) => (

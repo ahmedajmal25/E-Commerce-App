@@ -1,6 +1,5 @@
 import { readListing, type SearchParams } from "@/components/catalogue/listing";
 import ProductBrowser from "@/components/catalogue/ProductBrowser";
-import { getCategories, getProducts } from "@/lib/api";
 import type { Metadata } from "next";
 
 interface Props {
@@ -19,8 +18,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 const ProductsPage = async ({ searchParams }: Props) => {
   const listing = readListing(await searchParams);
-  const [categories, products] = await Promise.all([getCategories(), getProducts({ ...listing })]);
-  return <ProductBrowser title={titleOf(listing)} {...{ listing, categories, products }} />;
+  return <ProductBrowser title={titleOf(listing)} listing={listing} />;
 };
 
 export default ProductsPage;

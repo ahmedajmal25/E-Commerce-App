@@ -1,6 +1,6 @@
 import { listingHref, readListing, type SearchParams } from "@/components/catalogue/listing";
 import ProductBrowser from "@/components/catalogue/ProductBrowser";
-import { getCategories, getProducts } from "@/lib/api";
+import { getCategories } from "@/lib/api";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -21,13 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const CategoryPage = async ({ params, searchParams }: Props) => {
   const category = await findCategory((await params).slug);
   const listing = readListing(await searchParams, category.slug);
-  const [categories, products] = await Promise.all([getCategories(), getProducts({ ...listing })]);
-  return (
-    <ProductBrowser
-      title={listing.query ? `“${listing.query}” in ${category.name}` : category.name}
-      {...{ listing, categories, products }}
-    />
-  );
+  const title = listing.query ? `“${listing.query}” in ${category.name}` : category.name;
+  return <ProductBrowser title={title} listing={listing} />;
 };
 
 export default CategoryPage;

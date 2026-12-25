@@ -22,7 +22,7 @@ const OptionPicker = ({ product }: { product: ProductDetail }) => {
                 replace
                 aria-current={chosen ? "true" : undefined}
                 className={cn(
-                  "flex h-full min-h-11 min-w-11 flex-col items-center justify-center rounded-[4px] border px-4 py-1.5 leading-tight",
+                  "flex h-full min-h-11 min-w-11 flex-col items-center justify-center rounded-shop border px-4 py-1.5 leading-tight",
                   chosen ? "border-ink font-semibold ring-1 ring-ink" : "border-edge hover:bg-wash",
                   !stock && "border-dashed text-ink-soft"
                 )}

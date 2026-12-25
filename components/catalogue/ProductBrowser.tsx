@@ -1,34 +1,79 @@
 import { buttonStyles } from "@/components/form/buttonStyles";
-import type { Category, Page, Product } from "@/lib/types";
+import CategoryLinks from "@/components/shell/CategoryLinks";
+import { getCategories, getProducts, getShop } from "@/lib/api";
+import type { Theme } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import Filters from "./Filters";
-import { listingHref, type Listing } from "./listing";
+import { DEFAULT_SORT, listingHref, PAGE_SIZES, type Listing } from "./listing";
 import Pagination from "./Pagination";
-import ProductGrid from "./ProductGrid";
+import ProductList from "./ProductList";
 
 interface Props {
   title: string;
+  /** What the shop says about itself, on its home page. */
+  intro?: string;
   listing: Listing;
-  categories: Category[];
-  products: Page<Product>;
 }
 
-/** Shared by the "all products", search and category pages. */
-const ProductBrowser = ({ title, listing, categories, products }: Props) => (
-  <div className="container-shop py-10">
-    <h1 className="sign text-3xl sm:text-4xl">{title}</h1>
-    <p role="status" className="mt-2 mb-6 text-ink-soft">
-      {products.count === 1 ? "1 product" : `${products.count} products`}
-    </p>
-    <Filters listing={listing} categories={categories} />
-    {products.count ? (
-      <ProductGrid products={products.results} eager={4} className="mt-8" />
-    ) : (
-      <NothingFound listing={listing} />
-    )}
-    <Pagination listing={listing} count={products.count} />
-  </div>
-);
+/** Shared by the "all products", search, category and plainest home pages. */
+const ProductBrowser = async ({ title, intro, listing }: Props) => {
+  const { theme } = await getShop();
+  const pageSize = PAGE_SIZES[theme];
+  const [categories, products] = await Promise.all([
+    getCategories(),
+    getProducts({ ...listing, sort: listing.sort || DEFAULT_SORT[theme], page_size: pageSize }),
+  ]);
+  const count = products.count === 1 ? "1 product" : `${products.count} products`;
+  const list = (
+    <>
+      <Filters listing={listing} categories={categories} />
+      {products.count ? (
+        <ProductList products={products.results} eager={4} className={SPACE_ABOVE[theme]} />
+      ) : (
+        <NothingFound listing={listing} />
+      )}
+      <Pagination listing={listing} count={products.count} pageSize={pageSize} />
+    </>
+  );
+
+  if (theme === "catalogue") {
+    return (
+      <div className="container-shop grid gap-x-10 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-8">
+        {categories.length > 1 ? (
+          <nav aria-label="Categories" className="max-lg:hidden">
+            <CategoryLinks
+              categories={categories}
+              className="border-t-2 border-ink"
+              linkClassName="border-b border-line py-2 leading-snug aria-[current]:font-semibold"
+            />
+          </nav>
+        ) : null}
+        <div className={categories.length > 1 ? "" : "lg:col-span-2"}>
+          <div className="mb-4 flex flex-wrap items-baseline gap-x-4">
+            <h1 className="sign text-2xl sm:text-3xl">{title}</h1>
+            <p role="status" className="text-ink-soft">{count}</p>
+          </div>
+          {intro && <p className="mb-5 max-w-prose whitespace-pre-line">{intro}</p>}
+          {list}
+        </div>
+      </div>
+    );
+  }
+  const isShowcase = theme === "showcase";
+  return (
+    <div className={cn("container-shop", isShowcase ? "py-12 lg:py-20" : "py-10")}>
+      <div className={isShowcase ? "mb-10 text-center lg:mb-14" : "mb-6"}>
+        <h1 className={cn("sign", isShowcase ? "text-4xl sm:text-6xl" : "text-3xl sm:text-4xl")}>{title}</h1>
+        {intro && <p className={cn("mt-4 max-w-prose text-lg whitespace-pre-line", isShowcase && "mx-auto")}>{intro}</p>}
+        <p role="status" className="mt-2 text-ink-soft">{count}</p>
+      </div>
+      {list}
+    </div>
+  );
+};
+
+const SPACE_ABOVE: Record<Theme, string> = { catalogue: "mt-5", shelf: "mt-8", showcase: "mt-10 lg:mt-14" };
 
 /** Offers the smallest step that could bring products back. */
 const NothingFound = ({ listing }: { listing: Listing }) => {

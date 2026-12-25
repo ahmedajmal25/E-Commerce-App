@@ -8,6 +8,9 @@ export interface Platform {
   demo_payments: boolean;
 }
 
+/** How a shop is laid out, chosen by its owner. */
+export type Theme = "catalogue" | "shelf" | "showcase";
+
 export type PaymentMethod = "card" | "delivery";
 
 export interface Shop {
@@ -20,6 +23,7 @@ export interface Shop {
   logo: string;
   /** "#rrggbb" */
   accent: string;
+  theme: Theme;
   announcement: string;
   contact_email: string;
   returns_policy: string;
@@ -38,6 +42,7 @@ export interface ClosedShop {
   name: string;
   logo: string;
   accent: string;
+  theme: Theme;
 }
 
 export interface Category {
@@ -62,6 +67,8 @@ export interface Product {
   option: string;
   /** Average stars. Only filled in for product lists. */
   rating: number | null;
+  /** The owner's product code, or "" without one. */
+  sku?: string;
 }
 
 export interface ProductDetail extends Omit<Product, "rating"> {

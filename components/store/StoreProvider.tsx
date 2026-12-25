@@ -16,7 +16,8 @@ interface Store {
   setCartOpen: (open: boolean) => void;
   setUser: (user: User) => void;
   setCart: (cart: Cart) => void;
-  addToCart: (productId: number, quantity?: number) => Promise<void>;
+  /** Slides the cart in afterwards, unless `quietly`. */
+  addToCart: (productId: number, quantity?: number, quietly?: boolean) => Promise<void>;
   toggleWishlist: (product: Product) => Promise<void>;
   /** Load the account, cart and wishlist again, e.g. after signing in. */
   reload: () => Promise<void>;
@@ -71,9 +72,9 @@ const StoreProvider = ({ shop, children }: { shop: Shop; children: React.ReactNo
       setUser,
       setCart,
       reload,
-      addToCart: async (productId, quantity = 1) => {
+      addToCart: async (productId, quantity = 1, quietly = false) => {
         setCart(await api<Cart>("cart/items", "POST", { product_id: productId, quantity }));
-        setCartOpen(true);
+        if (!quietly) setCartOpen(true);
       },
       toggleWishlist: async (product) => {
         if (wishlist?.some((p) => p.id === product.id)) {

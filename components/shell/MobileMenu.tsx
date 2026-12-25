@@ -7,7 +7,6 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import CategoryLinks from "./CategoryLinks";
-import SearchForm from "./SearchForm";
 
 const MobileMenu = ({ categories }: { categories: Category[] }) => {
   const { shop, user } = useStore();
@@ -20,10 +19,9 @@ const MobileMenu = ({ categories }: { categories: Category[] }) => {
       </SheetTrigger>
       <SheetContent side="left" className="w-[min(22rem,88vw)] gap-6 overflow-y-auto p-5">
         <SheetTitle className="sign pr-10 text-xl text-ink">{shop.name}</SheetTitle>
-        <SheetDescription className="sr-only">Search, categories and your account</SheetDescription>
-        <SearchForm onSearch={close} />
+        <SheetDescription className="sr-only">Categories and your account</SheetDescription>
         <nav aria-label="Categories">
-          <CategoryLinks categories={categories} onNavigate={close} linkClassName="sign whitespace-normal py-2 text-2xl" />
+          <CategoryLinks categories={categories} onNavigate={close} linkClassName={categories.length > 8 ? "py-2 text-lg" : "sign py-2 text-2xl"} />
         </nav>
         <ul className="border-t border-line pt-4 text-lg">
           <li>

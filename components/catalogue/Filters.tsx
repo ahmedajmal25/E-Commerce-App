@@ -1,13 +1,15 @@
 "use client";
 
+import { useStore } from "@/components/store/StoreProvider";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
-import { listingHref, SORTS, type Listing, type Sort } from "./listing";
+import { DEFAULT_SORT, listingHref, SORTS, type Listing, type Sort } from "./listing";
 
 /** Every change goes straight into the address, back on page 1. */
 const Filters = ({ listing, categories }: { listing: Listing; categories: Category[] }) => {
+  const { theme } = useStore().shop;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [shown, setShown] = useOptimistic(listing);
@@ -26,6 +28,8 @@ const Filters = ({ listing, categories }: { listing: Listing; categories: Catego
       {categories.length > 1 && (
         <Select
           label="Category"
+          // The catalogue lists them down the side, where there's room.
+          className={theme === "catalogue" ? "lg:hidden" : ""}
           value={shown.category}
           onChange={(category) => change({ category })}
           options={[["", "All categories"], ...categories.map(({ slug, name }): [string, string] => [slug, name])]}
@@ -35,8 +39,8 @@ const Filters = ({ listing, categories }: { listing: Listing; categories: Catego
       <Check label="On sale" checked={shown.on_sale} onChange={(on_sale) => change({ on_sale })} />
       <Select
         label="Sort by"
-        className="sm:ml-auto"
-        value={shown.sort}
+        className={cn("sm:ml-auto", categories.length < 2 && "max-sm:col-span-2")}
+        value={shown.sort || DEFAULT_SORT[theme]}
         onChange={(sort) => change({ sort: sort as Sort })}
         options={Object.entries(SORTS)}
       />
@@ -58,7 +62,7 @@ const Select = ({ label, value, options, className, onChange }: SelectProps) => 
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="h-11 w-full min-w-0 max-w-64 rounded-[4px] border border-edge bg-white px-2.5 text-base max-sm:max-w-none"
+      className="h-11 w-full min-w-0 max-w-64 rounded-shop border border-edge bg-white px-2.5 text-base max-sm:max-w-none"
     >
       {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
     </select>
