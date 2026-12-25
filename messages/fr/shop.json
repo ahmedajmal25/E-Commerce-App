@@ -58,7 +58,7 @@
     "openingSoonText": "Les étagères se remplissent encore. Revenez d’ici peu pour faire un tour.",
     "report": "Signaler cette boutique",
     "closed": "Fermée pour le moment",
-    "closedText": "Cette boutique n’est pas ouverte actuellement. Si vous attendez une commande, répondez à votre e-mail de commande pour contacter la boutique."
+    "closedText": "Cette boutique n’est pas ouverte actuellement. Si vous attendez une commande, le lien dans votre e-mail de commande fonctionne toujours."
   },
   "states": {
     "missingTitle": "Page introuvable",

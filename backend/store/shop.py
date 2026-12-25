@@ -33,6 +33,15 @@ def find_shop(request):
     return Shop.objects.select_related("suspension").filter(slug=slug).first() if slug else None
 
 
+def get_shop_for_customers(request):
+    """For what follows a sale. Someone who ordered keeps reaching it, and the legal
+    pages, when the shop is suspended or closed."""
+    shop = find_shop(request)
+    if shop and shop.orders.exists():
+        return shop
+    return get_current_shop(request)
+
+
 def get_current_shop(request):
     shop = find_shop(request)
     if shop is None or not (shop.is_open or is_previewing(request, shop)):

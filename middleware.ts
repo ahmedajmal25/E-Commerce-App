@@ -38,6 +38,7 @@ export function middleware(request: NextRequest) {
 
   const headers = new Headers(request.headers);
   headers.set("x-shop", shop);
+  headers.set("x-pathname", pathname); // A closed shop only shows some pages.
   headers.set("x-shop-preview", request.cookies.get(PREVIEW_COOKIE)?.value ?? "");
 
   // The visitor's own choice, if any. Django and i18n/request.ts know what else to try.

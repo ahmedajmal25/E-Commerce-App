@@ -19,7 +19,8 @@
       "terms": "Conditions générales",
       "privacy": "Confidentialité",
       "withdrawal": "Droit de rétractation",
-      "delivery": "Livraison et paiement"
+      "delivery": "Livraison et paiement",
+      "guarantee": "Garantie légale"
     }
   },
   "order": {
@@ -122,5 +123,10 @@
     "exportText": "Un fichier ZIP avec les factures et avoirs d’un mois et un tableau de la TVA.",
     "month": "Mois",
     "download": "Télécharger"
+  },
+  "guarantee": {
+    "alt": "Notice de l’UE : garantie légale d’au moins deux ans sur les biens. Si un bien est défectueux ou ne correspond pas à la description, le vendeur doit le réparer ou le remplacer gratuitement, ou dans certains cas réduire le prix ou rembourser. Signalez le problème au plus vite avec une preuve d’achat.",
+    "fullSize": "Voir en grand",
+    "yourEurope": "Vos droits sur L’Europe est à vous"
   }
 }

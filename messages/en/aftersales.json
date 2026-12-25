@@ -19,7 +19,8 @@
       "terms": "Terms and conditions",
       "privacy": "Privacy policy",
       "withdrawal": "Right of withdrawal",
-      "delivery": "Delivery and payment"
+      "delivery": "Delivery and payment",
+      "guarantee": "Legal guarantee"
     }
   },
   "order": {
@@ -122,5 +123,10 @@
     "exportText": "One ZIP file with every invoice and credit note of a month, and a table of the VAT.",
     "month": "Month",
     "download": "Download"
+  },
+  "guarantee": {
+    "alt": "EU notice: at least two years of legal guarantee on goods. If something is faulty or not as described, the seller must repair or replace it free of charge, or in some cases reduce the price or refund you. Tell the seller as soon as possible and show proof of purchase.",
+    "fullSize": "View full size",
+    "yourEurope": "Your rights on Your Europe"
   }
 }

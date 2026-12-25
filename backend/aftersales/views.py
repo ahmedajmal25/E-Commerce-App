@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from store.shop import get_current_shop
+from store.shop import get_shop_for_customers
 from store.views import my_orders
 
 from . import documents, legal, returns
@@ -22,14 +22,14 @@ def pdf_response(document):
 
 class CheckoutInfoView(APIView):
     def get(self, request):
-        return Response(legal.checkout_info(get_current_shop(request)))
+        return Response(legal.checkout_info(get_shop_for_customers(request)))
 
 
 class LegalPageView(APIView):
     def get(self, request, kind):
         if kind not in legal.titles():
             raise NotFound
-        return Response(legal.page(get_current_shop(request), kind))
+        return Response(legal.page(get_shop_for_customers(request), kind))
 
 
 class OrderView(APIView):

@@ -19,7 +19,8 @@
       "terms": "AGB",
       "privacy": "Datenschutz",
       "withdrawal": "Widerrufsbelehrung",
-      "delivery": "Versand und Zahlung"
+      "delivery": "Versand und Zahlung",
+      "guarantee": "Gesetzliche Gewährleistung"
     }
   },
   "order": {
@@ -122,5 +123,10 @@
     "exportText": "Eine ZIP-Datei mit allen Rechnungen und Gutschriften eines Monats und einer Steuertabelle.",
     "month": "Monat",
     "download": "Herunterladen"
+  },
+  "guarantee": {
+    "alt": "EU-Mitteilung: mindestens zwei Jahre gesetzliche Gewährleistung für Waren. Ist etwas mangelhaft oder nicht wie beschrieben, muss der Verkäufer kostenlos nachbessern oder Ersatz liefern, in bestimmten Fällen den Preis mindern oder erstatten. Melden Sie das Problem so bald wie möglich und legen Sie einen Kaufnachweis vor.",
+    "fullSize": "In voller Größe ansehen",
+    "yourEurope": "Ihre Rechte auf Your Europe"
   }
 }

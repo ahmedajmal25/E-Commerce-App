@@ -72,8 +72,11 @@ class ShopView(APIView):
             raise NotFound(_("There is no shop at this address."))
         if shop.is_open or is_previewing(request, shop):
             return Response({**ShopSerializer(shop).data, "is_open": True})
+        # With orders out there, the storefront still needs enough to show them.
+        service = ShopSerializer(shop).data if shop.orders.exists() else None
         return Response(
             {
+                "service": service,
                 "name": shop.name,
                 "accent": shop.accent,
                 "theme": shop.theme,
@@ -472,6 +475,7 @@ class ReorderView(APIView):
     """Puts a past order's items back in the cart, as far as stock allows."""
 
     def post(self, request, number):
+        get_current_shop(request)  # Buying again is buying.
         order = get_object_or_404(my_orders(request), number=number)
         cart = get_or_create_cart(request)
         skipped = []
@@ -492,6 +496,7 @@ class DemoPaymentView(APIView):
     def post(self, request, number):
         if not settings.DEMO_PAYMENTS:
             raise NotFound
+        get_current_shop(request)  # A closed shop takes no money.
         order = get_object_or_404(my_orders(request), number=number, status=Order.Status.PENDING)
         checkout.mark_paid(order)
         order.refresh_from_db()

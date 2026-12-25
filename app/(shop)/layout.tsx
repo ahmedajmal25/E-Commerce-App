@@ -1,4 +1,5 @@
 import CartDrawer from "@/components/cart/CartDrawer";
+import ClosedShopFrame from "@/components/shell/ClosedShopFrame";
 import Footer from "@/components/shell/Footer";
 import Header from "@/components/shell/Header";
 import Notices from "@/components/shell/Notices";
@@ -11,6 +12,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+
+const KEPT = /^\/(orders|legal|withdraw|profile(\/details)?$|login|forgot-password|reset-password)(\/|$)/;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [shop, incoming] = await Promise.all([getShop(), headers()]);
@@ -27,7 +30,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ShopLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const shop = await getShop();
-  if (!shop.is_open) return <OpeningSoon shop={shop} />;
+  if (!shop.is_open) {
+    const path = (await headers()).get("x-pathname") ?? "";
+    // Browsing and buying are closed; what follows a sale is not.
+    if (!shop.service || !KEPT.test(path)) return <OpeningSoon shop={shop} />;
+    return <ClosedShopFrame closed={shop} shop={shop.service}>{children}</ClosedShopFrame>;
+  }
 
   const host = (await headers()).get("host") ?? "";
   // The report form is on the main address, which the shop can't change.

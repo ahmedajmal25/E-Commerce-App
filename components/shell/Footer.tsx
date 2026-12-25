@@ -2,13 +2,11 @@ import type { Category, Shop } from "@/lib/types";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import LanguagePicker from "./LanguagePicker";
+import LegalLinks from "./LegalLinks";
 import DeliveryCost from "../store/DeliveryCost";
-
-const PAGES = ["imprint", "terms", "privacy", "withdrawal", "delivery"] as const;
 
 const Footer = ({ shop, categories, reportUrl }: { shop: Shop; categories: Category[]; reportUrl: string }) => {
   const t = useTranslations("shop");
-  const legal = useTranslations("aftersales.legal");
   return (
   <footer className="mt-24 border-t-8 border-brand bg-wash">
     <div className="container-shop grid gap-x-12 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1.5fr]">
@@ -51,12 +49,7 @@ const Footer = ({ shop, categories, reportUrl }: { shop: Shop; categories: Categ
         )}
       </div>
     </div>
-    <nav aria-label={legal("title")} className="container-shop pb-4">
-      <ul className="flex flex-wrap gap-x-6 text-sm">
-        {PAGES.map((kind) => <FooterLink key={kind} href={`/legal/${kind}`}>{legal(`pages.${kind}`)}</FooterLink>)}
-        <FooterLink href="/withdraw">{legal("withdraw")}</FooterLink>
-      </ul>
-    </nav>
+    <LegalLinks guarantee={shop.eu_guarantee} />
     <div className="container-shop flex flex-wrap items-center justify-between gap-4 pb-8">
       <p className="text-sm text-ink-soft">© {new Date().getFullYear()} {shop.name}</p>
       <LanguagePicker />
