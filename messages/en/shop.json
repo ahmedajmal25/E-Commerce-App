@@ -345,5 +345,13 @@
     "changesSaved": "Changes saved",
     "changePassword": "To change your password, <link>ask for a link by email</link>.",
     "wishlistEmpty": "Nothing saved yet. Use “Save to wishlist” on a product to keep it here."
+  },
+  "search": {
+    "list": "Suggestions",
+    "categories": "Categories",
+    "products": "Products",
+    "seeAll": "See all results for “{query}”",
+    "none": "No matches for “{query}”. Try a shorter word.",
+    "count": "{count, plural, one {# suggestion} other {# suggestions}}"
   }
 }

@@ -130,6 +130,8 @@ REST_FRAMEWORK = {
         "lookup": "10/min",
         "checkout": "10/min",
         "typing": "60/min",
+        # The search box asks at most every 200 ms, and shoppers may share an address.
+        "suggest": "240/min",
         "upload": "40/hour",
         "invite": "20/hour",
         "help": "20/hour",

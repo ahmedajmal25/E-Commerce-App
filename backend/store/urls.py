@@ -7,6 +7,7 @@ urlpatterns = [
     path("shop", views.ShopView.as_view()),
     path("categories", views.CategoryListView.as_view()),
     path("products", views.ProductListView.as_view()),
+    path("suggestions", views.SuggestionView.as_view()),
     path("products/<slug:slug>", views.ProductDetailView.as_view()),
     path("products/<slug:slug>/stock-alert", views.StockAlertView.as_view()),
     path("products/<slug:slug>/reviews", views.ReviewListView.as_view()),
