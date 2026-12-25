@@ -41,6 +41,8 @@ export interface ShopSettings {
   plan_label: string;
   plan_is_current: boolean;
   trial_ends_at: string;
+  /** Set while the platform has closed the shop. */
+  suspension: { ground_label: string; reason: string } | null;
 }
 
 export interface ManagedProduct {

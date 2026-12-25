@@ -55,7 +55,10 @@
     "ordersAndDelivery": "Orders and delivery",
     "returns": "Returns",
     "openingSoon": "Opening soon",
-    "openingSoonText": "The shelves are still being filled. Come back in a little while to have a look around."
+    "openingSoonText": "The shelves are still being filled. Come back in a little while to have a look around.",
+    "report": "Report this shop",
+    "closed": "Closed for now",
+    "closedText": "This shop isn't open at the moment. If you're waiting for an order, reply to your order email to reach the shop."
   },
   "states": {
     "missingTitle": "We can’t find that page",

@@ -133,25 +133,17 @@ cd backend && .venv/bin/python manage.py test
 npm run lint && npm run check:messages && npm run build
 ```
 
-## Before going live
+## Platform admin and help
 
-- Set `SECRET_KEY`, `DATABASE_URL` (Postgres), `ALLOWED_HOSTS`, `FRONTEND_URL`,
-  the Stripe settings and the email settings for the API. Leave `DEBUG` unset.
-- Point your domain and `*.yourdomain` at the storefront, with a wildcard HTTPS
-  certificate, and set `ROOT_DOMAIN` to your domain when
-  building the storefront.
-- Set `API_URL` for the storefront to the API's address, both when building and
-  when running.
-- Run `manage.py migrate` and `manage.py collectstatic`, then serve the API with
-  `gunicorn config.wsgi`.
-- Django doesn't serve uploaded photos and logos in production. Have your web
-  server or a storage service serve `/media/`.
-- Run `manage.py run_jobs` every few minutes. It releases abandoned checkouts,
-  sends back-in-stock emails and trial reminders, and clears old uploads.
-- Make sure your proxy or host overwrites the `X-Forwarded-For` header. Sign-in
-  limits by address rely on it; the limit per account doesn't.
-- Sign-in limits are counted per API process. Configure a shared Django cache if
-  you run more than one.
+`/admin` on the main address is for whoever runs the platform: shops, plans,
+suspensions, owners' questions and reports about shops. Only accounts with
+`is_staff` can see it (`manage.py createsuperuser` makes one); everyone else gets
+"not found". Sign in at `/login?next=/admin`. Django's own admin stays on the API
+at `/admin/`. What staff do is logged and can't be changed.
+
+## Going live
+
+See [DEPLOY.md](DEPLOY.md).
 
 ## How it fits together
 
@@ -161,6 +153,8 @@ npm run lint && npm run check:messages && npm run build
 | `app/(shop)/` | Storefront pages |
 | `app/platform/` | Landing page, sign-up and owner dashboard |
 | `lib/api.ts` | Catalogue reads made on the Next.js server |
+| `backend/operations/` | Platform admin, help, reports, health and logs |
+| `deploy/`, `compose.yaml`, `scripts/` | Running it on a server, and backups |
 | `lib/client.ts` | Calls made from the browser |
 | `backend/accounts/` | Users, who sign in by email |
 | `backend/store/pricing.py` | Discounts, shipping and tax |

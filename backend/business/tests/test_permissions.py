@@ -62,6 +62,8 @@ ALLOWED = {
     "manage/documents/<int:pk>": {"get": HELPER},
     "manage/returns": {"get": HELPER},
     "manage/returns/<int:pk>/<str:action>": {"post": HELPER},
+    "manage/help": {"get": MANAGER, "post": MANAGER},
+    "manage/help/<int:pk>": {"get": MANAGER, "post": MANAGER},
     "manage/legal": {"get": MANAGER},
     "manage/legal/<str:kind>": {"get": MANAGER, "put": MANAGER, "delete": MANAGER},
 }

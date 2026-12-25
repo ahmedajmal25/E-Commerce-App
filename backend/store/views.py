@@ -70,7 +70,7 @@ class ShopView(APIView):
         shop = find_shop(request)
         if shop is None:
             raise NotFound(_("There is no shop at this address."))
-        if shop.is_published or is_previewing(request, shop):
+        if shop.is_open or is_previewing(request, shop):
             return Response({**ShopSerializer(shop).data, "is_open": True})
         return Response(
             {
@@ -80,6 +80,7 @@ class ShopView(APIView):
                 "language": shop.language,
                 "logo": shop.logo.url if shop.logo else "",
                 "is_open": False,
+                "is_suspended": hasattr(shop, "suspension"),
             }
         )
 

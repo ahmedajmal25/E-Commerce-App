@@ -26,7 +26,10 @@ def release_unpaid_orders():
 
 def send_stock_alerts(shop=None):
     alerts = StockAlert.objects.filter(
-        product__stock__gt=0, product__is_active=True, product__shop__is_published=True
+        product__stock__gt=0,
+        product__is_active=True,
+        product__shop__is_published=True,
+        product__shop__suspension=None,
     )
     if shop:
         alerts = alerts.filter(product__shop=shop)

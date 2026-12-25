@@ -1,1 +1,204 @@
-{}
+{
+  "admin": {
+    "title": "{name} admin",
+    "overview": "Overview",
+    "shops": "Shops",
+    "help": "Questions",
+    "reports": "Reports",
+    "log": "Log",
+    "jobsLate": "The background jobs aren't running",
+    "jobsLast": "They last succeeded on {when}.",
+    "jobsNever": "They have never run.",
+    "jobsError": "Last error: {error}."
+  },
+  "overview": {
+    "title": "Overview",
+    "income": "Monthly income",
+    "unpaid": "{amount} more is overdue.",
+    "newShops": "New shops in 30 days",
+    "before": "{count} in the 30 days before.",
+    "allShops": "Shops in total",
+    "plans": "Shops by plan",
+    "setup": "Where setup stops",
+    "setupNote": "Shops opened in the last 90 days.",
+    "stopped": "{count} stopped here",
+    "steps": {
+      "created": "Created",
+      "products": "Added products",
+      "payments": "Can be paid",
+      "published": "Published",
+      "first_order": "First order"
+    },
+    "trials": "Trials ending this week",
+    "noTrials": "No trial ends this week.",
+    "failed": "Failed payments",
+    "noFailed": "All payments went through."
+  },
+  "shops": {
+    "title": "Shops",
+    "search": "Name, address or owner's email",
+    "plan": "Plan",
+    "anyPlan": "Any plan",
+    "state": "State",
+    "anyState": "Any state",
+    "none": "No shops found",
+    "noOwner": "no owner",
+    "since": "since {date}",
+    "published": "Published",
+    "unpublished": "Not published",
+    "suspended": "Suspended",
+    "plans": {
+      "trialing": "Free trial",
+      "trial_ended": "Trial ended",
+      "active": "Paying",
+      "past_due": "Payment overdue",
+      "cancelled": "Cancelled",
+      "complimentary": "Complimentary"
+    }
+  },
+  "shop": {
+    "back": "Shops",
+    "facts": "Details",
+    "address": "Address",
+    "owner": "Owner",
+    "contact": "Contact email",
+    "created": "Created",
+    "trialEnds": "Trial ends",
+    "products": "Products",
+    "productCount": "{all} ({hidden} hidden, {soldOut} sold out)",
+    "orders": "Orders",
+    "recent": "Last 30 days",
+    "recentValue": "{count} orders worth {amount}",
+    "problems": "Problems",
+    "noProblems": "Nothing keeps this shop from selling.",
+    "problemList": {
+      "suspended": "Suspended by us",
+      "past_due": "The last plan payment failed",
+      "plan_ended": "The plan has ended, so it takes no orders",
+      "no_products": "No visible products",
+      "no_payment": "No way for customers to pay",
+      "stripe_unfinished": "Stripe setup isn't finished",
+      "unpublished": "Not published",
+      "slow_to_ship": "Orders waiting more than five days",
+      "no_contact": "No contact email"
+    },
+    "latest": "Latest orders",
+    "noOrders": "No orders yet.",
+    "questions": "Questions",
+    "noQuestions": "No questions.",
+    "history": "What we did",
+    "suspendedOn": "Suspended on {date}.",
+    "openReports": "{count} open reports about this shop.",
+    "seeReports": "See reports"
+  },
+  "orderStatus": {
+    "pending": "Awaiting payment",
+    "paid": "Paid",
+    "confirmed": "Confirmed",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  },
+  "actions": {
+    "trial": "Set trial end",
+    "trialText": "The shop can take orders until the end of this day.",
+    "lastDay": "Last day of the trial",
+    "save": "Save",
+    "cancel": "Cancel",
+    "done": "Done.",
+    "complimentary": "Make complimentary",
+    "complimentaryText": "The shop will never have to pay.",
+    "complimentaryStops": "The shop will never have to pay. Its current subscription is cancelled.",
+    "suspend": "Suspend shop",
+    "suspendText": "Visitors can't open it and no orders are taken. The owner gets your reason by email.",
+    "ground": "Ground",
+    "terms": "Against our terms",
+    "illegal": "Illegal content or products",
+    "reason": "Reason",
+    "reasonHint": "The owner reads this. Say what happened and what would fix it.",
+    "reopen": "Reopen shop",
+    "reopenText": "The suspension is lifted and the owner is told by email."
+  },
+  "help": {
+    "title": "Questions",
+    "filter": "Status",
+    "all": "All questions",
+    "none": "No questions",
+    "close": "Close question"
+  },
+  "status": {
+    "waiting": "Waiting for an answer",
+    "answered": "Answered",
+    "closed": "Closed"
+  },
+  "thread": {
+    "you": "You",
+    "support": "Support",
+    "reply": "Your reply",
+    "send": "Send reply"
+  },
+  "reports": {
+    "title": "Reports about shops",
+    "filter": "Status",
+    "open": "Waiting for a decision",
+    "decided": "Decided",
+    "none": "No reports",
+    "page": "Page: {page}",
+    "anonymous": "Anonymous",
+    "decidedOn": "Decided on {date}",
+    "decision": "Your decision",
+    "decisionHint": "Sent to the person who reported. To suspend the shop, open it first.",
+    "send": "Send decision"
+  },
+  "kinds": {
+    "illegal": "Illegal content or products",
+    "counterfeit": "Counterfeit goods",
+    "scam": "Fraud or a scam",
+    "privacy": "Misuse of personal data",
+    "child_safety": "Danger to children",
+    "other": "Something else"
+  },
+  "log": {
+    "title": "Log",
+    "note": "Everything staff did. Entries can't be changed or deleted.",
+    "none": "Nothing yet",
+    "until": "Trial until {date}",
+    "actions": {
+      "trial_set": "Trial end set",
+      "made_complimentary": "Made complimentary",
+      "suspended": "Suspended",
+      "reopened": "Reopened",
+      "help_answered": "Question answered",
+      "help_closed": "Question closed",
+      "report_decided": "Report decided"
+    }
+  },
+  "ownerHelp": {
+    "title": "Help",
+    "intro": "Ask us anything about your shop. We answer here and by email.",
+    "subject": "Subject",
+    "question": "Your question",
+    "send": "Send question",
+    "none": "You haven't asked anything yet"
+  },
+  "suspended": {
+    "title": "Your shop is suspended",
+    "text": "Visitors can't open it and it takes no orders. You can still send the orders you already have.",
+    "write": "Write to us"
+  },
+  "report": {
+    "title": "Report {shop}",
+    "intro": "Tell us what's wrong. A person reads every report. This goes to us, not to the shop.",
+    "kind": "What is it about?",
+    "explanation": "What happened?",
+    "explanationHint": "Say why you think this is illegal or dishonest.",
+    "page": "Link to the page",
+    "anonymous": "You can report this without your name and email. With an email we can tell you what we decided.",
+    "name": "Your name",
+    "email": "Your email",
+    "goodFaith": "I believe in good faith that what I've written is accurate and complete.",
+    "send": "Send report",
+    "sent": "Thank you, we have your report",
+    "sentText": "If you gave an email address, we've sent you a confirmation and will email you our decision."
+  }
+}

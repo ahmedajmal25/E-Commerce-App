@@ -1,0 +1,161 @@
+# Putting ShopMind online
+
+This guide takes you from a new server to a working site. Nothing here has been
+deployed yet, and the Docker files have not been run (see "Not tested").
+
+## What costs money at launch
+
+No prices are given, because none have been checked.
+
+| What | Needed? | Free alternative |
+| --- | --- | --- |
+| A domain name | Yes | None for a real shop address |
+| A server with a public address (2 GB memory or more) | Yes | Your own computer, for trying it out only |
+| Sending email | Yes, for real customers | `EMAIL_HOST=console` prints emails instead; some providers have a free allowance |
+| Stripe fees on card payments | Only with card payments | Pay on delivery needs no Stripe |
+| A lawyer to check the legal texts | Strongly advised | None |
+| Business registration and tax advice | Depends on your situation | None |
+| A copy of the backups elsewhere | Advised | Copy them to another computer of yours |
+| Watching whether the site is up | Advised | Self-hosted Uptime Kuma (open source) |
+| HTTPS certificates | Yes | Free: Let's Encrypt, fetched by Caddy |
+| GitHub Actions | Optional | Run the tests yourself; see "Tests" in README.md |
+
+All the software used is free and open source.
+
+## Try it on your own computer (free)
+
+You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose.
+
+```bash
+cp .env.example .env
+```
+
+Fill in `SECRET_KEY` and `POSTGRES_PASSWORD`, each with the output of
+`openssl rand -hex 32`. Keep `DOMAIN=localhost`. Then:
+
+```bash
+docker compose up -d --build
+```
+
+```bash
+docker compose exec api python manage.py createsuperuser
+```
+
+Open https://localhost. The browser warns about the certificate, which Caddy
+made itself; that is expected on your own computer. Card payments are off here:
+the pretend payment page only exists in development.
+
+## Put it on a server
+
+1. **Get a server** with Linux and Docker installed. Open ports 80 and 443, and
+   nothing else apart from your SSH port.
+2. **Point your domain at it.** At your domain provider, make two `A` records with
+   the server's address: one for `@` and one for `*`. The second one covers every
+   shop, `api.` and `www.`.
+3. **Copy the project to the server** (for example with `git clone`).
+4. **Settings.** `cp .env.example .env`, then set `DOMAIN`, `SECRET_KEY`,
+   `POSTGRES_PASSWORD`, `SUPPORT_EMAIL` and the email settings. Keep a copy of
+   `.env` somewhere safe and private.
+5. **Start it:** `docker compose up -d --build`
+6. **Make your admin account:**
+   `docker compose exec api python manage.py createsuperuser`
+7. **Check it:** `https://YOURDOMAIN/api/health` answers `{"status": "ok"}`.
+   Sign in at `https://YOURDOMAIN/login?next=/admin`. A red notice about
+   background jobs should not be there after a few minutes.
+
+Changing `DOMAIN` later needs `docker compose up -d --build`, because the web app
+is built for one domain.
+
+Caddy gets a certificate the first time someone opens a shop's address, and only
+for shops that exist. Let's Encrypt allows 50 new certificates per domain per
+week, so more than 50 new shops in a week would have to wait
+([rate limits](https://letsencrypt.org/docs/rate-limits/)).
+
+## Card payments
+
+Set `STRIPE_SECRET_KEY` (start with a test key), `STRIPE_WEBHOOK_SECRET` and
+`STRIPE_PLAN_PRICE`, then run `docker compose up -d`. In Stripe, add two
+webhooks to `https://api.YOURDOMAIN/api/stripe/webhook`: one for your account and
+one for connected accounts. The events are listed in README.md.
+
+## Updating
+
+```bash
+git pull
+```
+
+```bash
+docker compose up -d --build
+```
+
+The database is brought up to date before the API starts. Make a backup first:
+
+```bash
+docker compose run --rm backup sh /scripts/backup.sh
+```
+
+## Backups
+
+The `backup` service saves the database and uploaded files into `backups/` once
+a day, and keeps 14 days. **A backup on the same server is lost with the
+server**: copy the folder elsewhere regularly. It contains customers' data, so
+keep the copy private.
+
+To restore, stop the app, restore, and start it again. This replaces what is in
+the database. Use the file name without `.dump`:
+
+```bash
+docker compose stop api jobs web
+```
+
+```bash
+docker compose run --rm backup sh /scripts/restore.sh /backups/2026-12-25_030000
+```
+
+```bash
+docker compose up -d
+```
+
+Try this once before you need it.
+
+## Watching it
+
+- `/api/health` answers 503 if the database is unreachable.
+- `/api/health/jobs` answers 503 if the background jobs haven't succeeded for 30
+  minutes. Point a monitor at both.
+- `docker compose logs -f api jobs` shows errors, one line of JSON each. They
+  contain no names or email addresses. With `EMAIL_HOST=console`, the logs also
+  contain whole emails.
+
+## Security
+
+- Caddy adds HTTPS and HSTS; the web app adds headers against framing and content
+  sniffing. There is no full script policy (Content-Security-Policy).
+- Caddy replaces the `X-Forwarded-For` header, which the sign-in limits rely on.
+  If you put another proxy or a CDN in front, configure Caddy's `trusted_proxies`.
+- Keep the server updated, and run `docker compose pull` then
+  `docker compose up -d --build` now and then for newer images.
+
+## Before you open to the public
+
+- **The platform has no imprint, terms or privacy policy of its own yet.** Shops
+  have theirs; ShopMind needs its own pages before launch.
+- Ask a lawyer about your duties as a host, including under the EU Digital
+  Services Act (Regulation (EU) 2022/2065). The report form, the reasons sent
+  with a suspension and the log are a starting point, not legal advice, and their
+  wording has not been checked against the official text.
+- Name a contact address for authorities and users.
+- Sign data processing agreements with your hosting and email providers.
+
+## Known gap
+
+While a shop is suspended, all its pages show "Closed for now", including
+customers' order pages and the withdrawal form. The data is kept; the pages
+need to stay reachable before you rely on suspensions with real orders.
+
+## Not tested
+
+Docker was not available where this was built, so the Dockerfiles, `compose.yaml`
+and the Caddyfile have never been run. The backup and restore scripts were run
+against a local PostgreSQL 14, outside Docker. Real certificates, real email and
+real Stripe payments have not been tried.

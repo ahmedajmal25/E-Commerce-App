@@ -189,12 +189,23 @@ class Shop(models.Model):
         return self.plan != self.Plan.CANCELLED
 
     @property
+    def is_open(self):
+        """Published by its owner, and not suspended by the platform."""
+        return self.is_published and not hasattr(self, "suspension")
+
+    @property
+    def belongs_to_platform(self):
+        """Then it uses the platform's Stripe account. A complimentary shop of
+        someone else doesn't, or its customers' money would end up with us."""
+        is_ours = self.owner is None or self.owner.is_staff
+        return self.plan == self.Plan.COMPLIMENTARY and is_ours
+
+    @property
     def payment_methods(self):
         """How shoppers can pay right now. Empty means checkout is closed."""
-        if not (self.is_published and self.plan_is_current):
+        if not (self.is_open and self.plan_is_current):
             return []
-        # A complimentary shop belongs to the platform and uses its Stripe account.
-        own_account = self.stripe_ready or self.plan == self.Plan.COMPLIMENTARY
+        own_account = self.stripe_ready or self.belongs_to_platform
         methods = []
         if settings.DEMO_PAYMENTS or (settings.STRIPE_SECRET_KEY and own_account):
             methods.append("card")

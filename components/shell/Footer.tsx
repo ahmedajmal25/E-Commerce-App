@@ -6,7 +6,7 @@ import DeliveryCost from "../store/DeliveryCost";
 
 const PAGES = ["imprint", "terms", "privacy", "withdrawal", "delivery"] as const;
 
-const Footer = ({ shop, categories }: { shop: Shop; categories: Category[] }) => {
+const Footer = ({ shop, categories, reportUrl }: { shop: Shop; categories: Category[]; reportUrl: string }) => {
   const t = useTranslations("shop");
   const legal = useTranslations("aftersales.legal");
   return (
@@ -61,6 +61,9 @@ const Footer = ({ shop, categories }: { shop: Shop; categories: Category[] }) =>
       <p className="text-sm text-ink-soft">© {new Date().getFullYear()} {shop.name}</p>
       <LanguagePicker />
     </div>
+    <p className="container-shop pb-6 text-sm">
+      <a href={reportUrl} className="link">{t("shell.report")}</a>
+    </p>
   </footer>
   );
 };

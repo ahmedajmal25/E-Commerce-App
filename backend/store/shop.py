@@ -27,14 +27,14 @@ def is_previewing(request, shop):
 def find_shop(request):
     """The shop named by the X-Shop header, which Next.js sets from the subdomain.
 
-    None on the platform's own pages. It may be unpublished.
+    None on the platform's own pages. It may be unpublished or suspended.
     """
     slug = request.headers.get("X-Shop", "")
-    return Shop.objects.filter(slug=slug).first() if slug else None
+    return Shop.objects.select_related("suspension").filter(slug=slug).first() if slug else None
 
 
 def get_current_shop(request):
     shop = find_shop(request)
-    if shop is None or not (shop.is_published or is_previewing(request, shop)):
+    if shop is None or not (shop.is_open or is_previewing(request, shop)):
         raise Http404(_("There is no shop at this address."))
     return shop

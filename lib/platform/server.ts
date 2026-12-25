@@ -25,5 +25,6 @@ export const getVisitor = cache(async () => {
 });
 
 export const getOwnShop = cache(() => getOwn<ShopSettings>("manage/shop"));
+export const getAdminStatus = cache(() => getOwn<{ platform: string }>("admin/status"));
 export const getOwnShops = cache(() => getOwn<ManagedShopRef[]>("manage/shops"));
 export const getOwnOverview = cache(() => getOwn<Overview>("manage/overview"));

@@ -4,6 +4,7 @@ import {
   CreditCard,
   Boxes,
   Contact,
+  CircleHelp,
   Users,
   House,
   type LucideIcon,
@@ -40,6 +41,7 @@ export const MORE_GROUPS: { id: keyof Messages["platform"]["nav"]["groups"]; ite
     items: [
       { href: "/dashboard", id: "overview", Icon: House },
       { href: "/dashboard/staff", id: "staff", Icon: Users, needs: "owner" },
+      { href: "/dashboard/help", id: "help", Icon: CircleHelp, needs: "manager" },
     ],
   },
   {

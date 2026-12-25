@@ -20,6 +20,7 @@ import Dialog from "../ui/Dialog";
 import { ToasterProvider, useToaster } from "../ui/Toaster";
 import { isCurrent, MAIN_NAV, MORE_GROUPS, type NavItem } from "./nav";
 import { PlanNotice } from "./Notices";
+import SuspensionNotice from "../../operations/help/SuspensionNotice";
 
 interface Props {
   user: User;
@@ -43,6 +44,7 @@ const Shell = ({ user, platform, shop: initial, shops, role, children }: Props) 
             <PhoneBar />
             <main className="mx-auto w-full max-w-5xl px-4 pb-32 pt-6 sm:px-8 lg:pb-16 lg:pt-9 print:max-w-none print:p-0">
               {/* The overview puts it under its heading; the billing page says it itself. */}
+              <SuspensionNotice />
               {pathname !== "/dashboard" && pathname !== "/dashboard/billing" && <PlanNotice />}
               {children}
             </main>
