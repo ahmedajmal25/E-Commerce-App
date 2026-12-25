@@ -27,11 +27,7 @@ const Filters = ({ listing, categories }: { listing: Listing; categories: Catego
 
   return (
     <div
-      className={cn(
-        "grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap",
-        // The shelf has them in the coloured band with the title.
-        theme !== "shelf" && "border-y border-line py-3"
-      )}
+      className="grid grid-cols-2 items-center gap-2.5 sm:flex sm:flex-wrap"
       aria-busy={pending}
     >
       {pending && <span className="loading-bar" aria-hidden />}
@@ -72,7 +68,7 @@ const Select = ({ label, value, options, className, onChange }: SelectProps) => 
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="dropdown h-11 w-full min-w-0 rounded-shop border border-edge bg-white pl-3 text-base sm:w-56"
+      className="dropdown h-11 w-full min-w-0 rounded-button border border-edge bg-white pl-3 text-base sm:w-56"
     >
       {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
     </select>
@@ -80,7 +76,7 @@ const Select = ({ label, value, options, className, onChange }: SelectProps) => 
 );
 
 const Toggle = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) => (
-  <label className="flex min-h-11 items-center justify-center gap-2 rounded-shop border border-edge bg-white px-4 text-center leading-tight font-medium hover:border-ink has-checked:border-brand-edge has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink max-sm:order-last">
+  <label className="flex min-h-11 items-center justify-center gap-2 rounded-button border border-edge bg-white px-4 text-center leading-tight font-medium hover:border-ink has-checked:border-brand-line has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink max-sm:order-last">
     <input
       type="checkbox"
       checked={checked}

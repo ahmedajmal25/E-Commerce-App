@@ -10,9 +10,9 @@ interface Props {
 
 /** A page that is one short form. */
 const FormPage = ({ title, text, onSubmit, children, footer }: Props) => (
-  <section className="container-shop py-12">
+  <section className="container-shop pt-10 lg:pt-16">
     <div className="mx-auto max-w-md">
-      <h1 className="sign text-3xl sm:text-4xl">{title}</h1>
+      <h1 className="sign text-3xl sm:text-5xl">{title}</h1>
       {text && <p className="mt-3 text-lg">{text}</p>}
       {/* method="post" keeps passwords out of the address bar if scripts haven't loaded. */}
       <form method="post" onSubmit={onSubmit} className="mt-8 flex flex-col gap-5">{children}</form>

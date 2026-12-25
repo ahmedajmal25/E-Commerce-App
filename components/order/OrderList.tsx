@@ -66,7 +66,7 @@ const OrderList = () => {
           </div>
           <div className="flex gap-1.5" aria-hidden>
             {order.items.filter(({ image }) => image).slice(0, PHOTOS).map((item) => (
-              <span key={item.id} className="relative h-14 w-11 overflow-hidden rounded-[2px]">
+              <span key={item.id} className="relative h-14 w-11 overflow-hidden rounded-shop">
                 <ProductImage src={item.image} alt="" />
               </span>
             ))}

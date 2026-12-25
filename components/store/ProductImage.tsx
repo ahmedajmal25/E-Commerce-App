@@ -18,8 +18,8 @@ const ProductImage = ({ src, alt, icon = "", sizes = "100px", priority }: Props)
   const [broken, setBroken] = useState("");
   if (!src || src === broken) {
     return (
-      <span className="absolute inset-0 grid place-items-center bg-tile">
-        <CategoryIcon icon={icon} className="size-3/10 max-w-28 stroke-[0.6] text-brand-edge" />
+      <span className="absolute inset-0 grid place-items-center bg-brand-soft">
+        <CategoryIcon icon={icon} className="size-3/10 max-w-28 stroke-[0.8] text-brand-text" />
       </span>
     );
   }

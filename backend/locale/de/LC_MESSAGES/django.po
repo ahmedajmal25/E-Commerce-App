@@ -168,6 +168,13 @@ msgid "New order %(number)s: %(total)s"
 msgstr "Neue Bestellung %(number)s: %(total)s"
 
 #, python-format
+msgid "Phone: %(phone)s"
+msgstr "Telefon: %(phone)s"
+
+msgid "Enter a phone number, such as +49 30 123456."
+msgstr "Geben Sie eine Telefonnummer ein, zum Beispiel +49 30 123456."
+
+#, python-format
 msgid "Note: %(note)s"
 msgstr "Anmerkung: %(note)s"
 

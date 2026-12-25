@@ -18,10 +18,10 @@ const PaymentChoice = ({ methods, value, pickup, onChange }: Props) => {
   };
   return (
     <fieldset>
-      <legend className="mb-4 text-xl font-semibold">{t("payment")}</legend>
-      <div className="divide-y divide-edge rounded-shop border border-edge">
+      <legend className="mb-4 text-xl font-semibold tracking-tight">{t("payment")}</legend>
+      <div className="divide-y divide-line overflow-hidden rounded-card border border-edge">
         {methods.map((method) => (
-          <label key={method} className="flex gap-3 p-4 has-checked:bg-wash">
+          <label key={method} className="flex gap-3 p-4 has-checked:bg-brand-soft">
             <input
               type="radio"
               name="payment_method"

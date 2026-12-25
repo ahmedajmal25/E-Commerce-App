@@ -2,7 +2,7 @@
 {name}, {address}, correo electrónico: {email}.
 
 ## Datos que tratamos y finalidad
-Para tramitar su pedido tratamos su nombre, correo electrónico, dirección de entrega, los artículos pedidos y la forma de pago (artículo 6.1.b del RGPD). Sin estos datos no podemos entregar.
+Para tramitar su pedido tratamos su nombre, correo electrónico, dirección de entrega, los artículos pedidos y la forma de pago (artículo 6.1.b del RGPD). Sin estos datos no podemos entregar. Su número de teléfono es opcional; solo lo usamos para consultas sobre su pedido.
 
 Si crea una cuenta, guardamos también sus datos de acceso, su lista de deseos y sus opiniones.
 

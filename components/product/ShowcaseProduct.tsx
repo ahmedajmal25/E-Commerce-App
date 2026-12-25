@@ -12,9 +12,9 @@ import RatingLink from "./RatingLink";
 const ShowcaseProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => {
   const { name, image, category, rating, description, options } = product;
   return (
-    <div className={cn("mt-5 lg:mt-10", image && "grid items-start lg:grid-cols-2")}>
+    <div className={cn(!image && "pt-10 lg:pt-16", image && "grid items-start lg:grid-cols-2")}>
       {image && (
-        <div className="relative aspect-[4/5] overflow-hidden lg:sticky lg:top-0 lg:aspect-auto lg:h-dvh">
+        <div className="relative aspect-[4/5] overflow-hidden lg:sticky lg:top-18 lg:aspect-auto lg:h-[calc(100dvh-4.5rem)]">
           <ProductImage key={image} src={image} alt={name} icon={category.icon} sizes="(min-width: 1024px) 50vw, 100vw" priority />
         </div>
       )}
@@ -26,7 +26,7 @@ const ShowcaseProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => {
       >
         <div className={cn("space-y-4", !image && "flex flex-col items-center")}>
           {breadcrumb}
-          <h1 className={cn("sign text-4xl text-pretty wrap-anywhere", image ? "lg:text-5xl" : "sm:text-6xl lg:text-7xl")}>{name}</h1>
+          <h1 className={cn("sign text-4xl text-pretty wrap-anywhere", image ? "lg:text-6xl" : "sm:text-6xl lg:text-7xl")}>{name}</h1>
           <p className="text-2xl"><ProductPrice product={product} /></p>
           <PriceNote content={product.content} />
           <RatingLink rating={rating} />

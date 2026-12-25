@@ -51,7 +51,6 @@
     "lookAround": "{shop} nimmt gerade keine Bestellungen an. Sie können sich trotzdem gern umsehen.",
     "footer": "Fußzeile",
     "shop": "Shop",
-    "ordersAndDelivery": "Bestellung und Lieferung",
     "returns": "Rückgabe",
     "openingSoon": "Bald geöffnet",
     "openingSoonText": "Die Regale werden noch eingeräumt. Schauen Sie in Kürze wieder vorbei.",
@@ -62,7 +61,6 @@
     "freeDeliveryOver": "{place}: kostenlose Lieferung ab {price}",
     "deliveryFee": "{place}: Versand {price}",
     "freePickup": "Kostenlose Abholung",
-    "readReturns": "Rückgabebedingungen lesen",
     "helpAndAccount": "Hilfe und Konto"
   },
   "states": {
@@ -223,6 +221,8 @@
     "noAccountNeeded": "Sie brauchen kein Konto. Wenn Sie eines haben, <link>melden Sie sich an</link>, damit die Bestellung dort erscheint.",
     "contact": "Kontakt",
     "emailHint": "Hierhin senden wir die Bestätigung und Neuigkeiten zur Bestellung.",
+    "phone": "Telefon",
+    "phoneHint": "Nur für Rückfragen zu Ihrer Bestellung.",
     "fullName": "Vor- und Nachname",
     "how": "Wie möchten Sie die Ware erhalten?",
     "deliver": "Liefern lassen",

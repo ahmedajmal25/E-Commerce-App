@@ -2,8 +2,8 @@ import { useTranslations } from "next-intl";
 
 /** A whole page with one thing to say: empty states, sign-in prompts, errors. */
 const Message = ({ title, children }: { title: string; children?: React.ReactNode }) => (
-  <section className="container-shop flex min-h-[50vh] flex-col items-start justify-center gap-5 py-16">
-    <h1 className="sign max-w-3xl text-3xl sm:text-4xl">{title}</h1>
+  <section className="container-shop flex min-h-[55vh] flex-col items-center justify-center gap-5 py-16 text-center">
+    <h1 className="sign max-w-3xl text-4xl sm:text-6xl">{title}</h1>
     {children}
   </section>
 );

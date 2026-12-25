@@ -65,7 +65,7 @@ const Shopfront = ({ name, accent, address, isOpen, logo, currency = "EUR" }: Pr
         </div>
         <div
           className="px-4 py-2.5 text-center font-semibold [overflow-wrap:anywhere]"
-          style={{ background: "color-mix(in srgb, var(--paint) 82%, #000)", color: "#fff" }}
+          style={{ background: "var(--paint)", color: "var(--lettering)" }}
         >
           {address}
         </div>

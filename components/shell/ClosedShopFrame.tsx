@@ -3,7 +3,7 @@ import StoreProvider from "@/components/store/StoreProvider";
 import type { ClosedShop, Shop } from "@/lib/types";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { FOOTER, SmallPrint } from "./Footer";
+import { SmallPrint } from "./Footer";
 
 interface Props {
   closed: ClosedShop;
@@ -18,7 +18,7 @@ const ClosedShopFrame = ({ closed, shop, children }: Props) => {
     <div className="shop flex min-h-dvh flex-col">
       <ShopTheme accent={shop.accent} theme={shop.theme} />
       <StoreProvider shop={shop} closed>
-        <header className="border-b-8 border-brand bg-wash">
+        <header className="border-b border-line bg-brand-soft">
           <div className="container-shop flex flex-wrap items-center justify-between gap-3 py-4">
             <p className="sign text-2xl break-words">{shop.name}</p>
             <Link href="/orders" className="link">{t("findOrder")}</Link>
@@ -26,7 +26,7 @@ const ClosedShopFrame = ({ closed, shop, children }: Props) => {
           <p className="container-shop pb-3">{t(closed.is_suspended ? "closed" : "openingSoon")}</p>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className={`mt-16 border-t-4 border-pop ${FOOTER}`}>
+        <footer className="mt-16 bg-tile">
           <SmallPrint shop={shop} />
         </footer>
       </StoreProvider>

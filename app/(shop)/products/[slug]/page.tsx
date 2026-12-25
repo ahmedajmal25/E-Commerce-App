@@ -1,5 +1,6 @@
 import { listingHref } from "@/components/catalogue/listing";
 import ProductSection from "@/components/catalogue/ProductSection";
+import { inWholeRows } from "@/components/home/choices";
 import { PRODUCT_LAYOUTS } from "@/components/product/layouts";
 import ProductData from "@/components/product/ProductData";
 import Reviews from "@/components/product/Reviews";
@@ -44,7 +45,7 @@ const ProductPage = async ({ params }: Props) => {
         breadcrumb={
           hasCategories && (
             <nav aria-label={t("breadcrumb")} className="mb-3">
-              <Link href={`/categories/${category.slug}`} className="link inline-block py-1">{category.name}</Link>
+              <Link href={`/categories/${category.slug}`} className="inline-block py-1 font-medium text-ink-soft underline-offset-4 hover:text-ink hover:underline">{category.name}</Link>
             </nav>
           )
         }
@@ -69,7 +70,7 @@ const Related = async ({ title, category, exclude }: { title: string; category: 
   return (
     <ProductSection
       title={title}
-      products={results}
+      products={results.slice(0, inWholeRows(results.length) || results.length)}
       more={{ href: listingHref({ category }), label: t("seeThemAll") }}
     />
   );

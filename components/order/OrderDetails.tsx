@@ -31,8 +31,8 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
   const countryName = useCountryName();
   const date = useDate();
   return (
-    <div className="container-shop py-10">
-      <h1 className="sign text-3xl sm:text-4xl">{t(`order.${headingKey(order)}`)}</h1>
+    <div className="container-shop pt-8 lg:pt-12">
+      <h1 className="sign max-w-4xl text-3xl sm:text-5xl">{t(`order.${headingKey(order)}`)}</h1>
       <p className="mt-2 text-lg">
         {t.rich("order.placed", {
           number: order.number,
@@ -42,7 +42,7 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
       </p>
       <div className="mt-4 max-w-prose space-y-4"><WhatNow order={order} onRefresh={onRefresh} /></div>
 
-      <div className="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_24rem]">
+      <div className="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_26rem]">
         <div className="min-w-0 space-y-10">
           {showsProgress(order) && <OrderTimeline order={order} />}
           <Tracking order={order} />
@@ -75,7 +75,7 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
           {order.status !== "pending" && <AfterSales order={order} />}
         </div>
 
-        <div className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
+        <div className="space-y-6 rounded-card bg-tile p-5 sm:p-7">
           <Totals of={order} currency={order.currency} pickup={order.pickup} />
           {order.pickup ? (
             <div>
@@ -97,6 +97,7 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
           <div>
             <h2 className="font-semibold">{t("order.contact")}</h2>
             <p className="mt-1 break-all">{order.email}</p>
+            {order.phone && <p className="break-all">{order.phone}</p>}
           </div>
           {order.note && (
             <div>

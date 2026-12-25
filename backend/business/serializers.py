@@ -119,7 +119,7 @@ class OfflineOrderSerializer(serializers.Serializer):
                 raise serializers.ValidationError(missing)
             if data["country"] not in shop.ships_to:
                 raise serializers.ValidationError({"country": _("This shop doesn't deliver to this country.")})
-        names = ["email", "full_name", "pickup", "address", "city", "postal_code", "country", "note"]
+        names = ["email", "phone", "full_name", "pickup", "address", "city", "postal_code", "country", "note"]
         data["details"] = {name: data[name] for name in names}
         return data
 

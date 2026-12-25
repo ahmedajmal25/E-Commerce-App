@@ -3,21 +3,29 @@ import { shopTheme } from "./theme";
 
 /** What sets the themes apart besides their layouts. */
 const LOOKS: Record<Theme, Record<string, string>> = {
+  // Crisp and compact, like a tool.
   catalogue: {
     "--sign-weight": "650",
-    "--sign-spacing": "-0.005em",
-    "--shop-radius": "2px",
+    "--sign-spacing": "-0.02em",
+    "--shop-radius": "0.5rem",
+    "--card-radius": "0.75rem",
+    "--button-radius": "0.5rem",
   },
-  // Heavy lettering, like the sign above a door.
+  // Round and friendly.
   shelf: {
-    "--sign-weight": "750",
-    "--sign-spacing": "-0.015em",
-    "--shop-radius": "5px",
+    "--sign-weight": "700",
+    "--sign-spacing": "-0.025em",
+    "--shop-radius": "0.75rem",
+    "--card-radius": "1.25rem",
+    "--button-radius": "1.5rem",
   },
+  // Large and light, with square photos like prints on a wall.
   showcase: {
     "--sign-weight": "500",
-    "--sign-spacing": "-0.02em",
-    "--shop-radius": "0px",
+    "--sign-spacing": "-0.04em",
+    "--shop-radius": "2px",
+    "--card-radius": "2px",
+    "--button-radius": "1.5rem",
   },
 };
 

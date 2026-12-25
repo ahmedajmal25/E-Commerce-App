@@ -51,7 +51,6 @@
     "lookAround": "{shop} isn’t taking orders right now. You can still look around.",
     "footer": "Footer",
     "shop": "Shop",
-    "ordersAndDelivery": "Orders and delivery",
     "returns": "Returns",
     "openingSoon": "Opening soon",
     "openingSoonText": "The shelves are still being filled. Come back in a little while to have a look around.",
@@ -62,7 +61,6 @@
     "freeDeliveryOver": "{place}: free delivery from {price}",
     "deliveryFee": "{place}: delivery {price}",
     "freePickup": "Free pickup",
-    "readReturns": "Read our returns policy",
     "helpAndAccount": "Help and account"
   },
   "states": {
@@ -223,6 +221,8 @@
     "noAccountNeeded": "You don’t need an account. If you have one, <link>sign in</link> to keep this order in it.",
     "contact": "Contact",
     "emailHint": "We’ll send your confirmation and updates here.",
+    "phone": "Phone",
+    "phoneHint": "Only used for questions about your order.",
     "fullName": "Full name",
     "how": "How would you like to get it?",
     "deliver": "Have it delivered",

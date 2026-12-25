@@ -51,7 +51,6 @@
     "lookAround": "{shop} ne prend pas de commandes pour le moment, mais la visite reste ouverte.",
     "footer": "Pied de page",
     "shop": "Boutique",
-    "ordersAndDelivery": "Commandes et livraison",
     "returns": "Retours",
     "openingSoon": "Ouverture prochaine",
     "openingSoonText": "Les étagères se remplissent encore. Revenez d’ici peu pour faire un tour.",
@@ -62,7 +61,6 @@
     "freeDeliveryOver": "{place} : livraison gratuite dès {price}",
     "deliveryFee": "{place} : livraison {price}",
     "freePickup": "Retrait gratuit",
-    "readReturns": "Lire nos conditions de retour",
     "helpAndAccount": "Aide et compte"
   },
   "states": {
@@ -223,6 +221,8 @@
     "noAccountNeeded": "Pas besoin de compte. Si vous en avez un, <link>connectez-vous</link> pour y retrouver cette commande.",
     "contact": "Contact",
     "emailHint": "Nous y enverrons la confirmation et le suivi de votre commande.",
+    "phone": "Téléphone",
+    "phoneHint": "Uniquement pour des questions sur votre commande.",
     "fullName": "Nom complet",
     "how": "Comment souhaitez-vous la recevoir ?",
     "deliver": "Se faire livrer",

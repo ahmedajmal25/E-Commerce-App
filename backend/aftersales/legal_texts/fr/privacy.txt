@@ -2,7 +2,7 @@
 {name}, {address}, e-mail : {email}.
 
 ## Données traitées et finalités
-Pour exécuter votre commande, nous traitons votre nom, votre adresse e-mail, l'adresse de livraison, les articles commandés et le mode de paiement (article 6, paragraphe 1, point b, du RGPD). Sans ces informations, nous ne pouvons pas livrer.
+Pour exécuter votre commande, nous traitons votre nom, votre adresse e-mail, l'adresse de livraison, les articles commandés et le mode de paiement (article 6, paragraphe 1, point b, du RGPD). Sans ces informations, nous ne pouvons pas livrer. Votre numéro de téléphone est facultatif ; nous ne l'utilisons que pour des questions sur votre commande.
 
 Si vous créez un compte, nous conservons aussi vos identifiants, votre liste de souhaits et vos avis.
 

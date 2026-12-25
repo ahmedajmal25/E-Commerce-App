@@ -33,16 +33,19 @@ class CustomerTests(BusinessTestCase):
         self.assertEqual(self.post(f"customers/{pk}/erase", client=other).status_code, 404)
 
     def test_erase_keeps_what_the_books_need(self):
-        order = self.buy(note="Ring twice")
+        order = self.buy(note="Ring twice", phone="030 123456")
         pk = self.customer_id()
+        self.assertEqual(self.get("customers?query=123456").json()["count"], 1)
+        self.assertEqual(self.get("orders?query=123456").json()["count"], 1)
+        self.assertEqual(self.get(f"customers/{pk}/export").json()["orders"][0]["phone"], "030 123456")
         self.assertEqual(self.post(f"customers/{pk}/erase").status_code, 400)  # Still open.
         self.post(f"orders/{order.number}/notes", {"text": "Nice", "request_id": new_id()})
         self.post(f"orders/{order.number}/ship", {"tracking_number": "123"})
         self.post(f"orders/{order.number}/deliver")
         self.assertEqual(self.post(f"customers/{pk}/erase").status_code, 204)
         order.refresh_from_db()
-        self.assertEqual((order.email, order.note, order.tracking_number, order.user), ("", "", "", None))
-        self.assertEqual(order.full_name, "Ada Shopper")
+        self.assertEqual((order.email, order.phone, order.note, order.user), ("", "", "", None))
+        self.assertEqual((order.full_name, order.tracking_number), ("Ada Shopper", ""))
         self.assertFalse(order.events.filter(kind="note").exists())
         self.assertEqual(self.get("customers").json()["count"], 0)
 

@@ -219,6 +219,7 @@ def send_new_order(order):
                 placed,
                 Summary(order),
                 destination(order),
+                order.phone and _("Phone: %(phone)s") % {"phone": order.phone},
                 order.note and _("Note: %(note)s") % {"note": order.note},
                 Link(_("Open order"), link, _("Open it: %(link)s")),
             ],

@@ -1,7 +1,7 @@
 "use client";
 
 import Button from "@/components/form/Button";
-import SwingTag from "@/components/store/SwingTag";
+import Message from "@/components/store/Message";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { startTransition, useCallback, useEffect } from "react";
@@ -32,11 +32,11 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
   }, [retry]);
 
   return (
-    <SwingTag title={t("states.errorTitle")}>
+    <Message title={t("states.errorTitle")}>
       <p role="alert" className="max-w-prose text-lg">
         {t("states.errorText")}
       </p>
       <Button onClick={retry}>{t("common.tryAgain")}</Button>
-    </SwingTag>
+    </Message>
   );
 }

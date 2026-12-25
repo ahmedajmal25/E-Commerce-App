@@ -19,7 +19,7 @@ const AddressFields = ({ shop, user, errors, pickup, onPickupChange, country, on
   return (
     <>
       <fieldset className="space-y-4">
-        <legend className="mb-4 text-xl font-semibold">{t("checkout.contact")}</legend>
+        <legend className="mb-4 text-xl font-semibold tracking-tight">{t("checkout.contact")}</legend>
         <Field
           label={t("common.email")}
           name="email"
@@ -31,13 +31,22 @@ const AddressFields = ({ shop, user, errors, pickup, onPickupChange, country, on
           required
           error={errors.email}
         />
+        <Field
+          label={t("checkout.phone")}
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          hint={t("checkout.phoneHint")}
+          maxLength={40}
+          error={errors.phone}
+        />
       </fieldset>
       {shop.offers_pickup && (
         <fieldset>
-          <legend className="mb-4 text-xl font-semibold">{t("checkout.how")}</legend>
-          <div className="divide-y divide-edge rounded-shop border border-edge">
+          <legend className="mb-4 text-xl font-semibold tracking-tight">{t("checkout.how")}</legend>
+          <div className="divide-y divide-line overflow-hidden rounded-card border border-edge">
             {[false, true].map((collect) => (
-              <label key={String(collect)} className="flex gap-3 p-4 has-checked:bg-wash">
+              <label key={String(collect)} className="flex gap-3 p-4 has-checked:bg-brand-soft">
                 <input
                   type="radio"
                   name="method_of_delivery"
@@ -55,7 +64,7 @@ const AddressFields = ({ shop, user, errors, pickup, onPickupChange, country, on
         </fieldset>
       )}
       <fieldset className="grid grid-cols-6 gap-4">
-        <legend className="mb-4 text-xl font-semibold">
+        <legend className="mb-4 text-xl font-semibold tracking-tight">
           {pickup ? t("checkout.who") : t("checkout.address")}
         </legend>
         <Field

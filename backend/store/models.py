@@ -497,6 +497,7 @@ class Order(models.Model):
     total = models.DecimalField(max_digits=12, decimal_places=2)
 
     email = models.EmailField()
+    phone = models.CharField(max_length=40, blank=True)
     full_name = models.CharField(max_length=150)
     # The address stays empty when the customer collects the order.
     pickup = models.BooleanField(default=False)

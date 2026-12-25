@@ -22,7 +22,7 @@ const CartDrawer = () => {
   return (
     <Sheet open={cartOpen} onOpenChange={setCartOpen}>
       <SheetContent closeLabel={t("common.close")} className="w-full gap-0 text-ink sm:max-w-md">
-        <SheetTitle className="sign p-5 pr-14 text-xl text-ink">{t("cart.title")}</SheetTitle>
+        <SheetTitle className="sign p-5 pr-14 text-2xl text-ink">{t("cart.title")}</SheetTitle>
         <SheetDescription className="sr-only">{t("cart.soFar")}</SheetDescription>
         {cart.items.length ? (
           <>

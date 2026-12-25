@@ -97,7 +97,6 @@ class OfflineSale(models.Model):
 
     order = models.OneToOneField("store.Order", models.CASCADE, related_name="offline_sale")
     place = models.CharField(max_length=5, choices=Place)
-    phone = models.CharField(max_length=40, blank=True)
 
 
 class Submission(models.Model):

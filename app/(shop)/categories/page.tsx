@@ -12,8 +12,8 @@ const CategoriesPage = async () => {
     getProducts({ page_size: 48 }),
   ]);
   return (
-    <div className="container-shop py-10">
-      <h1 className="sign mb-6 text-3xl sm:text-4xl">{t("categories")}</h1>
+    <div className="container-shop py-8 lg:py-12">
+      <h1 className="sign mb-8 text-3xl sm:text-5xl">{t("categories")}</h1>
       <Directory categories={categories} products={results} />
     </div>
   );
