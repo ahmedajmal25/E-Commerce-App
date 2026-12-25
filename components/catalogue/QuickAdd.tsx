@@ -30,10 +30,9 @@ const QuickAdd = ({ product }: { product: Product }) => {
   return (
     <>
       <Button
-        look={inCart ? "main" : "plain"}
         disabled={disabled}
         onClick={add}
-        className="w-full px-1 leading-tight max-sm:text-sm"
+        className={cn("w-full px-1 leading-tight max-sm:text-sm", inCart > 0 && "border-deep bg-deep text-white enabled:hover:bg-deep")}
       >
         <span aria-hidden>{inCart ? t("inCart", { count: inCart }) : t("add")}</span>
         <span className="sr-only">
@@ -75,13 +74,13 @@ export const CartButton = ({ product, className }: { product: Product; className
         className={cn(
           "relative grid size-11 lg:size-10 place-items-center rounded-full border transition-colors disabled:cursor-not-allowed",
           inCart
-            ? "border-brand-edge bg-brand text-on-brand enabled:hover:bg-brand-hover"
-            : "border-edge bg-white text-ink enabled:hover:border-brand-edge enabled:hover:bg-brand enabled:hover:text-on-brand"
+            ? "border-deep bg-deep text-white"
+            : "border-white bg-brand text-on-brand enabled:hover:bg-brand-hover"
         )}
       >
         {inCart >= product.stock ? <Check className="size-5" aria-hidden /> : <ShoppingBag className="size-5" aria-hidden />}
         {inCart > 0 && (
-          <span aria-hidden className="absolute -top-1.5 -right-1 min-w-5 rounded-full border border-edge bg-white px-1 text-center text-xs leading-[1.125rem] font-semibold text-ink tabular-nums">
+          <span aria-hidden className="absolute -top-1.5 -right-1 min-w-5 rounded-full bg-pop px-1 text-center text-xs leading-5 font-semibold text-ink tabular-nums">
             {inCart}
           </span>
         )}

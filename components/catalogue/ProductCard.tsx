@@ -13,9 +13,9 @@ const ProductCard = ({ product, priority }: { product: Product; priority?: boole
   product.image ? <PhotoCard product={product} priority={priority} /> : <Ticket product={product} />;
 
 const PhotoCard = ({ product, priority }: { product: Product; priority?: boolean }) => (
-  <div className="relative">
-    <Link href={`/products/${product.slug}`} className="group block">
-      <span className="relative block aspect-square overflow-hidden rounded-shop">
+  <div className="relative flex flex-1 flex-col overflow-hidden rounded-shop border border-line bg-white text-ink transition-shadow hover:shadow-[0_6px_20px_rgb(0_0_0/0.1)]">
+    <Link href={`/products/${product.slug}`} className="group block flex-1">
+      <span className="relative block aspect-square overflow-hidden">
         <ProductImage
           src={product.image}
           alt=""
@@ -26,9 +26,11 @@ const PhotoCard = ({ product, priority }: { product: Product; priority?: boolean
         {isSoldOut(product) && <span className="absolute inset-0 bg-white/55" />}
         <span className="absolute top-2 left-2"><ProductLabel product={product} /></span>
       </span>
-      <span className="mt-2.5 block leading-snug font-medium wrap-anywhere group-hover:underline">{product.name}</span>
-      <span className="mt-0.5 block"><ProductPrice product={product} /></span>
-      <ProductNotes product={product} />
+      <span className="block p-3">
+        <span className="block leading-snug font-medium wrap-anywhere group-hover:underline">{product.name}</span>
+        <span className="mt-1 block text-lg"><ProductPrice product={product} /></span>
+        <ProductNotes product={product} />
+      </span>
       <LinkProgress />
     </Link>
     <OverPhoto className="aspect-square"><CartButton product={product} /></OverPhoto>
@@ -46,7 +48,7 @@ const Ticket = ({ product }: { product: Product }) => (
   <div className="relative flex flex-1 flex-col">
     <Link
       href={`/products/${product.slug}`}
-      className="group flex min-h-44 flex-1 flex-col rounded-shop border-t-[6px] border-brand-edge bg-wash p-3.5 sm:p-5"
+      className="group flex min-h-44 flex-1 flex-col rounded-shop border border-t-[6px] border-line border-t-brand-edge bg-white p-3.5 text-ink sm:p-4"
     >
       <span className="block leading-snug font-semibold wrap-anywhere group-hover:underline sm:text-lg sm:leading-snug">{product.name}</span>
       <span className="mt-auto block pt-5">

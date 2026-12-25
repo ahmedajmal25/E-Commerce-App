@@ -40,13 +40,13 @@ const ProductBrowser = async ({ title, intro, listing }: Props) => {
 
   if (theme === "catalogue") {
     return (
-      <div className="container-shop grid gap-x-10 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-8">
+      <div className="container-shop grid grid-cols-[minmax(0,1fr)] gap-x-10 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-8">
         {categories.length > 1 ? (
           <nav aria-label={t("shell.categories")} className="max-lg:hidden">
             <CategoryLinks
               categories={categories}
-              className="border-t-2 border-ink"
-              linkClassName="border-b border-line py-2 leading-snug aria-[current]:font-semibold"
+              className="overflow-hidden rounded-shop border border-line bg-white"
+              linkClassName="border-b border-line px-3 py-2.5 leading-snug aria-[current]:bg-pop-soft aria-[current]:font-semibold"
             />
           </nav>
         ) : null}
@@ -77,7 +77,7 @@ const ProductBrowser = async ({ title, intro, listing }: Props) => {
   }
   return (
     <>
-      <div className="border-b border-line bg-wash">
+      <div className="bg-pop-soft">
         <div className="container-shop flex flex-col gap-4 py-5 lg:py-6">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h1 className="sign text-2xl sm:text-3xl">{title}</h1>

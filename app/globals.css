@@ -155,6 +155,14 @@
   overflow-wrap: break-word;
 }
 
+/* The scalloped edge of an awning, hanging from whatever is above it. */
+@utility awning {
+  height: 1.5rem;
+  background:
+    radial-gradient(1.75rem 1.5rem at 1.75rem 0, var(--deep) 97%, transparent) 0 0 / 7rem 100% repeat-x,
+    radial-gradient(1.75rem 1.5rem at 5.25rem 0, #fff 97%, transparent) 0 0 / 7rem 100% repeat-x;
+}
+
 @utility rounded-shop {
   border-radius: var(--shop-radius);
 }

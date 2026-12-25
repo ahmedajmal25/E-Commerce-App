@@ -15,8 +15,7 @@ const ProductGrid = ({ products, className, eager = 0, action }: Props) => (
   <ul
     className={cn(
       "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6",
-      // Tickets carry their own padding, so a page of them can stand closer together.
-      products.some(({ image }) => image) ? "gap-x-4 gap-y-8 sm:gap-x-5" : "gap-3 sm:gap-4",
+      "gap-3 sm:gap-4",
       className
     )}
   >
