@@ -227,7 +227,9 @@
     "visit": "Visit your shop",
     "copy": "Copy the address",
     "copied": "Address copied",
-    "goDashboard": "Go to your dashboard"
+    "goDashboard": "Go to your dashboard",
+    "vat": "VAT",
+    "vatIncluded": "Your prices include VAT: {rate} % normally, and the lower rates from your list where it has them. You can change this under “My shop”."
   },
   "nav": {
     "label": "Dashboard",

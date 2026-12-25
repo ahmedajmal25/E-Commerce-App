@@ -68,7 +68,7 @@
     "productCount": "{all} ({hidden} ocultos, {soldOut} agotados)",
     "orders": "Pedidos",
     "recent": "Últimos 30 días",
-    "recentValue": "{count} pedidos por {amount}",
+    "recentValue": "{count, plural, one {# pedido} other {# pedidos}} por {amount}",
     "problems": "Problemas",
     "noProblems": "Nada impide vender a esta tienda.",
     "problemList": {
@@ -88,7 +88,7 @@
     "noQuestions": "No hay preguntas.",
     "history": "Lo que hemos hecho",
     "suspendedOn": "Suspendida el {date}.",
-    "openReports": "{count} denuncias abiertas sobre esta tienda.",
+    "openReports": "{count, plural, one {# denuncia abierta} other {# denuncias abiertas}} sobre esta tienda.",
     "seeReports": "Ver denuncias"
   },
   "orderStatus": {

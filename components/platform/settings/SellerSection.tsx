@@ -48,7 +48,7 @@ const SellerForm = ({ seller, onSaved }: { seller: SellerAnswer; onSaved: (next:
       <p>{t("sellerText")}</p>
       {seller.warnings.length > 0 && (
         <Notice tone="warning">
-          {seller.warnings.map((warning) => <p key={warning}>{warning}</p>)}
+          {seller.warnings.map((warning) => <p key={warning.code}>{warning.message}</p>)}
           {seller.waiting_invoices > 0 && <p>{t("waitingInvoices", { count: seller.waiting_invoices })}</p>}
         </Notice>
       )}

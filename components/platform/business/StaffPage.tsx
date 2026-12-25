@@ -42,15 +42,18 @@ const StaffPage = () => {
   return (
     <div className="max-w-2xl">
       <PageHeader title={t("title")} />
-      <form method="post" onSubmit={invite} noValidate className="panel mb-5 flex flex-col gap-4 p-5">
-        <h2 className="display text-3xl">{t("invite")}</h2>
-        <TextField label={t("email")} type="email" autoComplete="off" value={form.values.email} onChange={(email) => form.set({ email })} error={form.fields.email} />
-        <SelectField label={t("role")} value={form.values.role} onChange={(role) => form.set({ role })} hint={t(`explain_${form.values.role as "helper" | "manager"}`)}>
-          {ROLES.map((role) => <option key={role} value={role}>{t(`role_${role}`)}</option>)}
-        </SelectField>
-        {form.error && <Notice tone="error">{form.error}</Notice>}
-        <div><Button type="submit" busy={form.busy}>{t("send")}</Button></div>
-      </form>
+      {/* Only the owner may load the team, and so invite people to it. */}
+      {data && (
+        <form method="post" onSubmit={invite} noValidate className="panel mb-5 flex flex-col gap-4 p-5">
+          <h2 className="display text-3xl">{t("invite")}</h2>
+          <TextField label={t("email")} type="email" autoComplete="off" value={form.values.email} onChange={(email) => form.set({ email })} error={form.fields.email} />
+          <SelectField label={t("role")} value={form.values.role} onChange={(role) => form.set({ role })} hint={t(`explain_${form.values.role as "helper" | "manager"}`)}>
+            {ROLES.map((role) => <option key={role} value={role}>{t(`role_${role}`)}</option>)}
+          </SelectField>
+          {form.error && <Notice tone="error">{form.error}</Notice>}
+          <div><Button type="submit" busy={form.busy}>{t("send")}</Button></div>
+        </form>
+      )}
 
       {error ? (
         <LoadFailed error={error} onRetry={reload} />

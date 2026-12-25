@@ -15,6 +15,7 @@ interface Result {
 
 const ShipSelected = ({ numbers, onDone }: { numbers: string[]; onDone: () => Promise<void> }) => {
   const t = useTranslations("business.orders");
+  const orders = useTranslations("platform.orders");
   const { say, sayError } = useToaster();
   const [open, setOpen] = useState(false);
   const [carrier, setCarrier] = useState("");
@@ -33,6 +34,7 @@ const ShipSelected = ({ numbers, onDone }: { numbers: string[]; onDone: () => Pr
           </>
         }
         confirmLabel={t("shipSelected", { count: numbers.length })}
+        cancelLabel={orders("notYet")}
         onConfirm={async () => {
           const { shipped, failed } = await request<Result>("manage/orders/ship", "POST", { numbers, carrier });
           if (failed.length) sayError(failed.map((f) => `${f.number}: ${f.problem}`).join(" "));

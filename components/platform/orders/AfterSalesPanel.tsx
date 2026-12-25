@@ -30,7 +30,9 @@ const AfterSalesPanel = ({ number, currency, onChange }: Props) => {
     setRefunding(false);
     await Promise.all([reload(), onChange()]);
   };
-  const canRefund = may("manager") && data.refund_method && Number(data.refundable) > 0;
+  // A return that is waiting for its money has its own refund form.
+  const inReturn = data.returns.some(({ status }) => status === "accepted" || status === "received");
+  const canRefund = may("manager") && !inReturn && data.refund_method && Number(data.refundable) > 0;
   if (!data.documents.length && !data.returns.length && !data.refunds.length && !canRefund) return null;
 
   return (

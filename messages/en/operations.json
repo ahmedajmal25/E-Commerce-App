@@ -68,7 +68,7 @@
     "productCount": "{all} ({hidden} hidden, {soldOut} sold out)",
     "orders": "Orders",
     "recent": "Last 30 days",
-    "recentValue": "{count} orders worth {amount}",
+    "recentValue": "{count, plural, one {# order} other {# orders}} worth {amount}",
     "problems": "Problems",
     "noProblems": "Nothing keeps this shop from selling.",
     "problemList": {
@@ -88,7 +88,7 @@
     "noQuestions": "No questions.",
     "history": "What we did",
     "suspendedOn": "Suspended on {date}.",
-    "openReports": "{count} open reports about this shop.",
+    "openReports": "{count, plural, one {# open report} other {# open reports}} about this shop.",
     "seeReports": "See reports"
   },
   "orderStatus": {

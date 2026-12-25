@@ -68,7 +68,7 @@
     "productCount": "{all} ({hidden} ausgeblendet, {soldOut} ausverkauft)",
     "orders": "Bestellungen",
     "recent": "Letzte 30 Tage",
-    "recentValue": "{count} Bestellungen über {amount}",
+    "recentValue": "{count, plural, one {# Bestellung} other {# Bestellungen}} über {amount}",
     "problems": "Probleme",
     "noProblems": "Nichts hindert diesen Shop am Verkaufen.",
     "problemList": {
@@ -88,7 +88,7 @@
     "noQuestions": "Keine Fragen.",
     "history": "Was wir getan haben",
     "suspendedOn": "Gesperrt am {date}.",
-    "openReports": "{count} offene Meldungen zu diesem Shop.",
+    "openReports": "{count, plural, one {# offene Meldung} other {# offene Meldungen}} zu diesem Shop.",
     "seeReports": "Meldungen ansehen"
   },
   "orderStatus": {

@@ -183,7 +183,7 @@ export interface Seller {
 export interface SellerAnswer extends Seller {
   /** Why invoices can't be made yet. */
   missing: string[];
-  warnings: string[];
+  warnings: { code: string; message: string }[];
   waiting_invoices: number;
   invoices_made?: number;
 }

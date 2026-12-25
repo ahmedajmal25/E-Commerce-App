@@ -34,6 +34,8 @@ const OrderPage = ({ number }: { number: string }) => {
   const { may } = useShop();
   const [dialog, setDialog] = useState<"ship" | "deliver" | "cancel" | null>(null);
   const close = () => setDialog(null);
+  // Returns and refunds add to the history without always changing the order.
+  const [changes, setChanges] = useState(0);
 
   if (!order) {
     return (
@@ -145,8 +147,12 @@ const OrderPage = ({ number }: { number: string }) => {
             )}
           </div>
         </div>
-        <AfterSalesPanel key={`${order.status} ${order.paid_at}`} number={order.number} currency={order.currency} onChange={reload} />
-        <OrderHistory key={`${order.status} ${order.paid_at} ${order.refunded_at}`} number={order.number} />
+        <AfterSalesPanel key={`${order.status} ${order.paid_at}`} number={order.number} currency={order.currency} onChange={async () => {
+            setChanges((count) => count + 1);
+            await reload();
+          }}
+        />
+        <OrderHistory key={`${order.status} ${order.paid_at} ${order.refunded_at} ${changes}`} number={order.number} />
       </div>
 
       <PackingSlip order={order} />

@@ -25,6 +25,7 @@ const OpenStep = () => {
   const products = useLoad<Page<ManagedProduct>>("manage/products");
   const form = useForm({});
   const count = products.data?.count;
+  const taxes = useTranslations("aftersales.owner");
   const address = shop.url.replace(/^https?:\/\//, "");
   const canPay = hasWayToPay(shop, platform);
 
@@ -33,6 +34,14 @@ const OpenStep = () => {
   const setDelivery = async (accepts_pay_on_delivery: boolean) => {
     try {
       setShop(await request<ShopSettings>("manage/shop", "PATCH", { accepts_pay_on_delivery }));
+    } catch (error) {
+      sayError(error);
+    }
+  };
+
+  const setSmallBusiness = async (small_business: boolean) => {
+    try {
+      setShop(await request<ShopSettings>("manage/shop", "PATCH", { small_business }));
     } catch (error) {
       sayError(error);
     }
@@ -110,6 +119,14 @@ const OpenStep = () => {
           {t("shippingLater")}
         </p>
       </section>
+
+      {(Number(shop.tax_rate) > 0 || shop.small_business) && (
+        <section className="flex flex-col gap-3 border-t border-(--line) pt-5">
+          <h2 className="text-xl font-bold">{t("vat")}</h2>
+          {!shop.small_business && <p>{t("vatIncluded", { rate: Number(shop.tax_rate) })}</p>}
+          <CheckField label={taxes("smallBusiness")} hint={taxes("smallBusinessHint")} checked={shop.small_business} onChange={(value) => void setSmallBusiness(value)} />
+        </section>
+      )}
 
       {!canPay && <Notice tone="warning" title={t("nobody")}>{t("nobodyText")}</Notice>}
       {form.error && <Notice tone="error">{form.error}</Notice>}

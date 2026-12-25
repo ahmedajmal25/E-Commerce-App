@@ -244,6 +244,19 @@ class TryingTests(StoreTestCase):
     def change(self, **data):
         return self.visitor.patch("/api/list", data, format="json")
 
+    def test_a_new_shop_starts_with_its_countrys_vat(self):
+        self.upload("Name,Price,VAT\nBread,2.00,7%\nLamp,5.00,19%\n")
+        account = {"email": "new@example.test", "password": "correct-horse-9", "first_name": "New"}
+        self.visitor.post("/api/auth/register", account, format="json")
+        shop = {"name": "Lights", "slug": "lights", "country": "DE"}
+        self.visitor.post("/api/manage/shop", shop, format="json")
+        self.assertEqual(self.visitor.post("/api/manage/import/confirm").json()["added"], 2)
+        made = Shop.objects.get(slug="lights")
+        self.assertEqual(
+            (made.tax_rate, made.reduced_tax_rate, made.prices_include_tax), (19, 7, True)
+        )
+        self.assertEqual(made.vat_rate(made.products.get(name="Bread")), 7)
+
     def test_from_a_list_to_a_shop(self):
         draft = self.upload().json()
         self.assertEqual((draft["to_add"], draft["currency"]), (1, "EUR"))

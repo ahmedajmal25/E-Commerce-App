@@ -298,7 +298,9 @@
     "visit": "Voir votre boutique",
     "copy": "Copier l'adresse",
     "copied": "Adresse copiée",
-    "goDashboard": "Aller au tableau de bord"
+    "goDashboard": "Aller au tableau de bord",
+    "vat": "TVA",
+    "vatIncluded": "Vos prix incluent la TVA : {rate} % en général, et les taux réduits indiqués dans votre liste. Vous pouvez le modifier dans « Ma boutique »."
   },
   "nav": {
     "label": "Tableau de bord",
