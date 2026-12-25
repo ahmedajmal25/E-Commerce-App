@@ -1,13 +1,15 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 export default function NotFound() {
+  const t = useTranslations("platform.missing");
   return (
     <main className="mx-auto max-w-xl px-5 py-24">
-      <h1 className="display text-6xl">There&apos;s nothing at this address.</h1>
-      <p className="mt-4">The page may have moved, or the link may have a typo in it.</p>
+      <h1 className="display text-6xl">{t("title")}</h1>
+      <p className="mt-4">{t("text")}</p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/dashboard" className="btn btn-primary">Go to your dashboard</Link>
-        <Link href="/" className="btn btn-secondary">Go to the front page</Link>
+        <Link href="/dashboard" className="btn btn-primary">{t("dashboard")}</Link>
+        <Link href="/" className="btn btn-secondary">{t("front")}</Link>
       </div>
     </main>
   );

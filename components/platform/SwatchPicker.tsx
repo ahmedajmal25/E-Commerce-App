@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ACCENTS } from "@/lib/platform/draft";
 import { useId } from "react";
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const SwatchPicker = ({ label, value, onChange, error }: Props) => {
+  const t = useTranslations("platform.colors");
   const name = useId();
   const isCustom = !ACCENTS.some((accent) => accent.value === value.toLowerCase());
   return (
@@ -18,7 +20,7 @@ const SwatchPicker = ({ label, value, onChange, error }: Props) => {
       <legend className="mb-1.5 font-semibold leading-tight">{label}</legend>
       <div className="flex flex-wrap items-center gap-2">
         {ACCENTS.map((accent) => (
-          <label key={accent.value} title={accent.name} className="relative size-11 cursor-pointer">
+          <label key={accent.value} title={t(accent.id)} className="relative size-11 cursor-pointer">
             <input
               type="radio"
               name={name}
@@ -31,7 +33,7 @@ const SwatchPicker = ({ label, value, onChange, error }: Props) => {
               className="pointer-events-none block size-full rounded-sm border-4 border-white outline-2 outline-(--edge) peer-checked:outline-4 peer-checked:outline-(--ink) peer-focus-visible:outline-4 peer-focus-visible:outline-dashed peer-focus-visible:outline-(--ink)"
               style={{ background: accent.value }}
             />
-            <span className="sr-only">{accent.name}</span>
+            <span className="sr-only">{t(accent.id)}</span>
           </label>
         ))}
         <label className="ml-1 flex min-h-11 cursor-pointer items-center gap-2 font-medium">
@@ -41,7 +43,7 @@ const SwatchPicker = ({ label, value, onChange, error }: Props) => {
             onChange={(event) => onChange(event.target.value)}
             className="size-11 cursor-pointer rounded-sm border-2 border-(--edge) bg-white p-1"
           />
-          {isCustom ? value : "Another color"}
+          {isCustom ? value : t("another")}
         </label>
       </div>
       {error && <p className="mt-1.5 font-medium text-(--tomato)">{error}</p>}

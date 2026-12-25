@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { readableOn } from "@/lib/platform/draft";
 import type { CSSProperties } from "react";
 
@@ -14,13 +15,14 @@ const STRIPES = 9;
 
 /** A shop seen from the street: lettered sign, awning, window and door. */
 const Shopfront = ({ name, accent, address, isOpen, logo }: Props) => {
-  const sign = name.trim() || "Your shop name";
+  const t = useTranslations("platform.front");
+  const sign = name.trim() || t("yourName");
   // Condensed letters are about 0.4em wide; long names wrap onto two lines.
   const perLine = Math.max(9, sign.length > 20 ? Math.ceil(sign.length * 0.62) : sign.length);
   const style = { "--paint": accent, "--lettering": readableOn(accent) } as CSSProperties;
 
   return (
-    <div className="shopfront" style={style} role="img" aria-label={`A shopfront with the name ${sign} on its sign. The door says ${isOpen ? "open" : "closed"}.`}>
+    <div className="shopfront" style={style} role="img" aria-label={t(isOpen ? "labelOpen" : "labelClosed", { name: sign })}>
       <div aria-hidden>
         <div className="fascia">
           <div className="flex max-w-full items-center justify-center gap-3">
@@ -52,8 +54,8 @@ const Shopfront = ({ name, accent, address, isOpen, logo }: Props) => {
           <div className="pane relative grid content-start justify-items-center border-b-0 pt-7">
             <div className="absolute top-3 h-4 w-8 border-x-0 border-t-2 border-(--ink)" />
             <div className="door-sign relative h-11 w-[84%] max-w-20" data-open={isOpen}>
-              <span className="display bg-white text-xl text-(--ink)">Closed</span>
-              <span className="display border-(--ink)! bg-(--lemon) text-xl text-(--ink)">Open</span>
+              <span className="display bg-white text-xl text-(--ink)">{t("closed")}</span>
+              <span className="display border-(--ink)! bg-(--lemon) text-xl text-(--ink)">{t("open")}</span>
             </div>
             <div className="absolute right-1.5 top-[58%] h-12 w-1.5 rounded-full bg-(--ink)" />
           </div>

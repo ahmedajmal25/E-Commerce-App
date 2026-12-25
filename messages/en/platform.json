@@ -418,5 +418,76 @@
     "linkHint": "The carrier's page for this parcel.",
     "notYet": "Not yet",
     "confirm": "Mark as shipped"
+  },
+  "stripe": {
+    "yes": "You can take card payments.",
+    "own": "The money goes to your own Stripe account. See payouts and refunds at",
+    "platformAccount": "This shop uses {name}'s own Stripe account.",
+    "demo": "Card payments are in demo mode.",
+    "demoText": "Customers can choose to pay by card and get a pretend payment page. No money moves, and there's no Stripe account to connect until this server has a Stripe key.",
+    "more": "Stripe needs a little more from you.",
+    "moreText": "Until that's done, customers can't pay by card. Checks can also take a day or two after you've sent everything.",
+    "intro": "Stripe handles the cards and pays out to your bank. Connect an account you have, or make one; they'll ask for your business and bank details.",
+    "continue": "Continue with Stripe",
+    "connect": "Connect Stripe"
+  },
+  "front": {
+    "yourName": "Your shop name",
+    "labelOpen": "A shopfront with the name {name} on its sign. The door says open.",
+    "labelClosed": "A shopfront with the name {name} on its sign. The door says closed.",
+    "closed": "Closed",
+    "open": "Open"
+  },
+  "colors": {
+    "green": "Leaf green",
+    "red": "Post-box red",
+    "blue": "Harbor blue",
+    "plum": "Plum",
+    "marigold": "Marigold",
+    "coal": "Coal",
+    "another": "Another color"
+  },
+  "ui": {
+    "loading": "Loading",
+    "failed": "This didn't load.",
+    "retry": "Try again",
+    "optional": "optional",
+    "notPicture": "Choose a picture, such as a JPG or PNG.",
+    "tooBig": "Choose an image smaller than 5 MB.",
+    "removePicture": "Remove picture",
+    "pictureHint": "JPG, PNG or WebP, up to 5 MB.",
+    "close": "Close",
+    "keepIt": "Keep it",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "working": "Working"
+  },
+  "account": {
+    "signOut": "Sign out",
+    "forgot": "Forgot your password?",
+    "noAccount": "No account yet?",
+    "createOne": "Create one",
+    "sameAccount": "If you've ever made an account in a shop here, the same email and password work.",
+    "tooMany": "That's a lot of tries. Wait a minute, then try again.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "frontPage": "{name} front page",
+    "signedOut": "You've been signed out",
+    "signedOutText": "Sign in to carry on. What you've typed on this page is still here.",
+    "taking": "Taking you to sign in…"
+  },
+  "error": {
+    "title": "This page didn't load.",
+    "text": "Something went wrong on our side. Nothing you saved is lost. Wait a moment, then try again.",
+    "retry": "Try again"
+  },
+  "missing": {
+    "title": "There's nothing at this address.",
+    "text": "The page may have moved, or the link may have a typo in it.",
+    "dashboard": "Go to your dashboard",
+    "front": "Go to the front page"
   }
 }

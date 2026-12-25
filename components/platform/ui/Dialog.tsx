@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { errorMessage } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import * as Radix from "@radix-ui/react-dialog";
@@ -18,7 +19,9 @@ interface DialogProps {
   sheet?: boolean;
 }
 
-const Dialog = ({ open, onClose, title, description, children, sheet }: DialogProps) => (
+const Dialog = ({ open, onClose, title, description, children, sheet }: DialogProps) => {
+  const t = useTranslations("platform.ui");
+  return (
   <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
     {/* Inside #platform, because that is where the colors and fonts are set. */}
     <Radix.Portal container={typeof document === "undefined" ? null : document.getElementById("platform")}>
@@ -42,7 +45,7 @@ const Dialog = ({ open, onClose, title, description, children, sheet }: DialogPr
       >
         <div className="flex items-start justify-between gap-4">
           <Radix.Title className="display text-3xl">{title}</Radix.Title>
-          <Radix.Close className="btn btn-quiet -mr-2 -mt-1 size-11 p-0!" aria-label="Close">
+          <Radix.Close className="btn btn-quiet -mr-2 -mt-1 size-11 p-0!" aria-label={t("close")}>
             <X aria-hidden className="size-5" />
           </Radix.Close>
         </div>
@@ -55,7 +58,8 @@ const Dialog = ({ open, onClose, title, description, children, sheet }: DialogPr
       </Radix.Content>
     </Radix.Portal>
   </Radix.Root>
-);
+  );
+};
 
 export default Dialog;
 
@@ -77,10 +81,11 @@ export const ConfirmDialog = ({
   title,
   description,
   confirmLabel,
-  cancelLabel = "Keep it",
+  cancelLabel,
   danger,
   onConfirm,
 }: ConfirmProps) => {
+  const t = useTranslations("platform.ui");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const running = useRef(false);
@@ -111,7 +116,7 @@ export const ConfirmDialog = ({
     <Dialog open={open} onClose={close} title={title} description={description}>
       {error && <Notice tone="error" className="mb-4">{error}</Notice>}
       <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="secondary" onClick={close}>{cancelLabel}</Button>
+        <Button variant="secondary" onClick={close}>{cancelLabel ?? t("keepIt")}</Button>
         <Button variant={danger ? "danger" : "primary"} busy={busy} onClick={confirm}>
           {confirmLabel}
         </Button>

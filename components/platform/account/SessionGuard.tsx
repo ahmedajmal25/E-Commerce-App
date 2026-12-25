@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { setSignInPrompt } from "@/lib/platform/request";
 import type { User } from "@/lib/types";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -12,6 +13,7 @@ import SignInFields from "./SignInFields";
  * failed is sent again.
  */
 const SessionGuard = ({ user, children }: { user: User; children: ReactNode }) => {
+  const t = useTranslations("platform.account");
   const [open, setOpen] = useState(false);
   const answer = useRef<(signedIn: boolean) => void>(undefined);
 
@@ -37,8 +39,8 @@ const SessionGuard = ({ user, children }: { user: User; children: ReactNode }) =
       <Dialog
         open={open}
         onClose={() => finish(false)}
-        title="You've been signed out"
-        description="Sign in to carry on. What you've typed on this page is still here."
+        title={t("signedOut")}
+        description={t("signedOutText")}
       >
         <SignInFields
           email={user.email}

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import Button from "./Button";
 import Notice from "./Notice";
@@ -12,21 +13,27 @@ export const Empty = ({ title, children, action }: { title: string; children?: R
   </div>
 );
 
-export const LoadingRows = ({ rows = 6 }: { rows?: number }) => (
+export const LoadingRows = ({ rows = 6 }: { rows?: number }) => {
+  const t = useTranslations("platform.ui");
+  return (
   <div role="status" className="flex flex-col gap-4 p-5">
-    <span className="sr-only">Loading</span>
+    <span className="sr-only">{t("loading")}</span>
     {Array.from({ length: rows }, (_, i) => (
       <div key={i} className="skeleton h-9" style={{ width: `${100 - ((i * 17) % 35)}%` }} />
     ))}
   </div>
-);
+  );
+};
 
-export const LoadFailed = ({ error, onRetry }: { error: string; onRetry: () => void }) => (
+export const LoadFailed = ({ error, onRetry }: { error: string; onRetry: () => void }) => {
+  const t = useTranslations("platform.ui");
+  return (
   <Notice
     tone="error"
-    title="This didn't load."
-    action={<Button variant="secondary" onClick={onRetry}>Try again</Button>}
+    title={t("failed")}
+    action={<Button variant="secondary" onClick={onRetry}>{t("retry")}</Button>}
   >
     {error}
   </Notice>
-);
+  );
+};

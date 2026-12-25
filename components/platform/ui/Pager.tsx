@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Button from "./Button";
 
 const PAGE_SIZE = 20; // Set in OwnerView.page in the API.
@@ -9,16 +10,17 @@ interface Props {
 }
 
 const Pager = ({ page, count, onPage }: Props) => {
+  const t = useTranslations("platform.ui");
   const pages = Math.ceil(count / PAGE_SIZE);
   if (pages <= 1) return null;
   return (
-    <nav aria-label="Pages" className="flex items-center justify-between gap-4 border-t border-(--line) px-4 py-3">
+    <nav aria-label={t("pages")} className="flex items-center justify-between gap-4 border-t border-(--line) px-4 py-3">
       <Button variant="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        Previous
+        {t("previous")}
       </Button>
-      <span aria-live="polite">Page {page} of {pages}</span>
+      <span aria-live="polite">{t("pageOf", { page, pages })}</span>
       <Button variant="secondary" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        Next
+        {t("next")}
       </Button>
     </nav>
   );

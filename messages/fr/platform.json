@@ -1,1 +1,493 @@
-{}
+{
+  "stripe": {
+    "yes": "Vous pouvez accepter les cartes.",
+    "own": "L'argent arrive sur votre propre compte Stripe. Retrouvez les virements et remboursements sur",
+    "platformAccount": "Cette boutique utilise le compte Stripe de {name}.",
+    "demo": "Les paiements par carte sont en mode démo.",
+    "demoText": "Les clients peuvent choisir la carte et voient une page de paiement factice. Aucun argent ne circule, et aucun compte Stripe ne peut être relié tant que ce serveur n'a pas de clé Stripe.",
+    "more": "Stripe a encore besoin d'informations.",
+    "moreText": "En attendant, les clients ne peuvent pas payer par carte. La vérification peut prendre un jour ou deux après l'envoi.",
+    "intro": "Stripe gère les cartes et vire l'argent sur votre banque. Reliez un compte existant ou créez-en un : vos coordonnées professionnelles et bancaires vous seront demandées.",
+    "continue": "Continuer avec Stripe",
+    "connect": "Connecter Stripe"
+  },
+  "front": {
+    "yourName": "Nom de la boutique",
+    "labelOpen": "Une devanture au nom de {name}. La porte indique « Ouvert ».",
+    "labelClosed": "Une devanture au nom de {name}. La porte indique « Fermé ».",
+    "closed": "Fermé",
+    "open": "Ouvert"
+  },
+  "colors": {
+    "green": "Vert feuille",
+    "red": "Rouge vif",
+    "blue": "Bleu port",
+    "plum": "Prune",
+    "marigold": "Souci",
+    "coal": "Charbon",
+    "another": "Autre couleur"
+  },
+  "ui": {
+    "loading": "Chargement",
+    "failed": "Le chargement a échoué.",
+    "retry": "Réessayer",
+    "optional": "facultatif",
+    "notPicture": "Choisissez une image, par exemple JPG ou PNG.",
+    "tooBig": "Choisissez une image de moins de 5 Mo.",
+    "removePicture": "Retirer l'image",
+    "pictureHint": "JPG, PNG ou WebP, 5 Mo maximum.",
+    "close": "Fermer",
+    "keepIt": "Conserver",
+    "pages": "Pages",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {pages}",
+    "working": "En cours"
+  },
+  "account": {
+    "signOut": "Se déconnecter",
+    "forgot": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "createOne": "Créez-en un",
+    "sameAccount": "Si vous avez déjà créé un compte dans une boutique d'ici, le même e-mail et le même mot de passe fonctionnent.",
+    "tooMany": "Trop de tentatives. Patientez une minute, puis réessayez.",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "frontPage": "Accueil de {name}",
+    "signedOut": "Vous avez été déconnecté",
+    "signedOutText": "Connectez-vous pour continuer. Ce que vous avez saisi sur cette page est toujours là.",
+    "taking": "Redirection vers la connexion…"
+  },
+  "error": {
+    "title": "Cette page n'a pas pu se charger.",
+    "text": "Un problème est survenu de notre côté. Rien de ce que vous avez enregistré n'est perdu. Patientez un instant, puis réessayez.",
+    "retry": "Réessayer"
+  },
+  "missing": {
+    "title": "Il n'y a rien à cette adresse.",
+    "text": "La page a peut-être été déplacée, ou le lien contient une faute.",
+    "dashboard": "Aller au tableau de bord",
+    "front": "Aller à l'accueil"
+  },
+  "common": {
+    "language": "Langue"
+  },
+  "list": {
+    "drop": "Déposez ici votre liste de produits",
+    "choose": "Choisir un fichier",
+    "trySample": "Essayer avec notre liste d'exemple",
+    "formats": "Excel (.xlsx) ou CSV, 5 Mo maximum.",
+    "downloadSample": "Télécharger l'exemple",
+    "another": "Choisir un autre fichier",
+    "remove": "Retirer",
+    "tooLarge": "Le fichier dépasse 5 Mo.",
+    "noSample": "La liste d'exemple n'a pas pu être chargée. Réessayez dans un instant.",
+    "whichColumn": "Quelle colonne correspond à : {field} ?",
+    "stockQuestion": "Combien en avez-vous de chaque ?",
+    "stockHint": "Votre liste n'a pas de colonne de stock : chaque produit commence avec ce nombre.",
+    "problems": "{count, plural, one {# ligne sera ignorée} other {# lignes seront ignorées}}",
+    "line": "Ligne {line} :",
+    "columns": "Vérifier les colonnes",
+    "noColumn": "Absente de ma liste",
+    "ready": "{added} nouveaux, {updated} à mettre à jour",
+    "nothingReady": "Aucune ligne ne peut encore être enregistrée.",
+    "readyCaption": "Lignes prêtes à enregistrer",
+    "product": "Produit",
+    "price": "Prix",
+    "stock": "Stock",
+    "change": "Changement",
+    "asIs": "Inchangé",
+    "new": "Nouveau",
+    "update": "Mise à jour",
+    "showing": "Les {shown} premiers sur {total}.",
+    "hideMissing": "{count, plural, one {Masquer aussi # produit absent de cette liste} other {Masquer aussi # produits absents de cette liste}}",
+    "hideMissingHint": "Les produits masqués restent dans votre tableau de bord. Les clients ne les voient plus.",
+    "save": "{count, plural, =0 {Rien à enregistrer} one {Enregistrer # produit} other {Enregistrer # produits}}"
+  },
+  "mock": {
+    "yourShop": "Votre boutique",
+    "all": "Tous les produits"
+  },
+  "theme": {
+    "label": "Présentation",
+    "try": "Essayer {name}",
+    "catalogue": {
+      "name": "Catalogue",
+      "text": "Des lignes compactes, pour beaucoup de produits et peu de photos."
+    },
+    "shelf": {
+      "name": "Étagère",
+      "text": "Une grille régulière qui convient à la plupart des boutiques."
+    },
+    "showcase": {
+      "name": "Vitrine",
+      "text": "Peu de produits avec de belles photos, en grand."
+    },
+    "why": {
+      "catalogue": "La plupart de vos produits n'ont pas de photo, nous avons donc choisi Catalogue.",
+      "shelf": "Vous avez beaucoup de produits avec photo, nous avons donc choisi Étagère.",
+      "showcase": "Vous avez peu de produits avec photo, nous avons donc choisi Vitrine."
+    }
+  },
+  "landing": {
+    "account": "Compte",
+    "price": "Tarif",
+    "signIn": "Se connecter",
+    "dashboard": "Aller au tableau de bord",
+    "finish": "Terminer votre boutique",
+    "headline": "Votre liste de produits, c'est votre boutique",
+    "intro": "Importez le tableau que vous avez déjà et voyez-le en boutique, avant même de vous inscrire. Modifiez la liste, importez-la de nouveau, et la boutique se met à jour.",
+    "for": "Pour les commerces qui ont leur liste : quincaillerie, livres, cadeaux, pièces détachées et plus.",
+    "shopName": "Comment s'appelle votre commerce ?",
+    "color": "Votre couleur",
+    "keep": "Garder cette boutique",
+    "keepNote": "Gratuit pendant {days} jours, sans carte. Ensuite {price} par mois.",
+    "preview": "Aperçu de votre boutique, créé à partir de votre liste",
+    "welcome": "Ravi de vous revoir, {name}",
+    "published": "Votre boutique est publiée. Commandes et produits sont dans votre tableau de bord.",
+    "unpublished": "Votre boutique n'est pas encore publiée. Tout ce que vous avez réglé est enregistré.",
+    "howTitle": "De la liste à la boutique",
+    "steps": {
+      "list": {
+        "title": "Importez votre liste",
+        "text": "Excel ou CSV, avec vos propres titres de colonnes. Nous les reconnaissons et demandons en cas de doute. Seuls le nom et le prix sont obligatoires."
+      },
+      "look": {
+        "title": "Choisissez l'apparence",
+        "text": "Un nom, une adresse web, votre logo, votre couleur et une des trois présentations."
+      },
+      "publish": {
+        "title": "Publiez",
+        "text": "Vérifiez comment les clients paieront, puis ouvrez. Les cartes passent par votre propre compte Stripe ; le paiement à la livraison est possible."
+      }
+    },
+    "jobsTitle": "Ce que vous faites derrière le comptoir",
+    "jobs": {
+      "orders": {
+        "title": "Commandes",
+        "text": "Voir ce qui est à expédier, imprimer le bon de colisage, ajouter un numéro de suivi. Le client reçoit un e-mail à l'envoi."
+      },
+      "update": {
+        "title": "Mises à jour par la liste",
+        "text": "Importez une liste plus récente : prix et stock changent. Vous voyez les changements avant d'enregistrer."
+      },
+      "options": {
+        "title": "Tailles et couleurs",
+        "text": "Un produit en plusieurs variantes, chacune avec son prix et son stock."
+      },
+      "codes": {
+        "title": "Soldes et codes promo",
+        "text": "Baissez un prix ou distribuez un code avec date de fin et nombre d'utilisations limité."
+      },
+      "delivery": {
+        "title": "Livraison et retrait",
+        "text": "Expédiez chez vous ou à l'étranger, ou laissez les clients retirer leur commande."
+      },
+      "tax": {
+        "title": "Taxes",
+        "text": "Ajoutez la taxe au paiement ou affichez des prix TTC."
+      }
+    },
+    "onePrice": "{price} par mois",
+    "onePriceText": "Un seul prix, tout compris. Nous ne prenons aucune commission sur vos ventes. Stripe prélève ses propres frais sur les paiements par carte.",
+    "seePlan": "Voir votre abonnement",
+    "start": "Commencer {days} jours gratuits",
+    "firstDays": "Les {days} premiers jours",
+    "firstDaysText": "Tout est gratuit. Nous ne demandons pas de carte, rien ne peut être prélevé par surprise.",
+    "after": "Quand ils se terminent",
+    "afterText": "Sans abonnement, la boutique reste en ligne et visible, mais on ne peut pas commander. Produits, commandes et réglages sont conservés.",
+    "subscribed": "Une fois abonné",
+    "subscribedText": "Les commandes reprennent aussitôt. Résiliez quand vous voulez.",
+    "questionsTitle": "Avant de commencer",
+    "questions": {
+      "list": {
+        "q": "Que doit contenir ma liste ?",
+        "a": "Une colonne de noms et une de prix. Stock, catégories, descriptions, tailles et liens photo sont repris s'ils existent. Les lignes de titre et autres colonnes ne gênent pas."
+      },
+      "none": {
+        "q": "Et si je n'ai pas de liste ?",
+        "a": "Ajoutez vos produits à la main, un par un."
+      },
+      "money": {
+        "q": "Qui reçoit l'argent ?",
+        "a": "Vous. Les paiements par carte arrivent sur votre propre compte Stripe, qui vire sur votre banque. Le paiement à la livraison va du client à vous."
+      },
+      "address": {
+        "q": "Puis-je changer l'adresse web plus tard ?",
+        "a": "Non. Les clients l'enregistrent et la partagent. Le nom, le logo et la couleur se changent à tout moment."
+      },
+      "data": {
+        "q": "Puis-je récupérer mes données ?",
+        "a": "Oui. Produits et commandes se téléchargent en tableaux."
+      }
+    },
+    "footer": "Pied de page",
+    "yourDashboard": "Votre tableau de bord",
+    "create": "Créer un compte"
+  },
+  "setup": {
+    "steps": {
+      "list": {
+        "label": "Liste",
+        "title": "Commencez par votre liste"
+      },
+      "look": {
+        "label": "Apparence",
+        "title": "Faites-en la vôtre"
+      },
+      "open": {
+        "label": "Publier",
+        "title": "Prêt à publier ?"
+      }
+    },
+    "nav": "Étapes de mise en place",
+    "dashboard": "Tableau de bord",
+    "frontPage": "Accueil de {name}",
+    "isOpen": "{name} est ouverte",
+    "continue": "Continuer",
+    "noList": "Je n'ai pas de liste, j'ajouterai les produits à la main",
+    "listFirst": "Votre liste est lue. Choisissez maintenant l'apparence, les produits suivront.",
+    "haveProducts": "{count, plural, one {# produit est dans votre boutique} other {# produits sont dans votre boutique}}",
+    "added": "{added} ajoutés, {updated} mis à jour",
+    "name": "Nom de la boutique",
+    "nameHint": "Il figure sur l'enseigne, les e-mails et les reçus. Modifiable plus tard.",
+    "address": "Adresse web",
+    "addressFixed": "Elle reste la même aussi longtemps que la boutique.",
+    "addressNote": "Choisissez bien : l'adresse ne peut plus changer après la création.",
+    "addressFree": "Cette adresse est libre.",
+    "addressChange": "Essayez une variante.",
+    "addressChecking": "Vérification…",
+    "addressEmpty": "C'est là que vos clients vous trouveront.",
+    "logo": "Logo",
+    "logoHint": "Pas de logo ? Votre nom sur l'enseigne suffit. JPG, PNG ou WebP, 5 Mo maximum.",
+    "color": "Couleur",
+    "currency": "Devise",
+    "currencyHint": "Tous vos prix l'utilisent. Elle ne change plus après la première commande.",
+    "country": "Pays de votre commerce",
+    "language": "Langue de la boutique",
+    "languageHint": "Pour la première visite des clients et les e-mails.",
+    "make": "Créer ma boutique",
+    "save": "Enregistrer et continuer",
+    "pay": "Comment les clients paieront",
+    "cardsYes": "Les clients peuvent payer par carte.",
+    "cardsDemo": "Le paiement par carte est en mode démo : page factice, aucun argent ne circule.",
+    "cardsNo": "Les clients ne peuvent pas encore payer par carte.",
+    "delivery": "Paiement à la livraison",
+    "deliveryHint": "Le client vous paie, vous ou votre livreur, à la porte.",
+    "nobody": "Personne ne peut encore payer.",
+    "nobodyText": "Si vous publiez maintenant, on pourra regarder mais pas commander.",
+    "shipping": "Livraison",
+    "shippingFree": "La livraison est gratuite pour l'instant.",
+    "shippingFee": "La livraison coûte {fee} par commande.",
+    "shippingLater": "Modifiable plus tard dans le tableau de bord, sous « Ma boutique ».",
+    "noProducts": "Ajoutez au moins un produit avant de publier.",
+    "useList": "Importer plutôt une liste",
+    "addProduct": "Ajouter le produit",
+    "productAdded": "{name} ajouté",
+    "productCount": "{count, plural, one {# produit} other {# produits}}",
+    "publish": "Publier la boutique",
+    "publishNoPay": "Publier sans paiement",
+    "lookAround": "Jeter un œil d'abord",
+    "trial": "Votre essai gratuit court jusqu'au {date}. Ensuite {price} par mois.",
+    "liveText": "Tout le monde peut maintenant visiter <b>{address}</b>. Envoyez l'adresse à votre premier client.",
+    "visit": "Voir votre boutique",
+    "copy": "Copier l'adresse",
+    "copied": "Adresse copiée",
+    "goDashboard": "Aller au tableau de bord"
+  },
+  "nav": {
+    "label": "Tableau de bord",
+    "more": "Plus",
+    "view": "Voir la boutique",
+    "preview": "Aperçu",
+    "published": "Publiée",
+    "unpublished": "Non publiée",
+    "items": {
+      "overview": "Vue d'ensemble",
+      "orders": "Commandes",
+      "products": "Produits",
+      "myShop": "Ma boutique",
+      "discounts": "Remises",
+      "reviews": "Avis",
+      "payments": "Paiements",
+      "billing": "Abonnement"
+    },
+    "groups": {
+      "shop": "Votre boutique",
+      "selling": "Ventes",
+      "money": "Argent"
+    }
+  },
+  "notices": {
+    "pastDue": "Votre dernier paiement a échoué.",
+    "updateCard": "Mettre à jour la carte",
+    "pastDueText": "La boutique accepte encore les commandes pendant que nous réessayons. En cas d'échecs répétés, elles s'arrêtent.",
+    "trialEnded": "Votre essai gratuit est terminé.",
+    "planEnded": "Votre abonnement est terminé.",
+    "subscribe": "S'abonner",
+    "endedText": "Les clients peuvent regarder mais pas commander. Abonnez-vous pour {price} par mois pour reprendre les commandes.",
+    "endsIn": "{days, plural, one {Votre essai gratuit se termine dans # jour.} other {Votre essai gratuit se termine dans # jours.}}",
+    "endsInText": "Après le {date}, les clients ne pourront commander qu'une fois votre abonnement pris.",
+    "noWay": "Les clients n'ont aucun moyen de payer.",
+    "setUp": "Configurer les paiements",
+    "noWayText": "Connectez Stripe pour les cartes ou activez le paiement à la livraison. D'ici là, personne ne peut commander."
+  },
+  "import": {
+    "fromList": "Mettre à jour depuis ma liste",
+    "title": "Mettre à jour depuis ma liste",
+    "back": "Produits",
+    "intro": "Importez de nouveau votre liste et la boutique se met à jour. Vous voyez les changements avant d'enregistrer.",
+    "saved": "{added} ajoutés, {updated} mis à jour, {hidden} masqués"
+  },
+  "settings": {
+    "save": "Enregistrer",
+    "notSaved": "Pas encore enregistré",
+    "saved": "Modifications enregistrées",
+    "details": "Informations",
+    "name": "Nom de la boutique",
+    "address": "Adresse web",
+    "addressFixed": "Elle ne peut pas être modifiée.",
+    "tagline": "Accroche",
+    "taglineHint": "La grande ligne de votre page d'accueil.",
+    "about": "À propos de la boutique",
+    "aboutHint": "Quelques phrases pour les clients et les moteurs de recherche.",
+    "email": "E-mail de contact",
+    "emailHint": "Visible par les clients ; les nouvelles commandes y sont envoyées.",
+    "language": "Langue de la boutique",
+    "languageHint": "Pour la première visite des clients et les e-mails.",
+    "currency": "Devise",
+    "currencyHint": "Impossible à changer après la première commande.",
+    "look": "Apparence",
+    "logo": "Logo",
+    "color": "Couleur",
+    "messages": "Annonce et retours",
+    "announcement": "Annonce",
+    "announcementHint": "Un bandeau en haut de chaque page. {left} caractères restants.",
+    "returns": "Conditions de retour",
+    "returnsHint": "Précisez le délai, l'état exigé et qui paie le renvoi.",
+    "tax": "Taxes",
+    "taxRate": "Taux de taxe",
+    "taxRateHint": "0 si vous ne facturez pas de taxe.",
+    "taxHow": "Comment fonctionnent vos prix",
+    "taxAdd": "Ajouter la taxe au paiement",
+    "taxAddHint": "Courant aux États-Unis.",
+    "taxIncluded": "Mes prix incluent déjà la taxe",
+    "taxIncludedHint": "Courant dans l'UE et au Royaume-Uni, où les prix sont affichés TTC.",
+    "taxExample": "Un article à {price} coûte {total} au client, dont {tax} de taxe.",
+    "payOnDelivery": "Paiement à la livraison",
+    "payOnDeliveryLabel": "Permettre de payer à la livraison",
+    "payOnDeliveryHint": "Le client paie à la porte. Le paiement est enregistré quand vous marquez la commande comme livrée."
+  },
+  "delivery": {
+    "title": "Livraison",
+    "country": "Pays de votre commerce",
+    "fee": "Frais de port par commande",
+    "feeHint": "0 signifie que la livraison est toujours gratuite.",
+    "freeOver": "Livraison offerte dès",
+    "freeOverHint": "Dans votre pays, les commandes à partir de ce montant sont livrées gratuitement.",
+    "abroad": "Autres pays livrés",
+    "homeOnly": "Vous ne livrez que dans votre pays.",
+    "addCountry": "Ajouter un pays",
+    "choose": "Choisir un pays",
+    "wholeEu": "Ajouter toute l'UE",
+    "removeAll": "Tout retirer",
+    "removeCountry": "Retirer {name}",
+    "feeAbroad": "Frais de port à l'étranger, par commande",
+    "daysMin": "Délai minimum (jours)",
+    "daysMax": "Et maximum (jours)",
+    "pickup": "Les clients peuvent retirer leur commande",
+    "pickupHint": "Au choix lors du paiement, sans frais de port.",
+    "pickupAddress": "Lieu de retrait"
+  },
+  "orders": {
+    "title": "Commandes",
+    "order": "Commande",
+    "toShip": "À expédier",
+    "toPrepare": "À préparer",
+    "readyToCollect": "Prête à retirer",
+    "collected": "Retirée",
+    "refundedOn": "Remboursée le {date}",
+    "paidByCard": "Payée par carte",
+    "notPaid": "Non payée",
+    "paidOnDelivery": "Payée à la livraison",
+    "paidOnCollection": "Payée au retrait",
+    "nothingPaid": "Rien n'a été payé",
+    "collectOnDelivery": "Encaisser {amount} à la livraison",
+    "collectOnPickup": "Encaisser {amount} au retrait",
+    "markShipped": "Marquer comme expédiée",
+    "markDelivered": "Marquer comme livrée",
+    "printSlip": "Imprimer le bon de colisage",
+    "cancel": "Annuler la commande",
+    "ordered": "Articles commandés",
+    "quantityAt": "{quantity} × {price}",
+    "products": "Produits",
+    "discount": "Remise",
+    "shipping": "Livraison",
+    "free": "Gratuite",
+    "tax": "Taxe",
+    "taxIncluded": "Taxe, déjà comprise dans le total",
+    "total": "Total",
+    "status": "Statut",
+    "orderedOn": "Commandée le {date}",
+    "shippedOn": "Expédiée le {date}",
+    "readyOn": "Prête depuis le {date}",
+    "tracking": "Suivi :",
+    "follow": "suivre le colis",
+    "sendTo": "Livrer à",
+    "collects": "Retiré par",
+    "note": "Note du client",
+    "readyTitle": "Prête à retirer ?",
+    "readyText": "{customer} reçoit un e-mail indiquant que la commande peut être retirée.",
+    "notYet": "Pas encore",
+    "markedReady": "Marquée prête à retirer",
+    "markedShipped": "Marquée comme expédiée",
+    "deliveredTitle": "Marquer comme livrée ?",
+    "collectedTitle": "Marquer comme retirée ?",
+    "alsoPaid": "Cela enregistre aussi que {customer} a payé {amount}.",
+    "afterDeliver": "À faire une fois le colis reçu par {customer}.",
+    "afterCollect": "À faire une fois la commande retirée par {customer}.",
+    "markedDelivered": "Marquée comme livrée",
+    "markedCollected": "Marquée comme retirée",
+    "cancelTitle": "Annuler cette commande ?",
+    "refundText": "{amount} est recrédité sur la carte de {customer}.",
+    "noRefund": "Rien à rembourser.",
+    "cancelText": "Les articles retournent en stock et {customer} reçoit un e-mail. Action irréversible.",
+    "cancelRefund": "Annuler et rembourser {amount}",
+    "keep": "Garder la commande",
+    "cancelled": "Commande annulée",
+    "labels": "Télécharger les adresses pour étiquettes",
+    "csv": "Télécharger en CSV",
+    "search": "Chercher par numéro, nom ou e-mail",
+    "noMatch": "Aucune commande ne correspond",
+    "showAll": "Voir toutes les commandes",
+    "noMatchText": "Essayez une autre recherche ou un autre statut.",
+    "none": "Pas encore de commandes",
+    "noneText": "Dès qu'un client achète, la commande apparaît ici et vous recevez un e-mail.",
+    "caption": "Commandes, les plus récentes d'abord",
+    "date": "Date",
+    "payment": "Paiement",
+    "item": "Article",
+    "quantity": "Quantité",
+    "questions": "Des questions ? {email}",
+    "filter": {
+      "all": "Toutes les commandes",
+      "to_ship": "À expédier",
+      "shipped": "Expédiées",
+      "delivered": "Livrées",
+      "cancelled": "Annulées"
+    }
+  },
+  "ship": {
+    "title": "Marquer comme expédiée",
+    "description": "{customer} reçoit un e-mail avec ce que vous indiquez ici.",
+    "carrier": "Transporteur",
+    "choose": "Choisir un transporteur",
+    "other": "Autre transporteur",
+    "number": "Numéro de suivi",
+    "link": "Lien de suivi",
+    "linkHint": "La page du transporteur pour ce colis.",
+    "notYet": "Pas encore",
+    "confirm": "Marquer comme expédiée"
+  }
+}

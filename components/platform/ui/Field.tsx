@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
@@ -21,11 +22,13 @@ const Frame = ({
   className,
   id,
   children,
-}: Shared & { id: string; children: ReactNode }) => (
+}: Shared & { id: string; children: ReactNode }) => {
+  const t = useTranslations("platform.ui");
+  return (
   <div className={cn("flex flex-col gap-1.5", className)}>
     <label htmlFor={id} className="font-semibold leading-tight">
       {label}
-      {optional && <span className="font-normal text-(--muted-ink)"> (optional)</span>}
+      {optional && <span className="font-normal text-(--muted-ink)"> ({t("optional")})</span>}
     </label>
     {children}
     {error && (
@@ -39,7 +42,8 @@ const Frame = ({
       </p>
     )}
   </div>
-);
+  );
+};
 
 function describe(id: string, { hint, error }: Shared) {
   return {

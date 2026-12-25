@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ImageUp } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import Button from "./Button";
@@ -33,6 +34,7 @@ export function useImagePreview(current: string | null, change: ImageChange) {
 }
 
 const ImageField = ({ label, hint, current, change, onChange, error, fit = "cover" }: Props) => {
+  const t = useTranslations("platform.ui");
   const id = useId();
   const [problem, setProblem] = useState("");
   const preview = useImagePreview(current, change);
@@ -40,8 +42,8 @@ const ImageField = ({ label, hint, current, change, onChange, error, fit = "cove
 
   const choose = (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return setProblem("Choose a picture, such as a JPG or PNG.");
-    if (file.size > MAX_BYTES) return setProblem("Choose an image smaller than 5 MB.");
+    if (!file.type.startsWith("image/")) return setProblem(t("notPicture"));
+    if (file.size > MAX_BYTES) return setProblem(t("tooBig"));
     setProblem("");
     onChange(file);
   };
@@ -82,14 +84,14 @@ const ImageField = ({ label, hint, current, change, onChange, error, fit = "cove
                 onChange(change instanceof File ? undefined : null);
               }}
             >
-              Remove picture
+              {t("removePicture")}
             </Button>
           )}
         </div>
       </div>
       <div id={`${id}-notes`} className="text-[0.9375rem] leading-snug">
         {message && <p role="alert" className="font-medium text-(--tomato)">{message}</p>}
-        <p className="text-(--muted-ink)">{hint ?? "JPG, PNG or WebP, up to 5 MB."}</p>
+        <p className="text-(--muted-ink)">{hint ?? t("pictureHint")}</p>
       </div>
     </div>
   );

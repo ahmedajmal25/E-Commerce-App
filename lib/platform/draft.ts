@@ -1,12 +1,12 @@
 // The shop a visitor sketched on the landing page, kept until it's created.
 
-export const ACCENTS = [
-  { name: "Leaf green", value: "#1f6f54" },
-  { name: "Post-box red", value: "#b3261e" },
-  { name: "Harbor blue", value: "#1d5a8c" },
-  { name: "Plum", value: "#7a2e5d" },
-  { name: "Marigold", value: "#e09a12" },
-  { name: "Coal", value: "#2b2d33" },
+export const ACCENTS: { id: "green" | "red" | "blue" | "plum" | "marigold" | "coal"; value: string }[] = [
+  { id: "green", value: "#1f6f54" },
+  { id: "red", value: "#b3261e" },
+  { id: "blue", value: "#1d5a8c" },
+  { id: "plum", value: "#7a2e5d" },
+  { id: "marigold", value: "#e09a12" },
+  { id: "coal", value: "#2b2d33" },
 ];
 
 export interface ShopDraft {

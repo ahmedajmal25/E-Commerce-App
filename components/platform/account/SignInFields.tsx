@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ApiError } from "@/lib/client";
 import type { User } from "@/lib/types";
 import { request } from "@/lib/platform/request";
@@ -27,6 +28,7 @@ interface Props {
 }
 
 const SignInFields = ({ email = "", onSignedIn }: Props) => {
+  const t = useTranslations("platform.account");
   const form = useForm({ email, password: "" });
   const { set } = form;
 
@@ -48,7 +50,7 @@ const SignInFields = ({ email = "", onSignedIn }: Props) => {
       await onSignedIn(user);
     } catch (error) {
       if (error instanceof ApiError && error.status === 429) {
-        throw new ApiError("That's a lot of tries. Wait a minute, then try again.", 429);
+        throw new ApiError(t("tooMany"), 429);
       }
       throw error;
     }
@@ -57,7 +59,7 @@ const SignInFields = ({ email = "", onSignedIn }: Props) => {
   return (
     <form method="post" onSubmit={signIn} className="flex flex-col gap-5">
       <TextField
-        label="Email"
+        label={t("email")}
         name="email"
         type="email"
         autoComplete="email"
@@ -67,7 +69,7 @@ const SignInFields = ({ email = "", onSignedIn }: Props) => {
         error={form.fields.email}
       />
       <TextField
-        label="Password"
+        label={t("password")}
         name="password"
         type="password"
         autoComplete="current-password"
@@ -77,7 +79,7 @@ const SignInFields = ({ email = "", onSignedIn }: Props) => {
         error={form.fields.password}
       />
       {form.error && <Notice tone="error">{form.error}</Notice>}
-      <Button type="submit" busy={form.busy} className="min-h-12 text-lg">Sign in</Button>
+      <Button type="submit" busy={form.busy} className="min-h-12 text-lg">{t("signIn")}</Button>
     </form>
   );
 };

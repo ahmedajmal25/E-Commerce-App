@@ -1,10 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { leaveFor, withNext } from "@/lib/platform/paths";
 import Link from "next/link";
 import SignInFields from "./SignInFields";
 
-const LoginForm = ({ next }: { next: string }) => (
+const LoginForm = ({ next }: { next: string }) => {
+  const t = useTranslations("platform.account");
+  return (
   <div className="mt-7">
     <SignInFields
       // A full load, so that nothing from the signed-out visit lingers.
@@ -14,16 +17,17 @@ const LoginForm = ({ next }: { next: string }) => (
     />
     <div className="mt-7 flex flex-col gap-3 border-t border-(--line) pt-6">
       <p>
-        <Link href="/forgot-password" className="link">Forgot your password?</Link>
+        <Link href="/forgot-password" className="link">{t("forgot")}</Link>
       </p>
       <p>
-        No account yet? <Link href={withNext("/register", next)} className="link">Create one</Link>
+        {t("noAccount")} <Link href={withNext("/register", next)} className="link">{t("createOne")}</Link>
       </p>
       <p className="text-(--muted-ink)">
-        If you&apos;ve ever made an account in a shop here, the same email and password work.
+        {t("sameAccount")}
       </p>
     </div>
   </div>
-);
+  );
+};
 
 export default LoginForm;
