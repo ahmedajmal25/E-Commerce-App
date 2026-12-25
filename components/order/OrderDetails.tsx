@@ -9,6 +9,7 @@ import ProductImage from "@/components/store/ProductImage";
 import type { Order } from "@/lib/types";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import AfterSales from "./AfterSales";
 import OrderAgain from "./OrderAgain";
 import OrderTimeline from "./OrderTimeline";
 import Tracking from "./Tracking";
@@ -71,6 +72,7 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
             </ul>
             <OrderAgain number={order.number} />
           </section>
+          {order.status !== "pending" && <AfterSales order={order} />}
         </div>
 
         <div className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">

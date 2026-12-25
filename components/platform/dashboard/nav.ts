@@ -7,6 +7,7 @@ import {
   Star,
   Store,
   Tag,
+  Undo2,
   WalletCards,
 } from "lucide-react";
 import type { Messages } from "next-intl";
@@ -31,6 +32,7 @@ export const MORE_GROUPS: { id: keyof Messages["platform"]["nav"]["groups"]; ite
   {
     id: "selling",
     items: [
+      { href: "/dashboard/returns", id: "returns", Icon: Undo2 },
       { href: "/dashboard/discounts", id: "discounts", Icon: Tag },
       { href: "/dashboard/reviews", id: "reviews", Icon: Star },
     ],

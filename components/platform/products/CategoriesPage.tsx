@@ -8,7 +8,7 @@ import { useLoad } from "@/lib/platform/useLoad";
 import { useState } from "react";
 import Button from "../ui/Button";
 import Dialog, { ConfirmDialog } from "../ui/Dialog";
-import { SelectField, TextField } from "../ui/Field";
+import { CheckField, SelectField, TextField } from "../ui/Field";
 import Notice from "../ui/Notice";
 import PageHeader from "../ui/PageHeader";
 import { Empty, LoadFailed, LoadingRows } from "../ui/States";
@@ -106,7 +106,8 @@ const CategoriesPage = () => {
 
 const CategoryForm = ({ category, onSaved }: { category?: ManagedCategory; onSaved: (message: string) => void }) => {
   const t = useTranslations("platform.products");
-  const form = useForm({ name: category?.name ?? "", icon: category?.icon ?? "other" });
+  const form = useForm({ name: category?.name ?? "", icon: category?.icon ?? "other", reduced_vat: category?.reduced_vat ?? false });
+  const vat = useTranslations("aftersales.owner");
   const save = form.submit(async () => {
     await request(
       category ? `manage/categories/${category.id}` : "manage/categories",
@@ -132,6 +133,7 @@ const CategoryForm = ({ category, onSaved }: { category?: ManagedCategory; onSav
       >
         {ICONS.map((value) => <option key={value} value={value}>{t(`icons.${value}`)}</option>)}
       </SelectField>
+      <CheckField label={vat("categoryReduced")} checked={form.values.reduced_vat} onChange={(reduced_vat) => form.set({ reduced_vat })} />
       {form.error && <Notice tone="error">{form.error}</Notice>}
       <div><Button type="submit" busy={form.busy}>{category ? t("saveCategory") : t("addCategory")}</Button></div>
     </form>

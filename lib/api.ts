@@ -2,7 +2,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import type { Category, ClosedShop, Page, Platform, Product, ProductDetail, Shop, Theme } from "./types";
+import type { Category, ClosedShop, LegalPage, Page, Platform, Product, ProductDetail, Shop, Theme } from "./types";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
@@ -38,6 +38,8 @@ export const getCategories = cache(() => get<Category[]>("categories"));
 export const getProduct = cache((slug: string) =>
   get<ProductDetail>(`products/${encodeURIComponent(slug)}`)
 );
+
+export const getLegalPage = (kind: string) => get<LegalPage>(`legal/${encodeURIComponent(kind)}`);
 
 export function getProducts(filters: Record<string, string | number | boolean | undefined> = {}) {
   const params = new URLSearchParams();

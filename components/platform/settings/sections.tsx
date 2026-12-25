@@ -108,11 +108,17 @@ export const MessagesSection = () => {
 
 export const TaxSection = () => {
   const t = useTranslations("platform.settings");
+  const vat = useTranslations("aftersales.owner");
   const { money } = useFormat();
   const { shop } = useShop();
   const form = useShopForm(
-    ({ tax_rate, prices_include_tax }) => ({ tax_rate: tax_rate.replace(/\.?0+$/, "") || "0", prices_include_tax }),
-    (values) => ({ ...values, tax_rate: decimal(values.tax_rate) || "0" })
+    ({ tax_rate, reduced_tax_rate, small_business, prices_include_tax }) => ({
+      tax_rate: tax_rate.replace(/\.?0+$/, "") || "0",
+      reduced_tax_rate: reduced_tax_rate.replace(/\.?0+$/, "") || "0",
+      small_business,
+      prices_include_tax,
+    }),
+    (values) => ({ ...values, tax_rate: decimal(values.tax_rate) || "0", reduced_tax_rate: decimal(values.reduced_tax_rate) || "0" })
   );
   const { values, set, fields } = form;
   const rate = Number(decimal(values.tax_rate));
@@ -121,7 +127,10 @@ export const TaxSection = () => {
 
   return (
     <SettingsSection id="tax" title={t("tax")} form={form}>
+      <CheckField label={vat("smallBusiness")} hint={vat("smallBusinessHint")} checked={values.small_business} onChange={(small_business) => set({ small_business })} />
+      {!values.small_business && <>
       <TextField label={t("taxRate")} className="max-w-48" inputMode="decimal" suffix="%" hint={t("taxRateHint")} value={values.tax_rate} onChange={(tax_rate) => set({ tax_rate })} error={fields.tax_rate} />
+      <TextField label={vat("reducedRate")} className="max-w-48" inputMode="decimal" suffix="%" hint={vat("reducedRateHint")} value={values.reduced_tax_rate} onChange={(reduced_tax_rate) => set({ reduced_tax_rate })} error={fields.reduced_tax_rate} />
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-semibold">{t("taxHow")}</legend>
         <CheckField type="radio" name="tax" label={t("taxAdd")} hint={t("taxAddHint")} checked={!included} onChange={() => set({ prices_include_tax: false })} />
@@ -136,6 +145,7 @@ export const TaxSection = () => {
           })}
         </p>
       )}
+      </>}
     </SettingsSection>
   );
 };

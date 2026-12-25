@@ -5,6 +5,7 @@ import FormError from "@/components/form/FormError";
 import { useSubmit } from "@/components/form/useSubmit";
 import { useMoney } from "@/components/store/formats";
 import Price from "@/components/store/Price";
+import { UnitPrice } from "@/components/store/ProductPrice";
 import ProductImage from "@/components/store/ProductImage";
 import QuantityPicker from "@/components/store/QuantityPicker";
 import { useStore } from "@/components/store/StoreProvider";
@@ -44,6 +45,7 @@ const CartItem = ({ item, problem, onNavigate }: Props) => {
               {product.name}
             </Link>
             {product.option && <p className="text-ink-soft">{product.option}</p>}
+            <UnitPrice of={product.unit_price} />
           </div>
           <div className="shrink-0 text-right">
             <p className="font-semibold"><Price amount={item.subtotal} /></p>

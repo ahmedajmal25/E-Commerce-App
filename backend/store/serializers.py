@@ -3,6 +3,7 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import AUTO_SKU, Category, Order, OrderItem, Product, Review, Shop, StockAlert
+from .unit_price import content_text
 
 
 def shown_sku(sku):
@@ -18,6 +19,7 @@ class ShopSerializer(serializers.ModelSerializer):
         fields = [
             "name", "slug", "is_published", "tagline", "description", "logo", "accent", "theme",
             "announcement", "contact_email", "returns_policy", "currency", "tax_rate",
+            "reduced_tax_rate", "small_business",
             "prices_include_tax", "shipping_fee", "free_shipping_over", "payment_methods",
             "language", "country", "ships_to", "shipping_fee_abroad", "offers_pickup",
             "pickup_address", "delivery_days_min", "delivery_days_max",
@@ -36,6 +38,8 @@ class CategorySerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer()
     image = serializers.CharField(source="picture")
+    content = serializers.SerializerMethodField()
+    unit_price = serializers.ReadOnlyField()
     sku = serializers.SerializerMethodField()
     rating = serializers.SerializerMethodField()
 
@@ -43,11 +47,14 @@ class ProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             "id", "sku", "name", "slug", "price", "compare_at_price", "stock", "image", "category",
-            "group", "option", "rating",
+            "group", "option", "content", "unit_price", "rating",
         ]
 
     def get_sku(self, product):
         return shown_sku(product.sku)
+
+    def get_content(self, product):
+        return content_text(product.content_amount, product.content_unit)
 
     def get_rating(self, product):
         """Only filled in where the query worked it out, such as product lists."""
@@ -123,7 +130,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItem
-        fields = ["id", "name", "price", "quantity", "subtotal", "image", "slug"]
+        fields = ["id", "name", "price", "quantity", "subtotal", "tax_rate", "image", "slug"]
 
     def get_image(self, item):
         return item.product.picture if item.product else ""
@@ -142,8 +149,8 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = [
             "number", "status", "status_label", "payment_method", "currency", "subtotal",
-            "discount", "shipping", "tax", "tax_included", "total", "note",
-            "carrier_name", "tracking_number", "tracking_url", "shipped_at", "refunded_at",
+            "discount", "shipping", "tax", "tax_included", "tax_lines", "small_business", "total", "note",
+            "carrier_name", "tracking_number", "tracking_url", "shipped_at", "delivered_at", "refunded_at",
             "pickup", "pickup_address",
             "email", "full_name", "address", "city", "postal_code", "country",
             "created_at", "paid_at", "items",

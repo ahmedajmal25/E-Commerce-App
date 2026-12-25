@@ -1,4 +1,5 @@
 import ProductImage from "@/components/store/ProductImage";
+import PriceNote from "@/components/store/PriceNote";
 import ProductPrice from "@/components/store/ProductPrice";
 import { cn } from "@/lib/utils";
 import BuyBox from "./BuyBox";
@@ -27,6 +28,7 @@ const ShowcaseProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => {
           {breadcrumb}
           <h1 className={cn("sign text-4xl text-pretty wrap-anywhere", image ? "lg:text-5xl" : "sm:text-6xl lg:text-7xl")}>{name}</h1>
           <p className="text-2xl"><ProductPrice product={product} /></p>
+          <PriceNote content={product.content} />
           <RatingLink rating={rating} />
         </div>
         <div className="w-full max-w-md space-y-7 text-left">

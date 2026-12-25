@@ -38,7 +38,7 @@ def written_in(find_language):
     return decorate
 
 
-def send(to, subject, paragraphs, shop=None):
+def send(to, subject, paragraphs, shop=None, attachments=()):
     """Send as the shop, or as the platform when there is no shop."""
     name = shop.name if shop else settings.PLATFORM_NAME
     EmailMessage(
@@ -47,6 +47,7 @@ def send(to, subject, paragraphs, shop=None):
         from_email=formataddr((" ".join(name.split()), parseaddr(settings.DEFAULT_FROM_EMAIL)[1])),
         to=[to],
         reply_to=[shop.contact_email] if shop and shop.contact_email else None,
+        attachments=list(attachments),
     ).send()
 
 
@@ -86,7 +87,7 @@ def summary(order):
     if not order.tax_included:
         lines.append(line(_("Tax"), order.tax))
     lines.append(line(_("Total"), order.total))
-    if order.tax_included and order.tax:
+    if order.tax_included and order.tax and not order.small_business:
         lines.append(line(_("Includes tax of"), order.tax))
     return "\n".join(lines)
 
@@ -107,6 +108,8 @@ def order_link(order):
 
 @written_in(lambda order: order.language)
 def send_order_confirmation(order):
+    from aftersales.legal import withdrawal_text  # It builds on this module.
+
     if order.payment_method == order.Payment.CARD:
         payment = _("Thank you! We've received your payment.")
     elif order.pickup:
@@ -123,6 +126,7 @@ def send_order_confirmation(order):
             destination(order),
             order.pickup and _("We'll email you when it's ready to collect."),
             order_link(order),
+            withdrawal_text(order.shop, order.language),
         ],
         order.shop,
     )
@@ -154,6 +158,8 @@ def send_new_order(order):
 
 @written_in(lambda order: order.language)
 def send_shipped(order):
+    from aftersales.documents import attachment  # It builds on this module.
+
     names = {"shop": order.shop.name, "number": order.number}
     if order.pickup:
         subject = _("Your %(shop)s order is ready to collect") % names
@@ -167,7 +173,14 @@ def send_shipped(order):
         ]
         subject = _("Your %(shop)s order is on its way") % names
         news = [_("We've shipped order %(number)s.") % names, "\n".join(filter(None, tracking))]
-    send(order.email, subject, [greeting(order.full_name), *news, order_link(order)], order.shop)
+    invoice = order.documents.filter(kind="invoice").first()
+    send(
+        order.email,
+        subject,
+        [greeting(order.full_name), *news, order_link(order)],
+        order.shop,
+        attachments=attachment(invoice),
+    )
 
 
 @written_in(lambda order: order.language)

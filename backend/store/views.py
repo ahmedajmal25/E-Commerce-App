@@ -18,6 +18,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from aftersales import refunds
+
 from . import billing, checkout
 from .cart import add_to_cart, check_stock, find_cart, get_or_create_cart
 from .formats import language
@@ -237,12 +239,13 @@ class ReviewDetailView(APIView):
 def cart_response(request, cart):
     items = list(cart.items.select_related("product__category")) if cart else []
     shop = get_current_shop(request)
-    subtotal = sum(item.product.price * item.quantity for item in items)
+    lines = [(item.product.price * item.quantity, shop.vat_rate(item.product)) for item in items]
+    subtotal = sum(amount for amount, _rate in lines)
     country = request.query_params.get("country") or shop.country
     pickup = request.query_params.get("pickup") == "true"
     discount = cart.discount if cart else None
     problem = discount.problem(subtotal) if discount and items else ""
-    totals = calculate(shop, subtotal, None if problem else discount, country, pickup)
+    totals = calculate(shop, lines, None if problem else discount, country, pickup)
     to_free_shipping = None
     ships_home = country == shop.country and not pickup
     if shop.free_shipping_over is not None and shop.shipping_fee and ships_home:
@@ -267,6 +270,7 @@ def cart_response(request, cart):
             "shipping": str(totals.shipping),
             "tax": str(totals.tax),
             "tax_included": totals.tax_included,
+            "tax_lines": totals.tax_lines,
             "total": str(totals.total),
             "to_free_shipping": None if to_free_shipping is None else str(to_free_shipping),
         }
@@ -516,11 +520,13 @@ def stripe_webhook(request):
             checkout.cancel_unpaid(order)
         elif order and thing.payment_status == "paid":
             checkout.mark_paid(order, thing.payment_intent)
-    elif event.type == "charge.refunded" and thing.refunded and thing.payment_intent:
-        # Refunded in Stripe's dashboard. The owner still decides what to do here.
-        Order.objects.filter(
-            stripe_payment_id=thing.payment_intent, stripe_account_id=account, refunded_at=None
-        ).update(refunded_at=timezone.now())
+    elif event.type == "charge.refunded" and thing.payment_intent:
+        # Refunded here or in Stripe's dashboard, in full or in part.
+        order = Order.objects.filter(
+            stripe_payment_id=thing.payment_intent, stripe_account_id=account
+        ).first()
+        if order:
+            refunds.stripe_refunded(order, refunds.amount_refunded(thing, order))
     elif event.type == "account.application.deauthorized" and account:
         billing.disconnect(account)
     elif event.type.startswith("customer.subscription.") and not account:

@@ -1,0 +1,15 @@
+## Livraison
+Livraison en {country} : {shipping_fee}.
+
+[free_shipping] La livraison en {country} est offerte à partir de {free_over} d'achat.
+
+[abroad] Nous livrons aussi : {countries}. Frais de livraison : {abroad_fee}.
+
+[days] La livraison prend en général {days} jours ouvrés après la commande.
+
+[pickup] Vous pouvez aussi retirer votre commande gratuitement : {pickup_address}
+
+## Paiement
+[card] Paiement par carte à la commande.
+
+[cash] Paiement à la livraison ou au retrait.

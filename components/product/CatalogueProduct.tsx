@@ -1,4 +1,5 @@
 import ProductImage from "@/components/store/ProductImage";
+import PriceNote from "@/components/store/PriceNote";
 import ProductPrice from "@/components/store/ProductPrice";
 import BuyBox from "./BuyBox";
 import OptionPicker from "./OptionPicker";
@@ -20,6 +21,7 @@ const CatalogueProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => 
         </div>
         <div className="space-y-5 rounded-shop border-2 border-ink p-5 lg:sticky lg:top-24 lg:row-span-2">
           <p className="sign text-3xl"><ProductPrice product={product} /></p>
+          <PriceNote content={product.content} />
           {options.length > 0 && <OptionPicker product={product} />}
           <BuyBox key={product.id} product={product} />
         </div>

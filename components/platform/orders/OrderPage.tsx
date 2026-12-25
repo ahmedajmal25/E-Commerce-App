@@ -14,6 +14,7 @@ import PageHeader from "../ui/PageHeader";
 import { LoadFailed, LoadingRows } from "../ui/States";
 import Thumb from "../ui/Thumb";
 import { useToaster } from "../ui/Toaster";
+import AfterSalesPanel from "./AfterSalesPanel";
 import PackingSlip from "./PackingSlip";
 import ShipDialog from "./ShipDialog";
 import { isToShip, OrderBadge, usePaymentSummary } from "./status";
@@ -131,6 +132,7 @@ const OrderPage = ({ number }: { number: string }) => {
             )}
           </div>
         </div>
+        <AfterSalesPanel key={order.status} number={order.number} currency={order.currency} onChange={reload} />
       </div>
 
       <PackingSlip order={order} />

@@ -25,7 +25,7 @@ class ShopSettingsSerializer(serializers.ModelSerializer):
         fields = [
             "name", "slug", "url", "is_published", "tagline", "description", "logo", "accent", "theme",
             "announcement", "contact_email", "returns_policy", "currency", "tax_rate",
-            "prices_include_tax", "shipping_fee", "free_shipping_over", "accepts_pay_on_delivery",
+            "reduced_tax_rate", "small_business", "prices_include_tax", "shipping_fee", "free_shipping_over", "accepts_pay_on_delivery",
             "language", "country", "ships_abroad_to", "ships_to", "shipping_fee_abroad",
             "offers_pickup", "pickup_address", "delivery_days_min", "delivery_days_max",
             "payment_methods", "stripe_account_id", "stripe_ready", "plan", "plan_label",
@@ -60,6 +60,11 @@ class ShopSettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"delivery_days_max": _("This should be at least the first number.")}
             )
+        reduced = value("reduced_tax_rate")
+        if reduced is not None and reduced > (value("tax_rate") or 0) and "reduced_tax_rate" in data:
+            raise serializers.ValidationError(
+                {"reduced_tax_rate": _("This should be lower than the normal rate.")}
+            )
         return data
 
     def validate_currency(self, value):
@@ -73,7 +78,7 @@ class CategorySettingsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Category
-        fields = ["id", "name", "slug", "icon", "product_count"]
+        fields = ["id", "name", "slug", "icon", "reduced_vat", "product_count"]
         read_only_fields = ["slug"]
 
     def validate_name(self, value):
@@ -90,12 +95,14 @@ class ProductSettingsSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(required=False, allow_null=True, validators=[check_image])
     picture = serializers.CharField(read_only=True)
     category_name = serializers.CharField(source="category.name", read_only=True)
+    unit_price = serializers.ReadOnlyField()
 
     class Meta:
         model = Product
         fields = [
             "id", "sku", "name", "slug", "description", "category", "category_name", "price",
-            "compare_at_price", "stock", "group", "option", "image", "image_url", "picture",
+            "compare_at_price", "reduced_vat", "content_amount", "content_unit", "unit_price", "stock",
+            "group", "option", "image", "image_url", "picture",
             "is_active", "is_featured", "created_at", "updated_at",
         ]  # fmt: skip
         read_only_fields = ["slug"]
@@ -120,6 +127,10 @@ class ProductSettingsSerializer(serializers.ModelSerializer):
         if before is not None and before <= value("price"):
             raise serializers.ValidationError(
                 {"compare_at_price": _("This should be higher than the price.")}
+            )
+        if bool(value("content_amount")) != bool(value("content_unit")):
+            raise serializers.ValidationError(
+                {"content_amount": _("Enter an amount and a unit, such as 500 g.")}
             )
         if value("group") and not value("option"):
             raise serializers.ValidationError({"option": _("Name this option, such as “Large”.")})
