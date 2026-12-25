@@ -157,3 +157,10 @@ export interface Order {
     slug: string | null;
   }[];
 }
+
+/** POST orders/<number>/reorder */
+export interface Reorder {
+  cart: Cart;
+  /** Names of the items that are no longer available. */
+  skipped: string[];
+}

@@ -1,0 +1,20 @@
+import type { Product } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import ProductCard from "./ProductCard";
+
+interface Props {
+  products: Product[];
+  className?: string;
+  /** How many photos to load first, because they're visible right away. */
+  eager?: number;
+}
+
+const ProductGrid = ({ products, className, eager = 0 }: Props) => (
+  <ul className={cn("grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4", className)}>
+    {products.map((product, index) => (
+      <li key={product.id}><ProductCard product={product} priority={index < eager} /></li>
+    ))}
+  </ul>
+);
+
+export default ProductGrid;

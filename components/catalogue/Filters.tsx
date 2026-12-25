@@ -1,0 +1,81 @@
+"use client";
+
+import type { Category } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import { useOptimistic, useTransition } from "react";
+import { listingHref, SORTS, type Listing, type Sort } from "./listing";
+
+/** Every change goes straight into the address, back on page 1. */
+const Filters = ({ listing, categories }: { listing: Listing; categories: Category[] }) => {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [shown, setShown] = useOptimistic(listing);
+
+  const change = (changes: Partial<Listing>) => {
+    const next = { ...shown, ...changes, page: 1 };
+    startTransition(() => {
+      setShown(next);
+      router.push(listingHref(next), { scroll: false });
+    });
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-line py-3" aria-busy={pending}>
+      {pending && <span className="loading-bar" aria-hidden />}
+      {categories.length > 1 && (
+        <Select
+          label="Category"
+          className="max-sm:flex-1"
+          value={shown.category}
+          onChange={(category) => change({ category })}
+          options={[["", "All categories"], ...categories.map(({ slug, name }): [string, string] => [slug, name])]}
+        />
+      )}
+      <Check label="In stock" checked={shown.in_stock} onChange={(in_stock) => change({ in_stock })} />
+      <Check label="On sale" checked={shown.on_sale} onChange={(on_sale) => change({ on_sale })} />
+      <Select
+        label="Sort by"
+        className="max-sm:w-full sm:ml-auto"
+        value={shown.sort}
+        onChange={(sort) => change({ sort: sort as Sort })}
+        options={Object.entries(SORTS)}
+      />
+    </div>
+  );
+};
+
+interface SelectProps {
+  label: string;
+  value: string;
+  options: [value: string, name: string][];
+  className?: string;
+  onChange: (value: string) => void;
+}
+
+const Select = ({ label, value, options, className, onChange }: SelectProps) => (
+  <label className={cn("flex min-w-0 items-center gap-2", className)}>
+    <span className="shrink-0 text-ink-soft max-sm:sr-only">{label}</span>
+    <select
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className="h-11 w-full min-w-0 max-w-64 rounded-[4px] border border-edge bg-white px-2.5 text-base max-sm:max-w-none"
+    >
+      {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+    </select>
+  </label>
+);
+
+const Check = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) => (
+  <label className="flex min-h-11 items-center gap-2">
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={(event) => onChange(event.target.checked)}
+      className="size-5 accent-ink"
+    />
+    {label}
+  </label>
+);
+
+export default Filters;

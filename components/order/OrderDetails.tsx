@@ -1,85 +1,118 @@
 "use client";
 
-import CartSummary from "@/components/cart/CartSummary";
-import Message from "@/components/store/Message";
-import { useStore } from "@/components/store/StoreProvider";
-import { api, errorMessage } from "@/lib/client";
+import Totals from "@/components/cart/Totals";
+import Button from "@/components/form/Button";
+import { buttonStyles } from "@/components/form/buttonStyles";
+import DateText from "@/components/store/DateText";
+import Price from "@/components/store/Price";
+import ProductImage from "@/components/store/ProductImage";
 import type { Order } from "@/lib/types";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import MiniProductCard from "./MiniProductCard";
+import OrderAgain from "./OrderAgain";
+import OrderTimeline from "./OrderTimeline";
+import Tracking from "./Tracking";
 
-const HEADINGS = {
-  pending: "We're waiting for your payment.",
-  paid: "Thank you! Your order is confirmed.",
-  confirmed: "Thank you! You pay when your order is delivered.",
-  shipped: "Your order is on its way.",
-  delivered: "Your order was delivered.",
-  cancelled: "This order was cancelled.",
+const HEADINGS: Record<Order["status"], string> = {
+  pending: "We're waiting for your payment",
+  paid: "Thank you, your order is confirmed",
+  confirmed: "Thank you, your order is confirmed",
+  shipped: "Your order is on its way",
+  delivered: "Your order was delivered",
+  cancelled: "This order was cancelled",
 };
 
-/** Also where shoppers land after paying, so it asks for the latest status. */
-const OrderDetails = ({ number }: { number: string }) => {
-  const { reload } = useStore();
-  const [order, setOrder] = useState<Order>();
-  const [error, setError] = useState("");
+const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => void }) => (
+  <div className="container-shop py-10">
+    <h1 className="sign text-3xl sm:text-4xl">{HEADINGS[order.status]}</h1>
+    <p className="mt-2 text-lg">
+      Order <strong className="break-all">{order.number}</strong>, placed <DateText date={order.created_at} />
+    </p>
+    <div className="mt-4 max-w-prose space-y-4"><WhatNow order={order} onRefresh={onRefresh} /></div>
 
-  const refresh = useCallback(async () => {
-    setError("");
-    try {
-      setOrder(await api<Order>(`orders/${encodeURIComponent(number)}/refresh`, "POST"));
-      await reload(); // Paying empties the cart.
-    } catch (error) {
-      setError(errorMessage(error));
-    }
-  }, [number, reload]);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-
-  if (error) {
-    return (
-      <Message title="We couldn't load this order.">
-        <p className="text-gray-600">{error}</p>
-        <button className="default-btn" onClick={refresh}>Try again</button>
-      </Message>
-    );
-  }
-  if (!order) return <Message title="Loading…" />;
-
-  return (
-    <div className="main-max-width padding-x mx-auto py-9">
-      <h1 className="font-semibold text-2xl text-gray-800">{HEADINGS[order.status]}</h1>
-      <p className="text-gray-600 mt-2 mb-6">Order {order.number}</p>
-      {order.status === "pending" && (
-        <div className="flex flex-wrap gap-4 mb-6">
-          <button className="default-btn" onClick={refresh}>Check again</button>
-          <Link className="wish-btn" href="/cart">Back to cart</Link>
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-start gap-8">
-        <div className="lg:flex-1 max-lg:w-full space-y-6 min-w-0">
-          <div className="flex flex-wrap gap-4">
+    <div className="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_24rem]">
+      <div className="min-w-0 space-y-10">
+        {order.status !== "cancelled" && order.status !== "pending" && <OrderTimeline order={order} />}
+        <Tracking order={order} />
+        <section>
+          <h2 className="mb-3 text-xl font-semibold">Items</h2>
+          <ul className="border-t border-line">
             {order.items.map((item) => (
-              <MiniProductCard key={item.id} {...item} currency={order.currency} />
+              <li key={item.id} className="flex items-center gap-4 border-b border-line py-4">
+                <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded-[4px]">
+                  <ProductImage src={item.image} alt="" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  {item.slug ? (
+                    <Link href={`/products/${item.slug}`} className="font-medium break-words hover:underline">{item.name}</Link>
+                  ) : (
+                    <span className="font-medium break-words">{item.name}</span>
+                  )}
+                  <p className="text-ink-soft">
+                    {item.quantity} × <Price amount={item.price} currency={order.currency} />
+                  </p>
+                </div>
+                <p className="font-semibold"><Price amount={item.subtotal} currency={order.currency} /></p>
+              </li>
             ))}
-          </div>
-          <div>
-            <h2 className="font-semibold mb-2">Delivery address</h2>
-            <address className="not-italic text-gray-600 leading-6">
-              {order.full_name}<br />
-              {order.address}<br />
-              {order.postal_code} {order.city}<br />
-              {order.country}
-            </address>
-          </div>
+          </ul>
+          <OrderAgain number={order.number} />
+        </section>
+      </div>
+
+      <div className="space-y-6 rounded-[4px] bg-wash p-5 sm:p-6">
+        <Totals of={order} currency={order.currency} />
+        <div>
+          <h2 className="font-semibold">Delivery address</h2>
+          <address className="mt-1 break-words not-italic">
+            {order.full_name}<br />
+            {order.address}<br />
+            {order.postal_code} {order.city}<br />
+            {order.country}
+          </address>
         </div>
-        <CartSummary cart={order} currency={order.currency} />
+        <div>
+          <h2 className="font-semibold">Contact</h2>
+          <p className="mt-1 break-all">{order.email}</p>
+        </div>
+        {order.note && (
+          <div>
+            <h2 className="font-semibold">Your note</h2>
+            <p className="mt-1 break-words whitespace-pre-line">{order.note}</p>
+          </div>
+        )}
       </div>
     </div>
+  </div>
+);
+
+/** What the status means for the shopper, and what they can do about it. */
+const WhatNow = ({ order, onRefresh }: { order: Order; onRefresh: () => void }) => {
+  const total = <Price amount={order.total} currency={order.currency} />;
+  const refund = order.refunded_at && (
+    <p>
+      We refunded {total} on <DateText date={order.refunded_at} />. It can take a few days to reach your account.
+    </p>
   );
+  switch (order.status) {
+    case "pending":
+      return (
+        <>
+          <p>If you&apos;ve just paid, it can take a moment to come through. If you didn&apos;t finish paying, your cart is still there.</p>
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={onRefresh}>Check again</Button>
+            <Link className={buttonStyles({ look: "plain" })} href="/cart">Back to your cart</Link>
+          </div>
+        </>
+      );
+    case "cancelled":
+      return refund || <p>You haven&apos;t been charged.</p>;
+    case "paid":
+      return refund || <p>We&apos;ve emailed the details to {order.email}, and we&apos;ll write again when it ships.</p>;
+    case "confirmed":
+      return <p>You pay {total} when it arrives. We&apos;ve emailed the details to {order.email}.</p>;
+    default:
+      return refund;
+  }
 };
 
 export default OrderDetails;

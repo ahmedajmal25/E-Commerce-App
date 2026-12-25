@@ -1,69 +1,107 @@
-import ProductSection from "@/components/home/ProductSection";
-import ProductInfo from "@/components/productDetail/ProductInfo";
-import RatingProgressBar from "@/components/productDetail/RatingProgressBar";
-import ReviewCardContainer from "@/components/productDetail/ReviewCardContainer";
+import ProductSection from "@/components/catalogue/ProductSection";
+import BuyBox from "@/components/product/BuyBox";
+import OptionPicker from "@/components/product/OptionPicker";
+import ProductData from "@/components/product/ProductData";
+import Reviews from "@/components/product/Reviews";
+import DeliveryCost from "@/components/store/DeliveryCost";
+import ProductImage from "@/components/store/ProductImage";
+import ProductPrice from "@/components/store/ProductPrice";
 import Stars from "@/components/store/Stars";
-import { getProduct, getProducts } from "@/lib/api";
-import React from "react";
-
-const LABELS = { 5: "Excellent", 4: "Very Good", 3: "Good", 2: "Fair", 1: "Poor" };
+import { getProduct, getProducts, getShop } from "@/lib/api";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props) {
-  const { name, description } = await getProduct((await params).slug);
-  return { title: name, description: description.slice(0, 160) };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { name, option, description, image, slug } = await getProduct((await params).slug);
+  const title = option ? `${name}, ${option}` : name;
+  const summary = description.slice(0, 160) || undefined;
+  return {
+    title,
+    description: summary,
+    alternates: { canonical: `/products/${slug}` },
+    openGraph: { title, description: summary, url: `/products/${slug}`, images: image || undefined },
+  };
 }
 
 const ProductPage = async ({ params }: Props) => {
-  const product = await getProduct((await params).slug);
-  const { rating } = product;
-  const related = await getProducts({
-    category: product.category.slug,
-    exclude: product.slug,
-    page_size: 4,
-  });
+  const [product, shop] = await Promise.all([getProduct((await params).slug), getShop()]);
+  if (!shop.is_open) return null;
+  const { name, category, rating, description } = product;
 
   return (
     <>
-      <ProductInfo product={product} />
+      <ProductData product={product} shop={shop} />
+      <div className="container-shop pt-6">
+        <nav aria-label="Breadcrumb" className="mb-5">
+          <Link href={`/categories/${category.slug}`} className="link inline-block py-1">{category.name}</Link>
+        </nav>
 
-      <div className="main-max-width padding-x mx-auto">
-        <h2 className="font-semibold text-xl text-center my-6 text-gray-800">
-          Customer Reviews
-        </h2>
-
-        <div className="w-full flex py-6 gap-6 flex-wrap items-center justify-between max-md:justify-center">
-          <div className="w-[250px] h-[250px] bg-gray-100 rounded-lg px-4 py-6 flex flex-col gap-3 items-center justify-center shadow-lg">
-            <p className="text-5xl font-bold text-gray-800">
-              {rating.count ? rating.average.toFixed(1) : "–"}
-            </p>
-            <small className="text-gray-600 text-sm">
-              {rating.count
-                ? `from ${rating.count} review${rating.count === 1 ? "" : "s"}`
-                : "No reviews yet"}
-            </small>
-            <Stars rating={rating.average} />
+        <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[1.15fr_1fr]">
+          <div className="relative aspect-square overflow-hidden rounded-[4px] max-lg:max-h-[70vh] max-lg:w-full lg:sticky lg:top-6">
+            <ProductImage
+              key={product.image}
+              src={product.image}
+              alt={name}
+              icon={category.icon}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              priority
+            />
           </div>
 
-          <div className="flex flex-col gap-6 w-[700px] max-md:w-full">
-            {([5, 4, 3, 2, 1] as const).map((star) => (
-              <RatingProgressBar
-                key={star}
-                rating={LABELS[star]}
-                numRating={rating.breakdown[star]}
-                total={rating.count}
-              />
-            ))}
+          <div className="flex min-w-0 flex-col gap-7">
+            <div className="space-y-3">
+              <h1 className="sign text-3xl sm:text-4xl">{name}</h1>
+              {rating.count > 0 && (
+                <a href="#reviews" className="flex w-fit items-center gap-2 hover:underline">
+                  <Stars rating={rating.average} />
+                  {rating.average.toFixed(1)} from {rating.count} {rating.count === 1 ? "review" : "reviews"}
+                </a>
+              )}
+              <p className="text-2xl"><ProductPrice product={product} /></p>
+            </div>
+
+            {product.options.length > 0 && <OptionPicker product={product} />}
+            <BuyBox key={product.id} product={product} />
+
+            {description && <p className="max-w-prose text-lg whitespace-pre-line">{description}</p>}
+
+            <dl className="divide-y divide-line border-y border-line [&_dd]:mt-1 [&_dt]:font-semibold [&>div]:py-4">
+              <div>
+                <dt>Delivery</dt>
+                <dd><DeliveryCost shop={shop} /></dd>
+              </div>
+              {shop.returns_policy && (
+                <div>
+                  <dt>Returns</dt>
+                  <dd className="max-w-prose whitespace-pre-line">{shop.returns_policy}</dd>
+                </div>
+              )}
+            </dl>
           </div>
         </div>
       </div>
 
-      <ReviewCardContainer slug={product.slug} />
-      <ProductSection title="Products from the same category" products={related.results} />
+      <Reviews slug={product.slug} rating={rating} />
+      <Suspense>
+        <Related category={category.slug} exclude={product.slug} name={category.name} />
+      </Suspense>
     </>
+  );
+};
+
+const Related = async ({ category, exclude, name }: { category: string; exclude: string; name: string }) => {
+  const { results } = await getProducts({ category, exclude, page_size: 4 });
+  return (
+    <ProductSection
+      title={`More in ${name}`}
+      products={results}
+      more={{ href: `/categories/${category}`, label: "See them all" }}
+    />
   );
 };
 

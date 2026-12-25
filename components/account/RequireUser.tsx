@@ -1,6 +1,8 @@
 "use client";
 
-import Message from "@/components/store/Message";
+import Button from "@/components/form/Button";
+import { buttonStyles } from "@/components/form/buttonStyles";
+import Message, { Loading } from "@/components/store/Message";
 import { useStore } from "@/components/store/StoreProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,21 +14,20 @@ const RequireUser = ({ children }: { children: React.ReactNode }) => {
   if (user) return children;
   if (user === null) {
     return (
-      <Message title="Please sign in to continue.">
-        <Link href={`/login?next=${encodeURIComponent(path)}`} className="default-btn">
-          Sign in
-        </Link>
+      <Message title="Sign in to see your account">
+        <Link href={`/login?next=${encodeURIComponent(path)}`} className={buttonStyles()}>Sign in</Link>
+        <p>Ordered without an account? <Link href="/orders" className="link">Find your order</Link></p>
       </Message>
     );
   }
   if (loadError) {
     return (
-      <Message title="We couldn't load your account.">
-        <button className="default-btn" onClick={reload}>Try again</button>
+      <Message title="We couldn't load your account">
+        <Button onClick={reload}>Try again</Button>
       </Message>
     );
   }
-  return <Message title="Loading…" />;
+  return <Loading />;
 };
 
 export default RequireUser;

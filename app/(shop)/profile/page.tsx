@@ -1,17 +1,7 @@
-import RequireUser from "@/components/account/RequireUser";
-import Wishlist from "@/components/account/Wishlist";
-import PurchasedOrder from "@/components/order/PurchasedOrder";
-import React from "react";
+import OrderList from "@/components/order/OrderList";
 
-export const metadata = { title: "My account" };
+export const metadata = { title: "Your orders" };
 
-const ProfilePage = () => {
-  return (
-    <RequireUser>
-      <PurchasedOrder />
-      <Wishlist />
-    </RequireUser>
-  );
-};
+const OrdersPage = () => <OrderList />;
 
-export default ProfilePage;
+export default OrdersPage;

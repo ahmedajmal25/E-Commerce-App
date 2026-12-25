@@ -30,7 +30,7 @@ export const getProduct = cache((slug: string) =>
   get<ProductDetail>(`products/${encodeURIComponent(slug)}`)
 );
 
-export function getProducts(filters: Record<string, string | number | undefined> = {}) {
+export function getProducts(filters: Record<string, string | number | boolean | undefined> = {}) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     if (value !== undefined && value !== "") params.set(key, String(value));

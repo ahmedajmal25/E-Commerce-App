@@ -1,36 +1,31 @@
-import ProductBrowser from "@/components/category/ProductBrowser";
-import { getCategories, getProducts, pageNumber } from "@/lib/api";
+import { listingHref, readListing, type SearchParams } from "@/components/catalogue/listing";
+import ProductBrowser from "@/components/catalogue/ProductBrowser";
+import { getCategories, getProducts } from "@/lib/api";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import React from "react";
 
 interface Props {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<SearchParams>;
 }
 
 async function findCategory(slug: string) {
   return (await getCategories()).find((category) => category.slug === slug) ?? notFound();
 }
 
-export async function generateMetadata({ params }: Props) {
-  return { title: (await findCategory((await params).slug)).name };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { name, slug } = await findCategory((await params).slug);
+  return { title: name, alternates: { canonical: listingHref({ category: slug }) } };
 }
 
 const CategoryPage = async ({ params, searchParams }: Props) => {
-  const { slug } = await params;
-  const category = await findCategory(slug);
-  const page = pageNumber((await searchParams).page);
-  const [categories, products] = await Promise.all([
-    getCategories(),
-    getProducts({ category: slug, page }),
-  ]);
-
+  const category = await findCategory((await params).slug);
+  const listing = readListing(await searchParams, category.slug);
+  const [categories, products] = await Promise.all([getCategories(), getProducts({ ...listing })]);
   return (
     <ProductBrowser
-      title={category.name}
-      path={`/categories/${slug}`}
-      activeCategory={slug}
-      {...{ categories, products, page }}
+      title={listing.query ? `“${listing.query}” in ${category.name}` : category.name}
+      {...{ listing, categories, products }}
     />
   );
 };

@@ -1,25 +1,26 @@
-import ProductBrowser from "@/components/category/ProductBrowser";
-import { getCategories, getProducts, pageNumber } from "@/lib/api";
-
-export const metadata = { title: "Products" };
+import { readListing, type SearchParams } from "@/components/catalogue/listing";
+import ProductBrowser from "@/components/catalogue/ProductBrowser";
+import { getCategories, getProducts } from "@/lib/api";
+import type { Metadata } from "next";
 
 interface Props {
-  searchParams: Promise<{ query?: string | string[]; page?: string | string[] }>;
+  searchParams: Promise<SearchParams>;
+}
+
+function titleOf({ query, on_sale }: { query: string; on_sale: boolean }) {
+  if (query) return `Results for “${query}”`;
+  return on_sale ? "On sale" : "All products";
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const listing = readListing(await searchParams);
+  return { title: titleOf(listing), robots: listing.query ? { index: false } : undefined };
 }
 
 const ProductsPage = async ({ searchParams }: Props) => {
-  const params = await searchParams;
-  const query = [params.query ?? ""].flat()[0].trim();
-  const page = pageNumber(params.page);
-  const [categories, products] = await Promise.all([getCategories(), getProducts({ query, page })]);
-
-  return (
-    <ProductBrowser
-      title={query ? `Results for “${query}”` : "All Products"}
-      path="/products"
-      {...{ categories, products, page, query }}
-    />
-  );
+  const listing = readListing(await searchParams);
+  const [categories, products] = await Promise.all([getCategories(), getProducts({ ...listing })]);
+  return <ProductBrowser title={titleOf(listing)} {...{ listing, categories, products }} />;
 };
 
 export default ProductsPage;

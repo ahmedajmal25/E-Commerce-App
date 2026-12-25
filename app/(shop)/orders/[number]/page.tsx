@@ -1,12 +1,9 @@
-import RequireUser from "@/components/account/RequireUser";
-import OrderDetails from "@/components/order/OrderDetails";
+import OrderPage from "@/components/order/OrderPage";
 
-export const metadata = { title: "Your order" };
+export const metadata = { title: "Your order", robots: { index: false } };
 
-const OrderPage = async ({ params }: { params: Promise<{ number: string }> }) => (
-  <RequireUser>
-    <OrderDetails number={(await params).number} />
-  </RequireUser>
+const Page = async ({ params }: { params: Promise<{ number: string }> }) => (
+  <OrderPage number={(await params).number} />
 );
 
-export default OrderPage;
+export default Page;

@@ -31,6 +31,9 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
     throw new ApiError("We couldn't reach the store. Check your connection and try again.", 0);
   }
   if (response.status === 204) return undefined as T;
+  if (response.status === 429) {
+    throw new ApiError("That's a lot of tries in a row. Please wait a minute, then try again.", 429);
+  }
 
   const data = await response.json().catch(() => null);
   if (response.ok && data !== null) return data;
@@ -54,5 +57,8 @@ export function errorMessage(error: unknown) {
 
 /** Only allow paths on this site, so a crafted link can't send people elsewhere. */
 export function safePath(path: string | string[] | undefined) {
-  return typeof path === "string" && /^\/(?![/\\])/.test(path) ? path : "/";
+  if (typeof path !== "string" || !path.startsWith("/")) return "/";
+  // Parsed the way browsers do, because "//evil.com" and "/<tab>/evil.com" leave the site.
+  const site = "http://this.site";
+  return URL.canParse(path, site) && new URL(path, site).origin === site ? path : "/";
 }
