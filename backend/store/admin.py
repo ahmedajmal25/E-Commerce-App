@@ -15,7 +15,8 @@ class ShopAdmin(admin.ModelAdmin):
     search_fields = ["name", "slug", "owner__email"]
     autocomplete_fields = ["owner"]
     prepopulated_fields = {"slug": ["name"]}
-
+    # Changed at /admin on the platform itself, which keeps a log.
+    readonly_fields = ["plan", "trial_ends_at"]
 
 
 @admin.register(Category)

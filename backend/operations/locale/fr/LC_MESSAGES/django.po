@@ -1,0 +1,116 @@
+# ShopMind operations
+msgid ""
+msgstr ""
+"Project-Id-Version: ShopMind VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 00:35+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "This shop already has a plan."
+msgstr "Cette boutique a déjà un abonnement."
+
+msgid "Choose a day within the next year."
+msgstr "Choisissez un jour dans les douze prochains mois."
+
+msgid "Stripe couldn't cancel the shop's subscription, so nothing was changed."
+msgstr "Stripe n’a pas pu résilier l’abonnement de la boutique. Rien n’a été modifié."
+
+#, python-format
+msgid "Question from %(shop)s: %(subject)s"
+msgstr "Question de %(shop)s : %(subject)s"
+
+#, python-format
+msgid "%(shop)s was reported"
+msgstr "%(shop)s a fait l’objet d’un signalement"
+
+#, python-format
+msgid "Answer to your question: %(subject)s"
+msgstr "Réponse à votre question : %(subject)s"
+
+#, python-format
+msgid "Write back in your dashboard: %(link)s"
+msgstr "Pour répondre, ouvrez votre tableau de bord : %(link)s"
+
+#, python-format
+msgid "%(shop)s has been suspended"
+msgstr "%(shop)s a été suspendue"
+
+#, python-format
+msgid ""
+"We have suspended %(shop)s. Visitors can't open it, and it takes no orders. You can still use "
+"your dashboard and send orders you already have."
+msgstr ""
+"Nous avons suspendu %(shop)s. Les visiteurs ne peuvent plus y accéder ni commander. Vous pouvez "
+"toujours utiliser votre tableau de bord et expédier les commandes déjà reçues."
+
+msgid "A person made this decision, not a program."
+msgstr "Cette décision a été prise par une personne, et non par un programme."
+
+#, python-format
+msgid "If you disagree, or have fixed the problem, tell us here: %(link)s"
+msgstr "Si vous n’êtes pas d’accord ou si vous avez réglé le problème, écrivez-nous ici : %(link)s"
+
+msgid "You can also take the decision to court."
+msgstr "Vous pouvez aussi contester la décision devant un tribunal."
+
+#, python-format
+msgid "%(shop)s is no longer suspended"
+msgstr "%(shop)s n’est plus suspendue"
+
+#, python-format
+msgid "We have lifted the suspension of %(shop)s."
+msgstr "Nous avons levé la suspension de %(shop)s."
+
+msgid "It isn't published yet. You can do that in your dashboard."
+msgstr "La boutique n’est pas encore publiée. Vous pouvez le faire depuis votre tableau de bord."
+
+msgid "We have received your report"
+msgstr "Nous avons bien reçu votre signalement"
+
+#, python-format
+msgid ""
+"Thank you for telling us about %(shop)s. A person will look at your report, and we'll email you "
+"what we decide."
+msgstr ""
+"Merci de nous avoir signalé %(shop)s. Une personne va examiner votre signalement et nous vous "
+"communiquerons notre décision par e-mail."
+
+msgid "If you didn't report anything, you can ignore this email."
+msgstr "Si vous n’avez rien signalé, vous pouvez ignorer cet e-mail."
+
+msgid "Our decision about your report"
+msgstr "Notre décision concernant votre signalement"
+
+#, python-format
+msgid "We have looked at your report about %(shop)s."
+msgstr "Nous avons examiné votre signalement concernant %(shop)s."
+
+msgid ""
+"If you disagree, you can report the shop again with more details, or go to the authorities or a "
+"court."
+msgstr ""
+"Si vous n’êtes pas d’accord, vous pouvez signaler à nouveau la boutique avec plus de précisions, "
+"ou vous adresser aux autorités ou à un tribunal."
+
+msgid "Illegal content or products"
+msgstr "Contenus ou produits illicites"
+
+msgid "Against our terms"
+msgstr "Non-respect de nos conditions d’utilisation"
+
+msgid "Please confirm this to send your report."
+msgstr "Veuillez confirmer ce point pour envoyer votre signalement."
+
+msgid "We need this to look into your report."
+msgstr "Nous en avons besoin pour examiner votre signalement."
+
+msgid "There is no shop at this address."
+msgstr "Il n’y a pas de boutique à cette adresse."
+

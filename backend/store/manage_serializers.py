@@ -4,6 +4,8 @@ from django.db import transaction
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
+from operations.serializers import SuspensionSerializer
+
 from .models import Category, DiscountCode, Order, Product, Review, Shop, validate_shop_slug
 from .product_list import FIELD_NAMES
 from .serializers import OrderSerializer
@@ -19,6 +21,7 @@ def check_image(image):
 class ShopSettingsSerializer(serializers.ModelSerializer):
     logo = serializers.ImageField(required=False, allow_null=True, validators=[check_image])
     plan_label = serializers.CharField(source="get_plan_display", read_only=True)
+    suspension = SuspensionSerializer(read_only=True, default=None)
 
     class Meta:
         model = Shop
@@ -29,7 +32,7 @@ class ShopSettingsSerializer(serializers.ModelSerializer):
             "language", "country", "ships_abroad_to", "ships_to", "shipping_fee_abroad",
             "offers_pickup", "pickup_address", "delivery_days_min", "delivery_days_max",
             "payment_methods", "stripe_account_id", "stripe_ready", "plan", "plan_label",
-            "plan_is_current", "trial_ends_at",
+            "plan_is_current", "trial_ends_at", "suspension",
         ]  # fmt: skip
         read_only_fields = [
             "is_published", "ships_to", "stripe_account_id", "stripe_ready", "plan", "trial_ends_at",

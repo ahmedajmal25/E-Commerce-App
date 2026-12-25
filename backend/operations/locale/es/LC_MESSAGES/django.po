@@ -1,0 +1,116 @@
+# ShopMind operations
+msgid ""
+msgstr ""
+"Project-Id-Version: ShopMind VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 00:35+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "This shop already has a plan."
+msgstr "Esta tienda ya tiene un plan."
+
+msgid "Choose a day within the next year."
+msgstr "Elija un día dentro de los próximos doce meses."
+
+msgid "Stripe couldn't cancel the shop's subscription, so nothing was changed."
+msgstr "Stripe no pudo cancelar la suscripción de la tienda, así que no se ha cambiado nada."
+
+#, python-format
+msgid "Question from %(shop)s: %(subject)s"
+msgstr "Pregunta de %(shop)s: %(subject)s"
+
+#, python-format
+msgid "%(shop)s was reported"
+msgstr "Han denunciado %(shop)s"
+
+#, python-format
+msgid "Answer to your question: %(subject)s"
+msgstr "Respuesta a su pregunta: %(subject)s"
+
+#, python-format
+msgid "Write back in your dashboard: %(link)s"
+msgstr "Puede contestar desde su panel: %(link)s"
+
+#, python-format
+msgid "%(shop)s has been suspended"
+msgstr "%(shop)s ha sido suspendida"
+
+#, python-format
+msgid ""
+"We have suspended %(shop)s. Visitors can't open it, and it takes no orders. You can still use "
+"your dashboard and send orders you already have."
+msgstr ""
+"Hemos suspendido %(shop)s. Nadie puede visitarla ni hacer pedidos. Usted puede seguir usando su "
+"panel y enviar los pedidos que ya tiene."
+
+msgid "A person made this decision, not a program."
+msgstr "Esta decisión la ha tomado una persona, no un programa."
+
+#, python-format
+msgid "If you disagree, or have fixed the problem, tell us here: %(link)s"
+msgstr "Si no está de acuerdo o ya ha resuelto el problema, escríbanos aquí: %(link)s"
+
+msgid "You can also take the decision to court."
+msgstr "También puede recurrir la decisión ante los tribunales."
+
+#, python-format
+msgid "%(shop)s is no longer suspended"
+msgstr "%(shop)s ya no está suspendida"
+
+#, python-format
+msgid "We have lifted the suspension of %(shop)s."
+msgstr "Hemos levantado la suspensión de %(shop)s."
+
+msgid "It isn't published yet. You can do that in your dashboard."
+msgstr "La tienda aún no está publicada. Puede publicarla desde su panel."
+
+msgid "We have received your report"
+msgstr "Hemos recibido su denuncia"
+
+#, python-format
+msgid ""
+"Thank you for telling us about %(shop)s. A person will look at your report, and we'll email you "
+"what we decide."
+msgstr ""
+"Gracias por avisarnos sobre %(shop)s. Una persona revisará su denuncia y le comunicaremos por "
+"correo lo que decidamos."
+
+msgid "If you didn't report anything, you can ignore this email."
+msgstr "Si usted no ha denunciado nada, puede ignorar este correo."
+
+msgid "Our decision about your report"
+msgstr "Nuestra decisión sobre su denuncia"
+
+#, python-format
+msgid "We have looked at your report about %(shop)s."
+msgstr "Hemos revisado su denuncia sobre %(shop)s."
+
+msgid ""
+"If you disagree, you can report the shop again with more details, or go to the authorities or a "
+"court."
+msgstr ""
+"Si no está de acuerdo, puede volver a denunciar la tienda con más detalles o acudir a las "
+"autoridades o a los tribunales."
+
+msgid "Illegal content or products"
+msgstr "Contenidos o productos ilegales"
+
+msgid "Against our terms"
+msgstr "Incumplimiento de nuestras condiciones"
+
+msgid "Please confirm this to send your report."
+msgstr "Confirme este punto para enviar su denuncia."
+
+msgid "We need this to look into your report."
+msgstr "Lo necesitamos para poder revisar su denuncia."
+
+msgid "There is no shop at this address."
+msgstr "No hay ninguna tienda en esta dirección."
+
