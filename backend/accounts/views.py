@@ -4,6 +4,7 @@ import logging
 from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -95,7 +96,7 @@ class LoginView(APIView):
         user = authenticate(request, **serializer.validated_data)
         if user is None:
             return Response(
-                {"detail": "Wrong email or password."}, status=status.HTTP_400_BAD_REQUEST
+                {"detail": _("Wrong email or password.")}, status=status.HTTP_400_BAD_REQUEST
             )
         sign_in(request, user)
         return Response({"user": UserSerializer(user).data})
@@ -118,7 +119,7 @@ class PasswordResetView(APIView):
             except OSError:  # Includes every SMTP error.
                 logger.exception("Could not send a password reset email")
                 return Response(
-                    {"detail": "We couldn't send the email. Please try again later."},
+                    {"detail": _("We couldn't send the email. Please try again later.")},
                     status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 )
         return Response(status=status.HTTP_204_NO_CONTENT)

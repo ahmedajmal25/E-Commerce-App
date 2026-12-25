@@ -13,6 +13,7 @@ from django.db.models.functions import TruncDate
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.pagination import PageNumberPagination
@@ -45,6 +46,7 @@ from .product_list import (
     save_products,
 )
 from .serializers import shown_sku
+from .shipping import CARRIERS, COUNTRIES
 from .shop import preview_token
 from .tables import MAX_BYTES, BadFile
 
@@ -62,7 +64,7 @@ class OwnerView(APIView):
         super().initial(request, *args, **kwargs)
         self.shop = Shop.objects.filter(owner=request.user).first()
         if self.shop is None:
-            raise NotFound("You don't have a shop yet.")
+            raise NotFound(_("You don't have a shop yet."))
 
     def save(self, serializer_class, instance=None, *, partial=False, **extra):
         serializer = serializer_class(
@@ -88,8 +90,13 @@ class PlatformView(APIView):
         return Response(
             {
                 "name": settings.PLATFORM_NAME,
-                "price": settings.PLAN_PRICE_LABEL,
+                "plan_price": settings.PLAN_PRICE,
+                "plan_currency": settings.PLAN_CURRENCY,
                 "trial_days": 14,
+                "carriers": [
+                    {"code": code, "name": name} for code, (name, _link) in CARRIERS.items()
+                ],
+                "countries": sorted(COUNTRIES),
                 "demo_payments": settings.DEMO_PAYMENTS,
             }
         )
@@ -132,7 +139,7 @@ class AddressCheckView(APIView):
         except DjangoValidationError as error:
             return Response({"available": False, "problem": error.message})
         taken = Shop.objects.filter(slug=slug).exists()
-        problem = "Another shop already uses this address." if taken else ""
+        problem = _("Another shop already uses this address.") if taken else ""
         return Response({"available": not taken, "problem": problem})
 
 
@@ -140,7 +147,7 @@ class PublishView(OwnerView):
     def post(self, request):
         publish = request.data.get("published") is True
         if publish and not self.shop.products.filter(is_active=True).exists():
-            raise ValidationError({"detail": "Add at least one product before you open."})
+            raise ValidationError({"detail": _("Add at least one product before you open.")})
         self.shop.is_published = publish
         self.shop.save(update_fields=["is_published"])
         return Response(ShopSettingsSerializer(self.shop).data)
@@ -286,7 +293,7 @@ class CategoryView(OwnerView):
         try:
             get_object_or_404(self.shop.categories, pk=pk).delete()
         except ProtectedError:
-            raise ValidationError({"detail": "Move or delete this category's products first."})
+            raise ValidationError({"detail": _("Move or delete this category's products first.")})
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -319,7 +326,7 @@ class ListView(APIView):
     def post(self, request):
         file = request.FILES.get("file")
         if not file:
-            raise ValidationError({"detail": "Choose your product list."})
+            raise ValidationError({"detail": _("Choose your product list.")})
         shop = self.shop()
         with reading_a_list():
             products = ProductList.read(
@@ -417,10 +424,10 @@ class ImportConfirmView(OwnerView):
             .first()
         )
         if draft is None:
-            raise ValidationError({"detail": "This list has expired. Please upload it again."})
+            raise ValidationError({"detail": _("This list has expired. Please upload it again.")})
         products = ProductList(**draft.data)
         if products.missing_fields():
-            raise ValidationError({"detail": "Choose the name and price columns first."})
+            raise ValidationError({"detail": _("Choose the name and price columns first.")})
         with reading_a_list():
             rows = products.check(self.shop)
         hide = products.not_in_list(self.shop, rows) if request.data.get("hide_missing") is True else []
@@ -462,10 +469,15 @@ class ProductExportView(ExportView):
 
 
 class OrderExportView(ExportView):
+    """All orders, or with ?status=to_ship only the parcels that have to go out."""
+
     filename = "orders.csv"
 
     def write(self, file):
-        export_orders(self.shop, file)
+        orders = self.shop.orders.all()
+        if self.request.query_params.get("status") == "to_ship":
+            orders = orders.filter(status__in=["paid", "confirmed"], pickup=False)
+        export_orders(orders, file)
 
 
 # --- Orders ---------------------------------------------------------------

@@ -95,7 +95,7 @@ finished. Cancelling a paid order refunds it.
 **Two kinds of payment.** Shoppers pay the shop directly: each owner connects
 their own Stripe account, so turn on Stripe Connect. Owners pay you for their
 plan: create a monthly price in Stripe, and set `STRIPE_PLAN_PRICE` to its ID and
-`PLAN_PRICE_LABEL` to the text shown for it. When a plan ends, the shop stays
+`PLAN_PRICE` and `PLAN_CURRENCY` to what it costs a month. When a plan ends, the shop stays
 visible but can't take orders. A shop marked "complimentary" in the platform admin
 never pays and uses your own Stripe account.
 
@@ -106,11 +106,31 @@ Without `EMAIL_HOST`, local development prints them in the API's terminal, so
 that's where to find a reset link. To send them, fill in the email settings from
 `backend/.env.example` with your email provider's SMTP details.
 
+They are written in the customer's language, and in the shop's for its owner.
+
+## Delivery
+
+A shop sets one price for its own country and one for the other countries it
+delivers to, and can offer pickup. Owners choose a carrier and enter the tracking
+number; `backend/store/shipping.py` knows each carrier's tracking page. Orders to
+send can be downloaded as a CSV for a carrier's own label upload.
+
+## Languages
+
+English, German, French and Spanish. The visitor's own choice comes first, then
+the shop's language, then the browser's.
+
+- Website texts are in `messages/<language>/`. `npm run check:messages` finds
+  missing ones.
+- API messages and emails are in `backend/locale/`. After changing one, run
+  `manage.py makemessages -a --no-location -i .venv` and `manage.py compilemessages`
+  (both need GNU gettext).
+
 ## Tests
 
 ```bash
 cd backend && .venv/bin/python manage.py test
-npm run lint && npm run build
+npm run lint && npm run check:messages && npm run build
 ```
 
 ## Before going live

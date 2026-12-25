@@ -97,8 +97,8 @@ class OrderEmailTests(StoreTestCase):
         message = mail.outbox[0]
         self.assertEqual(message.to, ["ada@example.test"])
         self.assertIn(number, message.subject)
-        self.assertIn("2 x Red Book: 20.00 USD", message.body)
-        self.assertIn("Total: 21.00 USD", message.body)
+        self.assertIn("2 x Red Book: €20.00", message.body)
+        self.assertIn("Total: €21.00", message.body)
 
     def test_mail_problem_does_not_undo_the_payment(self):
         with (

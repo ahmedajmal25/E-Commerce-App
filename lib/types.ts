@@ -1,14 +1,22 @@
+import type { Language } from "./languages";
+
 // Money arrives as strings such as "19.99", so no precision is lost.
 
 export interface Platform {
   name: string;
-  /** Already formatted, e.g. "$19 a month". */
-  price: string;
+  /** What a shop costs a month. */
+  plan_price: string;
+  plan_currency: string;
   trial_days: number;
   demo_payments: boolean;
+  carriers: { code: string; name: string }[];
+  /** Every ISO code. Use Intl.DisplayNames for the names. */
+  countries: string[];
 }
 
 export type PaymentMethod = "card" | "delivery";
+
+export type Theme = "catalogue" | "shelf" | "showcase";
 
 export interface Shop {
   is_open: true;
@@ -20,6 +28,7 @@ export interface Shop {
   logo: string;
   /** "#rrggbb" */
   accent: string;
+  theme: Theme;
   announcement: string;
   contact_email: string;
   returns_policy: string;
@@ -27,7 +36,19 @@ export interface Shop {
   tax_rate: string;
   prices_include_tax: boolean;
   shipping_fee: string;
+  /** Only for delivery in the shop's own country. */
   free_shipping_over: string | null;
+  /** For visitors who haven't chosen a language. */
+  language: Language;
+  /** ISO code, e.g. "DE". */
+  country: string;
+  /** ISO codes, the shop's own country first. */
+  ships_to: string[];
+  shipping_fee_abroad: string;
+  offers_pickup: boolean;
+  pickup_address: string;
+  delivery_days_min: number | null;
+  delivery_days_max: number | null;
   /** Empty when the shop can't take orders, e.g. because its plan ended. */
   payment_methods: PaymentMethod[];
 }
@@ -38,6 +59,8 @@ export interface ClosedShop {
   name: string;
   logo: string;
   accent: string;
+  theme: Theme;
+  language: Language;
 }
 
 export interface Category {
@@ -135,6 +158,11 @@ export interface Order {
   tax_included: boolean;
   total: string;
   note: string;
+  /** The customer collects it, so there is no address. "Shipped" then means ready. */
+  pickup: boolean;
+  pickup_address: string;
+  /** Empty if the shop didn't say. */
+  carrier_name: string;
   tracking_number: string;
   tracking_url: string;
   shipped_at: string | null;

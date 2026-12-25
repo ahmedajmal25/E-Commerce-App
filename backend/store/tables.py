@@ -10,6 +10,7 @@ import statistics
 import zipfile
 
 import openpyxl
+from django.utils.translation import gettext as _
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_UNZIPPED = 60 * 1024 * 1024  # An .xlsx is a zip, which can hide a huge file.
@@ -25,16 +26,16 @@ class BadFile(Exception):
 def read_tables(data):
     """Every sheet as a list of (line number, cells), leaving out blank rows."""
     if len(data) > MAX_BYTES:
-        raise BadFile("The file is larger than 5 MB. Remove pictures, or split it up.")
+        raise BadFile(_("The file is larger than 5 MB. Remove pictures, or split it up."))
     if data.startswith(b"PK"):
         tables = read_excel(data)
     elif data.startswith(b"\xd0\xcf\x11\xe0"):
-        raise BadFile("This is an old Excel file. Open it and save it as .xlsx or CSV.")
+        raise BadFile(_("This is an old Excel file. Open it and save it as .xlsx or CSV."))
     else:
         tables = [read_csv(decode(data))]
     tables = [rows for rows in tables if rows]
     if not tables:
-        raise BadFile("The file is empty.")
+        raise BadFile(_("The file is empty."))
     return tables
 
 
@@ -47,7 +48,7 @@ def decode(data):
     except UnicodeDecodeError:
         text = data.decode("cp1252", errors="replace")  # Older Excel on Windows.
     if "\x00" in text or data.startswith((b"%PDF", b"\x89PNG", b"\xff\xd8", b"{\\rtf")):
-        raise BadFile("We can read Excel (.xlsx) and CSV files. This is something else.")
+        raise BadFile(_("We can read Excel (.xlsx) and CSV files. This is something else."))
     return text
 
 
@@ -56,7 +57,7 @@ def read_csv(text):
         return csv.reader(io.StringIO(text, newline=""), delimiter=delimiter)
 
     def typical_width(delimiter):
-        first = [len(cells) for cells, _ in zip(lines(delimiter), range(30)) if any(cells)]
+        first = [len(cells) for cells, _count in zip(lines(delimiter), range(30)) if any(cells)]
         return statistics.median(first or [0])
 
     try:
@@ -64,14 +65,14 @@ def read_csv(text):
         reader = lines(max("\t;|,", key=typical_width))
         return keep_filled((reader.line_num, cells) for cells in reader)
     except csv.Error as error:
-        raise BadFile(f"The file couldn't be read: {error}.")
+        raise BadFile(_("The file couldn't be read: %(reason)s.") % {"reason": error})
 
 
 def read_excel(data):
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             if sum(entry.file_size for entry in archive.infolist()) > MAX_UNZIPPED:
-                raise BadFile("The file is too large. Remove pictures, or split it up.")
+                raise BadFile(_("The file is too large. Remove pictures, or split it up."))
         book = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
         tables = []
         for sheet in book.worksheets[:10]:
@@ -87,7 +88,7 @@ def read_excel(data):
     except BadFile:
         raise
     except Exception as error:  # openpyxl raises many kinds for damaged files.
-        raise BadFile("This Excel file couldn't be opened. Try saving it as CSV.") from error
+        raise BadFile(_("This Excel file couldn't be opened. Try saving it as CSV.")) from error
 
 
 def as_text(value):
@@ -113,7 +114,7 @@ def keep_filled(numbered_rows):
         if cells:
             rows.append((line, cells))
         if len(rows) > MAX_ROWS + 50:  # Some room for titles and headings.
-            raise BadFile(f"The file has more than {MAX_ROWS} products. Split it up.")
+            raise BadFile(_("The file has more than %(limit)s products. Split it up.") % {"limit": MAX_ROWS})
     return rows
 
 

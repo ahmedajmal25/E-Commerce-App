@@ -10,6 +10,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * set here, so a visitor can't choose it.
  */
 const ROOT_DOMAIN = process.env.ROOT_DOMAIN ?? "localhost";
+const LANGUAGE_COOKIE = "language";
 const PREVIEW_COOKIE = "shop_preview";
 const THEMES = ["catalogue", "shelf", "showcase"];
 
@@ -38,6 +39,9 @@ export function middleware(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set("x-shop", shop);
   headers.set("x-shop-preview", request.cookies.get(PREVIEW_COOKIE)?.value ?? "");
+
+  // The visitor's own choice, if any. Django and i18n/request.ts know what else to try.
+  headers.set("x-language", request.cookies.get(LANGUAGE_COOKIE)?.value ?? "");
 
   // ?theme=showcase lets an owner try a theme. Only the person with that link sees it.
   const theme = searchParams.get("theme") ?? "";

@@ -173,7 +173,7 @@ class RunningTests(PlatformTestCase):
         self.assertEqual(self.get("overview?days=x").json()["days"], 30)
         self.assertIn(number, self.get("export/orders").content.decode())
         self.assertIn("RED-BOOK", self.get("export/products").content.decode())
-        self.assertEqual(self.patch("shop", {"currency": "EUR"}).status_code, 400)
+        self.assertEqual(self.patch("shop", {"currency": "USD"}).status_code, 400)
 
     def test_deleting_a_product_keeps_past_orders(self):
         number = self.buy()

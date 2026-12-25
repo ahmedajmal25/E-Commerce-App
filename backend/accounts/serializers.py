@@ -2,6 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
 from django.utils.http import urlsafe_base64_decode
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import User
@@ -28,7 +29,7 @@ class RegisterSerializer(serializers.Serializer):
     def validate_email(self, value):
         value = value.lower()
         if User.objects.filter(email=value).exists():
-            raise serializers.ValidationError("You already have an account with this email. Sign in instead; it works in every shop.")
+            raise serializers.ValidationError(_("You already have an account with this email. Sign in instead; it works in every shop."))
         return value
 
     def validate(self, data):
@@ -61,7 +62,7 @@ class NewPasswordSerializer(serializers.Serializer):
             user = None
         if user is None or not default_token_generator.check_token(user, data["token"]):
             raise serializers.ValidationError(
-                {"detail": "This link has expired or was already used. Please request a new one."}
+                {"detail": _("This link has expired or was already used. Please request a new one.")}
             )
         try:
             validate_password(data["password"], user)

@@ -6,6 +6,7 @@ import logging
 import stripe
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from .checkout import PaymentUnavailable, stripe_client
@@ -33,19 +34,19 @@ def call_stripe(action):
         return action(stripe_client().v1)
     except stripe.StripeError as error:
         logger.exception("A Stripe request failed")
-        raise PaymentUnavailable("We couldn't reach Stripe. Please try again.") from error
+        raise PaymentUnavailable(_("We couldn't reach Stripe. Please try again.")) from error
 
 
 def subscribe(shop):
     """The address where the owner can pay for their plan."""
     if shop.plan in {Plan.ACTIVE, Plan.PAST_DUE, Plan.COMPLIMENTARY}:
-        raise ValidationError({"detail": "This shop already has a plan."})
+        raise ValidationError({"detail": _("This shop already has a plan.")})
     if settings.DEMO_PAYMENTS:
         shop.plan = Plan.ACTIVE
         shop.save(update_fields=["plan"])
         return dashboard("billing")
     if not settings.STRIPE_SECRET_KEY or not settings.STRIPE_PLAN_PRICE:
-        raise PaymentUnavailable("Subscriptions have not been set up yet.")
+        raise PaymentUnavailable(_("Subscriptions have not been set up yet."))
     customer = (
         {"customer": shop.stripe_customer_id}
         if shop.stripe_customer_id
@@ -69,7 +70,7 @@ def subscribe(shop):
 def portal(shop):
     """Stripe's own page for changing the card, invoices and cancelling."""
     if not shop.stripe_customer_id:
-        raise ValidationError({"detail": "There is no subscription to manage yet."})
+        raise ValidationError({"detail": _("There is no subscription to manage yet.")})
     session = call_stripe(
         lambda api: api.billing_portal.sessions.create(
             params={"customer": shop.stripe_customer_id, "return_url": dashboard("billing")}
@@ -99,9 +100,9 @@ def connect(shop):
     """The address where the owner links or creates their Stripe account."""
     if not settings.STRIPE_SECRET_KEY:
         raise ValidationError(
-            {"detail": "Stripe isn't set up on this server. Card payments use a demo page."}
+            {"detail": _("Stripe isn't set up on this server. Card payments use a demo page.")}
             if settings.DEMO_PAYMENTS
-            else {"detail": "Card payments have not been set up yet."}
+            else {"detail": _("Card payments have not been set up yet.")}
         )
     if not shop.stripe_account_id:
         account = call_stripe(

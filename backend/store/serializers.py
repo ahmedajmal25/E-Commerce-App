@@ -1,3 +1,5 @@
+from django.utils.translation import gettext as _
+
 from rest_framework import serializers
 
 from .models import AUTO_SKU, Category, Order, OrderItem, Product, Review, Shop, StockAlert
@@ -17,6 +19,8 @@ class ShopSerializer(serializers.ModelSerializer):
             "name", "slug", "is_published", "tagline", "description", "logo", "accent", "theme",
             "announcement", "contact_email", "returns_policy", "currency", "tax_rate",
             "prices_include_tax", "shipping_fee", "free_shipping_over", "payment_methods",
+            "language", "country", "ships_to", "shipping_fee_abroad", "offers_pickup",
+            "pickup_address", "delivery_days_min", "delivery_days_max",
         ]
 
     def get_logo(self, shop):
@@ -90,10 +94,28 @@ class CheckoutSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
-            "email", "full_name", "address", "city", "postal_code", "country", "note",
+            "email", "full_name", "pickup", "address", "city", "postal_code", "country", "note",
             "expected_total",
         ]  # fmt: skip
 
+    def validate(self, data):
+        shop = self.context["shop"]
+        if data.get("pickup"):
+            if not shop.offers_pickup:
+                raise serializers.ValidationError({"pickup": _("This shop has no pickup.")})
+            return data | {"address": "", "city": "", "postal_code": "", "country": ""}
+        missing = {
+            name: _("This field is required.")
+            for name in ["address", "city", "postal_code", "country"]
+            if not data.get(name)
+        }
+        if missing:
+            raise serializers.ValidationError(missing)
+        if data["country"] not in shop.ships_to:
+            raise serializers.ValidationError(
+                {"country": _("This shop doesn't deliver to this country.")}
+            )
+        return data
 
 class OrderItemSerializer(serializers.ModelSerializer):
     subtotal = serializers.DecimalField(max_digits=12, decimal_places=2)
@@ -113,14 +135,17 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True)
-    status_label = serializers.CharField(source="get_status_display")
+    status_label = serializers.CharField(read_only=True)
+    tracking_url = serializers.CharField(source="tracking_link")
+    pickup_address = serializers.CharField(source="shop.pickup_address")
 
     class Meta:
         model = Order
         fields = [
             "number", "status", "status_label", "payment_method", "currency", "subtotal",
             "discount", "shipping", "tax", "tax_included", "total", "note",
-            "tracking_number", "tracking_url", "shipped_at", "refunded_at",
+            "carrier_name", "tracking_number", "tracking_url", "shipped_at", "refunded_at",
+            "pickup", "pickup_address",
             "email", "full_name", "address", "city", "postal_code", "country",
             "created_at", "paid_at", "items",
         ]
@@ -140,5 +165,5 @@ class OrderLookupSerializer(serializers.Serializer):
 
     def validate(self, data):
         if not data:
-            raise serializers.ValidationError({"email": "Enter the email used for the order."})
+            raise serializers.ValidationError({"email": _("Enter the email used for the order.")})
         return data

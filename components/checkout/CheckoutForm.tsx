@@ -9,7 +9,7 @@ import { api, ApiError, errorMessage } from "@/lib/client";
 import Link from "next/link";
 import React, { useState } from "react";
 
-const CheckoutForm = () => {
+const CheckoutForm = ({ country, countryName }: { country: string; countryName: string }) => {
   const { user, cart } = useStore();
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -59,7 +59,8 @@ const CheckoutForm = () => {
             <Field label="Postal code" name="postal_code" autoComplete="postal-code" maxLength={20} required error={fields.postal_code} />
             <Field label="City" name="city" autoComplete="address-level2" maxLength={100} required error={fields.city} />
           </div>
-          <Field label="Country" name="country" autoComplete="country-name" maxLength={100} required error={fields.country} />
+          <input type="hidden" name="country" value={country} />
+          <p>We deliver to {countryName}.</p>
         </div>
 
         <CartSummary cart={cart}>

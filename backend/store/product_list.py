@@ -16,6 +16,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.text import slugify
+from django.utils.translation import gettext as _, gettext_lazy
 
 from .models import AUTO_SKU, Category, Product, Shop, validate_image_url
 from .pricing import CENT
@@ -25,9 +26,9 @@ DEFAULT_CATEGORY = "Products"
 DEFAULT_STOCK = 10
 MAX_STOCK = 1_000_000
 MAX_PRICE = Decimal("99999999.99")
-YES = {"yes", "true", "1", "y", "x", "ja", "si", "oui", "in stock", "available", "auf lager"}
-NO = {"no", "false", "0", "n", "nein", "non", "out of stock", "sold out", "ausverkauft"}
-TOTALS = {"total", "subtotal", "sub total", "grand total", "summe", "gesamt", "zwischensumme"}
+YES = {"yes", "true", "1", "y", "x", "ja", "si", "oui", "in stock", "available", "auf lager", "sí", "en stock", "disponible"}
+NO = {"no", "false", "0", "n", "nein", "non", "out of stock", "sold out", "ausverkauft", "épuisé", "agotado"}
+TOTALS = {"total", "subtotal", "sub total", "grand total", "summe", "gesamt", "zwischensumme", "sous-total", "total general", "total général", "suma"}
 
 
 @dataclass(frozen=True)
@@ -40,58 +41,62 @@ class Field:
 
 # In matching order: "stock code" has to become the code before "stock" sees it.
 FIELDS = [
-    Field("sku", "Product code", (
+    Field("sku", gettext_lazy("Product code"), (
         "sku", "product code", "item code", "stock code", "article number", "article no",
         "item number", "item no", "part number", "part no", "product number", "product id",
         "artikelnummer", "artikelnr", "artikel nr", "art nr", "bestellnummer", "code", "ref",
-        "reference", "id", "isbn", "ean", "barcode", "gtin", "upc", "nr", "no",
+        "reference", "id", "codigo", "referencia", "sku ref", "isbn", "ean", "barcode", "gtin", "upc", "nr", "no",
     )),
-    Field("name", "Product name", (
+    Field("name", gettext_lazy("Product name"), (
         "name", "product name", "item name", "title", "product title", "product", "item",
         "article", "produktname", "artikelname", "artikelbezeichnung", "bezeichnung", "produkt",
-        "artikel", "titel", "nom", "producto", "nombre", "item description",
+        "artikel", "titel", "nom", "nom du produit", "designation", "libelle", "produit", "producto",
+        "nombre", "nombre del producto", "articulo", "titre", "titulo", "item description",
         "product description",
     ), required=True),
-    Field("compare_at_price", "Price before sale", (
+    Field("compare_at_price", gettext_lazy("Price before sale"), (
         "compare at price", "old price", "original price", "was price", "was", "rrp", "msrp",
-        "list price", "regular price", "uvp", "alter preis", "statt",
+        "list price", "regular price", "uvp", "alter preis", "statt", "ancien prix", "prix barre", "precio anterior",
+        "precio original",
     )),
-    Field("price", "Price", (
+    Field("price", gettext_lazy("Price"), (
         "price", "selling price", "sale price", "retail price", "sales price", "unit price",
         "price incl vat", "price inc vat", "price each", "verkaufspreis", "vk brutto", "vk",
-        "preis", "einzelpreis", "prix", "precio", "prezzo", "amount",
+        "preis", "einzelpreis", "prix ttc", "prix de vente", "prix", "precio de venta", "pvp", "precio", "prezzo", "amount",
     ), required=True),
-    Field("stock", "Stock", (
+    Field("stock", gettext_lazy("Stock"), (
         "stock", "quantity", "qty", "in stock", "stock level", "stock quantity", "on hand",
         "qty on hand", "quantity on hand", "inventory", "available", "availability", "bestand",
-        "lagerbestand", "menge", "anzahl", "lager", "units",
+        "lagerbestand", "menge", "anzahl", "lager", "units", "quantite", "en stock", "existencias", "cantidad",
     )),
-    Field("option", "Option, such as size or color", (
+    Field("option", gettext_lazy("Option, such as size or color"), (
         "option", "variant", "variation", "size", "colour", "color", "variante", "farbe",
-        "grosse", "groesse",
+        "grosse", "groesse", "taille", "couleur", "declinaison", "talla", "tamano", "variacion",
     )),
-    Field("category", "Category", (
+    Field("category", gettext_lazy("Category"), (
         "category", "categories", "product category", "department", "section", "product group",
         "product type", "type", "group", "collection", "genre", "kategorie", "warengruppe",
-        "produktgruppe", "rubrik", "categorie", "categoria",
+        "produktgruppe", "rubrik", "categorie", "rayon", "famille", "categoria", "familia", "seccion",
     )),
-    Field("group", "Group of options", ("group", "parent sku", "parent", "variant group")),
-    Field("description", "Description", (
+    Field("group", gettext_lazy("Group of options"), ("group", "parent sku", "parent", "variant group")),
+    Field("description", gettext_lazy("Description"), (
         "description", "long description", "details", "product details", "notes", "beschreibung",
-        "langtext", "descripcion",
+        "langtext", "descriptif", "descripcion",
     )),
-    Field("image_url", "Photo link", (
+    Field("image_url", gettext_lazy("Photo link"), (
         "image url", "image", "image link", "photo", "photo url", "picture", "picture url",
-        "image src", "bild", "bild url", "foto",
+        "image src", "bild", "bild url", "foto", "imagen", "lien photo",
     )),
-    Field("featured", "Featured", ("featured", "highlight")),
+    Field("featured", gettext_lazy("Featured"), ("featured", "highlight")),
 ]  # fmt: skip
 FIELD_NAMES = {item.name for item in FIELDS}
+LABELS = {item.name: item.label for item in FIELDS}
 
 # What the owner pays must never be shown to shoppers by a wrong guess.
 PRIVATE = re.compile(
     r"\b(cost|costs|purchase|buy|buying|wholesale|trade|supplier|margin|markup|profit|dealer|"
-    r"ek|einkauf|einkaufspreis|netto ek|handler|haendler|marge|total|gesamt|value|wert)\b"
+    r"ek|einkauf|einkaufspreis|netto ek|handler|haendler|marge|achat|fournisseur|cout|coste|costo|compra|proveedor|"
+    r"margen|mayorista|total|gesamt|value|wert)\b"
 )
 NOT_A_NAME = re.compile(r"\b(brand|supplier|manufacturer|vendor|category|customer|hersteller|file)\b")
 
@@ -144,7 +149,7 @@ def guess_columns(headers, samples):
 def split_header(rows):
     """(headers, rows below them, number of columns recognised)"""
     best, position = 0, None
-    for index, (_, cells) in enumerate(rows[:25]):
+    for index, (_line, cells) in enumerate(rows[:25]):
         if any(number_parts(cell) for cell in cells):
             continue  # Headers have no plain numbers in them; products do.
         score = len(guess_columns(cells, [["https://"]] * len(cells)))
@@ -152,7 +157,7 @@ def split_header(rows):
             best, position = score, index
     if position is None:
         # No header we know. Use the first wide row, unless it already has a price in it.
-        position = next((i for i, (_, cells) in enumerate(rows[:25]) if sum(map(bool, cells)) > 1), 0)
+        position = next((i for i, (_line, cells) in enumerate(rows[:25]) if sum(map(bool, cells)) > 1), 0)
         if any(re.search(r"\d", cell) for cell in rows[position][1]):
             return [], rows[position:], 0
     return rows[position][1], rows[position + 1 :], best
@@ -186,12 +191,12 @@ def find_decimal_mark(texts):
 
 def parse_price(text, mark=None):
     if not text:
-        raise ValueError("The price is empty")
+        raise ValueError(_("The price is empty"))
     number = number_parts(text)
     if number is None:
-        raise ValueError(f"The price “{text[:40]}” isn't a number")
+        raise ValueError(_("The price “%(text)s” isn't a number") % {"text": text[:40]})
     if mark is None and re.fullmatch(r"[1-9]\d{0,2}\.\d{3}", number):
-        raise ValueError(f"The price “{text}” could mean two amounts. Write it like 1299.00")
+        raise ValueError(_("The price “%(text)s” could mean two amounts. Write it like 1299.00") % {"text": text})
     if re.fullmatch(r"0[.,]\d+", number):
         mark = number[1]
     mark = mark or find_decimal_mark([text]) or "."
@@ -200,13 +205,13 @@ def parse_price(text, mark=None):
     if number.count(thousands) == 1 and mark not in number and not re.search(r"[.,]\d{3}$", number):
         mark, thousands = thousands, mark
     if number.count(mark) > 1:
-        raise ValueError(f"The price “{text[:40]}” isn't a number")
+        raise ValueError(_("The price “%(text)s” isn't a number") % {"text": text[:40]})
     price = Decimal(number.replace(thousands, "").replace(mark, "."))
     if price > MAX_PRICE:
-        raise ValueError("The price is too high")
+        raise ValueError(_("The price is too high"))
     price = price.quantize(CENT, ROUND_HALF_UP)
     if price <= 0:
-        raise ValueError("The price must be more than 0")
+        raise ValueError(_("The price must be more than 0"))
     return price
 
 
@@ -218,7 +223,7 @@ def parse_stock(text, default):
         return default
     match = re.fullmatch(r"[<>~]?\s*(-?)(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d+)?\s*\+?\s*[a-zA-Z.]*", text)
     if not match:
-        raise ValueError(f"The stock “{text[:40]}” isn't a number")
+        raise ValueError(_("The stock “%(text)s” isn't a number") % {"text": text[:40]})
     if match[1]:  # Tills go below zero when sales are entered before deliveries.
         return 0
     return min(int(re.sub(r"[.,]", "", match[2])), MAX_STOCK)
@@ -255,10 +260,10 @@ class ProductList:
     def read(cls, data, filename="", remembered=None):
         """`remembered` is the shop's {field: header} from last time."""
         tables = [split_header(rows) for rows in read_tables(data)]
-        headers, rows, _ = max(tables, key=lambda table: (table[2], len(table[1]) > 0))
+        headers, rows, _score = max(tables, key=lambda table: (table[2], len(table[1]) > 0))
         if not rows:
-            raise BadFile("The file has no products in it.")
-        width = max(len(headers), *(len(cells) for _, cells in rows))
+            raise BadFile(_("The file has no products in it."))
+        width = max(len(headers), *(len(cells) for _line, cells in rows))
         headers = [*headers, *[""] * (width - len(headers))]
         this = cls(filename[:200], headers, rows, {})
         this.mapping = guess_columns(headers, [this.samples(i) for i in range(width)])
@@ -273,7 +278,7 @@ class ProductList:
 
     def samples(self, index):
         found = []
-        for _, cells in self.rows[:200]:
+        for _line, cells in self.rows[:200]:
             if index < len(cells) and cells[index] and cells[index] not in found:
                 found.append(cells[index])
             if len(found) == 3:
@@ -284,7 +289,7 @@ class ProductList:
         return [
             {
                 "index": i,
-                "header": header or f"Column {i + 1}",
+                "header": header or _("Column %(number)s") % {"number": i + 1},
                 "samples": [s[:80] for s in self.samples(i)],
             }
             for i, header in enumerate(self.headers)
@@ -324,7 +329,7 @@ class ProductList:
         existing = list(shop.products.values("sku", "name", "option")) if shop else []
         known_skus = {product["sku"] for product in existing}
         by_name = {identity(p["name"], p["option"]): p["sku"] for p in existing}
-        mark = find_decimal_mark(cell(cells, "price") for _, cells in self.rows)
+        mark = find_decimal_mark(cell(cells, "price") for _line, cells in self.rows)
         has_categories = self.mapping.get("category") is not None
 
         result, seen, heading = [], {}, ""
@@ -337,7 +342,7 @@ class ProductList:
             if cell(cells, "name").lower().rstrip(":") in TOTALS or cells == self.headers:
                 continue
             if len(result) >= MAX_ROWS:
-                raise BadFile(f"The file has more than {MAX_ROWS} products. Split it up.")
+                raise BadFile(_("The file has more than %(limit)s products. Split it up.") % {"limit": MAX_ROWS})
             row = self.check_row(line, lambda name, cells=cells: cell(cells, name), mark)
             if heading and not has_categories:
                 row.values["category"] = heading
@@ -346,11 +351,11 @@ class ProductList:
                 # Without a code, a product is recognised by its name next time.
                 digest = hashlib.sha256(key.encode()).hexdigest()[:12]
                 row.sku = row.values["sku"] = by_name.get(key, f"{AUTO_SKU}{digest}")
-                clash = "The same product is"
+                clash = _("The same product is already on line %(line)s")
             else:
-                clash = "The same product code is"
+                clash = _("The same product code is already on line %(line)s")
             if row.sku in seen:
-                row.errors.append(f"{clash} already on line {seen[row.sku]}")
+                row.errors.append(clash % {"line": seen[row.sku]})
             else:
                 seen[row.sku] = line
             row.is_new = row.sku not in known_skus
@@ -358,7 +363,7 @@ class ProductList:
                 row.values["stock"] = self.default_stock
             result.append(row)
         if not result:
-            raise BadFile("The file has no products in it.")
+            raise BadFile(_("The file has no products in it."))
         self.group_options(result)
         return result
 
@@ -366,11 +371,14 @@ class ProductList:
         row = Row(line=line, sku=cell("sku"), name=" ".join(cell("name").split()))
         row.values = {"sku": row.sku, "name": row.name}
         if not row.name:
-            row.errors.append("The name is empty")
+            row.errors.append(_("The name is empty"))
         for name, limit in {"sku": 64, "name": 200, "category": 100, "option": 60, "group": 64}.items():
             value = " ".join(cell(name).split())
             if len(value) > limit:
-                row.errors.append(f"The {name} is longer than {limit} characters")
+                row.errors.append(
+                    _("“%(column)s” is longer than %(limit)s characters")
+                    % {"column": LABELS[name], "limit": limit}
+                )
             if value and name not in {"sku", "name"}:
                 row.values[name] = value
         try:
@@ -397,10 +405,10 @@ class ProductList:
             try:
                 validate_image_url(text)
                 if len(text) > 500:
-                    raise ValidationError("It is longer than 500 characters.")
+                    raise ValidationError(_("It is longer than 500 characters."))
                 row.values["image_url"] = text
             except ValidationError as error:
-                row.errors.append(f"The photo link doesn't work. {error.message}")
+                row.errors.append(_("The photo link doesn't work. %(reason)s") % {"reason": error.message})
         if text := cell("featured").lower():
             row.values["is_featured"] = text in YES
         if row.values.get("group") and not row.values.get("option"):
@@ -512,15 +520,17 @@ def export_products(shop, file):
         writer.writerow([safe_cell(cell) for cell in row])
 
 
-def export_orders(shop, file):
+def export_orders(orders, file):
+    """The address columns are what carriers' own bulk label uploads ask for."""
     writer = csv.writer(file)
     writer.writerow(
         ["number", "date", "status", "payment", "name", "email", "address", "postal_code", "city",
-         "country", "items", "subtotal", "discount", "shipping", "tax", "total", "currency"]
+         "country", "carrier", "tracking_number", "items", "subtotal", "discount", "shipping", "tax", "total", "currency"]
     )  # fmt: skip
-    for o in shop.orders.exclude(status="pending").prefetch_related("items"):
+    for o in orders.exclude(status="pending").prefetch_related("items"):
         items = "; ".join(f"{item.quantity} x {item.name}" for item in o.items.all())
         row = [o.number, f"{o.created_at:%Y-%m-%d}", o.status, o.payment_method, o.full_name,
-               o.email, o.address, o.postal_code, o.city, o.country, items, o.subtotal, o.discount,
+               o.email, o.address, o.postal_code, o.city, o.country, o.carrier_name, o.tracking_number,
+               items, o.subtotal, o.discount,
                o.shipping, o.tax, o.total, o.currency]  # fmt: skip
         writer.writerow([safe_cell(cell) for cell in row])

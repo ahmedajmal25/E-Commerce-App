@@ -1,4 +1,5 @@
 // API calls made from the browser.
+import { connectionMessages } from "./connection-messages";
 
 export class ApiError extends Error {
   constructor(
@@ -28,9 +29,10 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
       body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("We couldn't reach the store. Check your connection and try again.", 0);
+    throw new ApiError(connectionMessages().unreachable, 0);
   }
   if (response.status === 204) return undefined as T;
+  if (response.status === 429) throw new ApiError(connectionMessages().tooMany, 429);
 
   const data = await response.json().catch(() => null);
   if (response.ok && data !== null) return data;
@@ -43,13 +45,13 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   const message =
     (data?.detail && [data.detail].flat().join(" ")) ||
     (Object.keys(fields).length
-      ? "Please check the highlighted fields."
-      : "Something went wrong. Please try again.");
+      ? connectionMessages().fields
+      : connectionMessages().unknown);
   throw new ApiError(message, response.status, fields);
 }
 
 export function errorMessage(error: unknown) {
-  return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
+  return error instanceof ApiError ? error.message : connectionMessages().unknown;
 }
 
 /** Only allow paths on this site, so a crafted link can't send people elsewhere. */
