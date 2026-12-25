@@ -60,6 +60,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "config.middleware.LanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -101,7 +102,9 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+LANGUAGES = [("en", "English"), ("de", "Deutsch"), ("fr", "Français"), ("es", "Español")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
@@ -147,7 +150,8 @@ PASSWORD_RESET_TIMEOUT = 60 * 60  # One hour; the email says so too.
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 # The recurring price that shop owners subscribe to, e.g. price_123.
 STRIPE_PLAN_PRICE = os.environ.get("STRIPE_PLAN_PRICE", "")
-PLAN_PRICE_LABEL = os.environ.get("PLAN_PRICE_LABEL", "$19 a month")
+PLAN_PRICE = os.environ.get("PLAN_PRICE", "19.00")  # For a month.
+PLAN_CURRENCY = os.environ.get("PLAN_CURRENCY", "EUR")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 # Without a Stripe key, local development gets a pretend payment page.
 # This can never be on in production.

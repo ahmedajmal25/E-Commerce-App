@@ -1,0 +1,530 @@
+
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 00:24+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "You already have an account with this email. Sign in instead; it works in every shop."
+msgstr ""
+"Mit dieser E-Mail-Adresse haben Sie bereits ein Konto. Melden Sie sich einfach an, es gilt für "
+"alle Shops."
+
+msgid "This link has expired or was already used. Please request a new one."
+msgstr "Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte fordern Sie einen neuen an."
+
+msgid "Wrong email or password."
+msgstr "E-Mail-Adresse oder Passwort ist falsch."
+
+msgid "We couldn't send the email. Please try again later."
+msgstr "Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später erneut."
+
+msgid "We couldn't reach Stripe. Please try again."
+msgstr "Stripe ist gerade nicht erreichbar. Bitte versuchen Sie es erneut."
+
+msgid "This shop already has a plan."
+msgstr "Dieser Shop hat bereits einen Tarif."
+
+msgid "Subscriptions have not been set up yet."
+msgstr "Abonnements sind noch nicht eingerichtet."
+
+msgid "There is no subscription to manage yet."
+msgstr "Es gibt noch kein Abonnement, das Sie verwalten könnten."
+
+msgid "Stripe isn't set up on this server. Card payments use a demo page."
+msgstr "Stripe ist auf diesem Server nicht eingerichtet. Kartenzahlungen laufen über eine Demoseite."
+
+msgid "Card payments have not been set up yet."
+msgstr "Kartenzahlungen sind noch nicht eingerichtet."
+
+#, python-format
+msgid "%(product)s is no longer available."
+msgstr "%(product)s ist nicht mehr erhältlich."
+
+#, python-format
+msgid "%(product)s is out of stock."
+msgstr "%(product)s ist ausverkauft."
+
+#, python-format
+msgid "Only %(stock)s of %(product)s left in stock."
+msgstr "Von %(product)s sind nur noch %(stock)s auf Lager."
+
+msgid "We couldn't reach the payment provider. Please try again."
+msgstr "Der Zahlungsanbieter ist nicht erreichbar. Bitte versuchen Sie es erneut."
+
+msgid "Your cart is empty."
+msgstr "Ihr Warenkorb ist leer."
+
+msgid "This shop isn't taking orders right now."
+msgstr "Dieser Shop nimmt gerade keine Bestellungen an."
+
+msgid "This way of paying isn't available."
+msgstr "Diese Zahlungsart ist nicht verfügbar."
+
+msgid "This checkout was replaced by a newer one."
+msgstr "Dieser Bestellvorgang wurde durch einen neueren ersetzt."
+
+#, python-format
+msgid "The total is now %(total)s. Please check your order and try again."
+msgstr ""
+"Der Gesamtbetrag ist jetzt %(total)s. Bitte prüfen Sie Ihre Bestellung und versuchen Sie es "
+"erneut."
+
+msgid "This order is too large to place online."
+msgstr "Diese Bestellung ist zu groß für den Onlineshop."
+
+#, python-format
+msgid "Card payments start at %(amount)s."
+msgstr "Kartenzahlung ist ab %(amount)s möglich."
+
+msgid "Shipping"
+msgstr "Versand"
+
+msgid "Tax"
+msgstr "MwSt."
+
+msgid "Only paid or confirmed orders can be shipped."
+msgstr "Nur bezahlte oder bestätigte Bestellungen können versendet werden."
+
+msgid "Mark the order as shipped first."
+msgstr "Markieren Sie die Bestellung zuerst als versendet."
+
+msgid "Only orders that haven't shipped can be cancelled."
+msgstr "Nur Bestellungen, die noch nicht versendet wurden, können storniert werden."
+
+msgid "Stripe couldn't refund this order, so it wasn't cancelled."
+msgstr "Stripe konnte diese Bestellung nicht erstatten, deshalb wurde sie nicht storniert."
+
+#, python-format
+msgid "Hi %(name)s,"
+msgstr "Guten Tag %(name)s,"
+
+#, python-format
+msgid "Reset your %(shop)s password"
+msgstr "Ihr Passwort für %(shop)s zurücksetzen"
+
+msgid "Use this link to choose a new password. It works once, for one hour:"
+msgstr ""
+"Über diesen Link können Sie ein neues Passwort wählen. Er funktioniert einmal und ist eine Stunde"
+" gültig:"
+
+msgid "If you didn't ask for this, you can ignore this email. Your password stays the same."
+msgstr ""
+"Falls Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren. Ihr Passwort bleibt "
+"unverändert."
+
+msgid "Subtotal"
+msgstr "Zwischensumme"
+
+msgid "Discount"
+msgstr "Rabatt"
+
+msgid "Total"
+msgstr "Gesamt"
+
+msgid "Includes tax of"
+msgstr "Enthaltene MwSt."
+
+msgid "Pickup at:"
+msgstr "Abholung bei:"
+
+msgid "Delivery address:"
+msgstr "Lieferadresse:"
+
+#, python-format
+msgid "See your order: %(link)s"
+msgstr "Ihre Bestellung ansehen: %(link)s"
+
+msgid "Thank you! We've received your payment."
+msgstr "Vielen Dank! Ihre Zahlung ist eingegangen."
+
+msgid "Thank you! You pay when you collect your order."
+msgstr "Vielen Dank! Sie zahlen bei der Abholung."
+
+msgid "Thank you! You pay when your order is delivered."
+msgstr "Vielen Dank! Sie zahlen bei der Lieferung."
+
+#, python-format
+msgid "Your %(shop)s order %(number)s"
+msgstr "Ihre Bestellung %(number)s bei %(shop)s"
+
+msgid "We'll email you when it's ready to collect."
+msgstr "Wir schreiben Ihnen, sobald sie zur Abholung bereitliegt."
+
+#, python-format
+msgid "%(name)s placed an order. Payment: %(method)s."
+msgstr "%(name)s hat bestellt. Zahlung: %(method)s."
+
+#, python-format
+msgid "New order %(number)s: %(total)s"
+msgstr "Neue Bestellung %(number)s: %(total)s"
+
+#, python-format
+msgid "Note: %(note)s"
+msgstr "Anmerkung: %(note)s"
+
+#, python-format
+msgid "Open it: %(link)s"
+msgstr "Öffnen: %(link)s"
+
+#, python-format
+msgid "Your %(shop)s order is ready to collect"
+msgstr "Ihre Bestellung bei %(shop)s liegt zur Abholung bereit"
+
+#, python-format
+msgid "Order %(number)s is ready for you."
+msgstr "Bestellung %(number)s liegt für Sie bereit."
+
+#, python-format
+msgid "Carrier: %(name)s"
+msgstr "Versand mit: %(name)s"
+
+#, python-format
+msgid "Tracking number: %(number)s"
+msgstr "Sendungsnummer: %(number)s"
+
+#, python-format
+msgid "Follow your parcel: %(link)s"
+msgstr "Sendung verfolgen: %(link)s"
+
+#, python-format
+msgid "Your %(shop)s order is on its way"
+msgstr "Ihre Bestellung bei %(shop)s ist unterwegs"
+
+#, python-format
+msgid "We've shipped order %(number)s."
+msgstr "Wir haben Bestellung %(number)s versendet."
+
+#, python-format
+msgid "We've refunded %(total)s. It can take a few days to arrive."
+msgstr "Wir haben %(total)s erstattet. Bis das Geld ankommt, kann es einige Tage dauern."
+
+msgid "You haven't been charged."
+msgstr "Ihnen wurde nichts berechnet."
+
+#, python-format
+msgid "Your %(shop)s order was cancelled"
+msgstr "Ihre Bestellung bei %(shop)s wurde storniert"
+
+#, python-format
+msgid "Order %(number)s was cancelled."
+msgstr "Bestellung %(number)s wurde storniert."
+
+#, python-format
+msgid "%(product)s is back in stock"
+msgstr "%(product)s ist wieder da"
+
+#, python-format
+msgid "You asked us to tell you when %(product)s is available again. It is:"
+msgstr "Wir sollten Ihnen Bescheid geben, wenn %(product)s wieder erhältlich ist. Jetzt ist es so weit:"
+
+msgid "This is the only email we'll send about it."
+msgstr "Das ist die einzige E-Mail, die wir Ihnen dazu senden."
+
+#, python-format
+msgid "Your free trial ends on %(day)s"
+msgstr "Ihre kostenlose Testphase endet am %(day)s"
+
+#, python-format
+msgid "After that, %(shop)s stays visible but can't take orders."
+msgstr "Danach bleibt %(shop)s sichtbar, kann aber keine Bestellungen annehmen."
+
+#, python-format
+msgid "Subscribe to keep selling: %(link)s"
+msgstr "Abonnieren und weiterverkaufen: %(link)s"
+
+msgid "Choose an image smaller than 5 MB."
+msgstr "Wählen Sie ein Bild, das kleiner als 5 MB ist."
+
+msgid "The address can't be changed after setup."
+msgstr "Die Adresse kann nach der Einrichtung nicht mehr geändert werden."
+
+msgid "Another shop already uses this address."
+msgstr "Diese Adresse wird schon von einem anderen Shop benutzt."
+
+msgid "Say where customers can collect their order."
+msgstr "Geben Sie an, wo Kunden ihre Bestellung abholen können."
+
+msgid "This should be at least the first number."
+msgstr "Dieser Wert darf nicht kleiner sein als der erste."
+
+msgid "The currency can't change once you have orders."
+msgstr "Die Währung kann nicht mehr geändert werden, sobald es Bestellungen gibt."
+
+msgid "You already have this category."
+msgstr "Diese Kategorie gibt es bereits."
+
+msgid "Another product already uses this SKU."
+msgstr "Diese Artikelnummer wird schon von einem anderen Produkt benutzt."
+
+msgid "This should be higher than the price."
+msgstr "Dieser Betrag muss höher sein als der Preis."
+
+msgid "Name this option, such as “Large”."
+msgstr "Benennen Sie diese Variante, zum Beispiel „Groß“."
+
+msgid "Choose one of the columns in your list."
+msgstr "Wählen Sie eine der Spalten Ihrer Liste."
+
+msgid "Each column can only be used once."
+msgstr "Jede Spalte kann nur einmal benutzt werden."
+
+msgid "Choose a carrier from the list."
+msgstr "Wählen Sie einen Versanddienst aus der Liste."
+
+msgid "Use only letters, numbers, - and _."
+msgstr "Verwenden Sie nur Buchstaben, Ziffern, - und _."
+
+msgid "You already have this code."
+msgstr "Diesen Code gibt es bereits."
+
+msgid "A percentage can't be more than 100."
+msgstr "Ein Prozentsatz kann nicht über 100 liegen."
+
+msgid "You already have a shop."
+msgstr "Sie haben bereits einen Shop."
+
+msgid "You don't have a shop yet."
+msgstr "Sie haben noch keinen Shop."
+
+msgid "Add at least one product before you open."
+msgstr "Fügen Sie mindestens ein Produkt hinzu, bevor Sie öffnen."
+
+msgid "Move or delete this category's products first."
+msgstr "Verschieben oder löschen Sie zuerst die Produkte dieser Kategorie."
+
+msgid "Choose your product list."
+msgstr "Wählen Sie Ihre Produktliste aus."
+
+msgid "This list has expired. Please upload it again."
+msgstr "Diese Liste ist abgelaufen. Bitte laden Sie sie erneut hoch."
+
+msgid "Choose the name and price columns first."
+msgstr "Wählen Sie zuerst die Spalten für Name und Preis."
+
+msgid "Use a full https:// address, or a path starting with /."
+msgstr "Geben Sie eine vollständige Adresse mit https:// an oder einen Pfad, der mit / beginnt."
+
+msgid "Use 3 to 40 lowercase letters, numbers or single hyphens."
+msgstr "Verwenden Sie 3 bis 40 Kleinbuchstaben, Ziffern oder einzelne Bindestriche."
+
+msgid "This address is reserved. Please choose another."
+msgstr "Diese Adresse ist reserviert. Bitte wählen Sie eine andere."
+
+msgid "Use a color like #1f6f54."
+msgstr "Geben Sie eine Farbe wie #1f6f54 an."
+
+msgid "Complimentary"
+msgstr "Kostenfrei"
+
+msgid "Free trial"
+msgstr "Kostenlose Testphase"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Payment overdue"
+msgstr "Zahlung überfällig"
+
+msgid "Cancelled"
+msgstr "Storniert"
+
+msgid "This category belongs to another shop."
+msgstr "Diese Kategorie gehört zu einem anderen Shop."
+
+msgid "Name this option, because the product is in a group."
+msgstr "Benennen Sie diese Variante, weil das Produkt zu einer Gruppe gehört."
+
+msgid "This code has expired."
+msgstr "Dieser Code ist abgelaufen."
+
+msgid "This code has been used up."
+msgstr "Dieser Code wurde bereits aufgebraucht."
+
+#, python-format
+msgid "Spend at least %(amount)s to use this code."
+msgstr "Dieser Code gilt ab einem Einkauf von %(amount)s."
+
+msgid "Awaiting payment"
+msgstr "Zahlung ausstehend"
+
+msgid "Paid"
+msgstr "Bezahlt"
+
+msgid "Confirmed, pay on delivery"
+msgstr "Bestätigt, Zahlung bei Lieferung"
+
+msgid "Shipped"
+msgstr "Versendet"
+
+msgid "Delivered"
+msgstr "Zugestellt"
+
+msgid "Card"
+msgstr "Karte"
+
+msgid "On delivery"
+msgstr "Bei Lieferung"
+
+msgid "Confirmed, pay at pickup"
+msgstr "Bestätigt, Zahlung bei Abholung"
+
+msgid "Ready to collect"
+msgstr "Abholbereit"
+
+msgid "Collected"
+msgstr "Abgeholt"
+
+msgid "At pickup"
+msgstr "Bei Abholung"
+
+msgid "Product code"
+msgstr "Artikelnummer"
+
+msgid "Product name"
+msgstr "Produktname"
+
+msgid "Price before sale"
+msgstr "Preis vor der Reduzierung"
+
+msgid "Price"
+msgstr "Preis"
+
+msgid "Stock"
+msgstr "Bestand"
+
+msgid "Option, such as size or color"
+msgstr "Variante, z. B. Größe oder Farbe"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Group of options"
+msgstr "Variantengruppe"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Photo link"
+msgstr "Foto-Link"
+
+msgid "Featured"
+msgstr "Hervorgehoben"
+
+msgid "The price is empty"
+msgstr "Der Preis fehlt"
+
+#, python-format
+msgid "The price “%(text)s” isn't a number"
+msgstr "Der Preis „%(text)s“ ist keine Zahl"
+
+#, python-format
+msgid "The price “%(text)s” could mean two amounts. Write it like 1299.00"
+msgstr "Der Preis „%(text)s“ könnte zwei Beträge bedeuten. Schreiben Sie ihn wie 1299.00"
+
+msgid "The price is too high"
+msgstr "Der Preis ist zu hoch"
+
+msgid "The price must be more than 0"
+msgstr "Der Preis muss über 0 liegen"
+
+#, python-format
+msgid "The stock “%(text)s” isn't a number"
+msgstr "Der Bestand „%(text)s“ ist keine Zahl"
+
+msgid "The file has no products in it."
+msgstr "Die Datei enthält keine Produkte."
+
+#, python-format
+msgid "Column %(number)s"
+msgstr "Spalte %(number)s"
+
+#, python-format
+msgid "The file has more than %(limit)s products. Split it up."
+msgstr "Die Datei enthält mehr als %(limit)s Produkte. Bitte teilen Sie sie auf."
+
+#, python-format
+msgid "The same product is already on line %(line)s"
+msgstr "Dasselbe Produkt steht schon in Zeile %(line)s"
+
+#, python-format
+msgid "The same product code is already on line %(line)s"
+msgstr "Dieselbe Artikelnummer steht schon in Zeile %(line)s"
+
+msgid "The name is empty"
+msgstr "Der Name fehlt"
+
+#, python-format
+msgid "“%(column)s” is longer than %(limit)s characters"
+msgstr "„%(column)s“ ist länger als %(limit)s Zeichen"
+
+msgid "It is longer than 500 characters."
+msgstr "Sie ist länger als 500 Zeichen."
+
+#, python-format
+msgid "The photo link doesn't work. %(reason)s"
+msgstr "Der Foto-Link funktioniert nicht. %(reason)s"
+
+msgid "This shop has no pickup."
+msgstr "Dieser Shop bietet keine Abholung an."
+
+msgid "This field is required."
+msgstr "Dieses Feld ist erforderlich."
+
+msgid "This shop doesn't deliver to this country."
+msgstr "Dieser Shop liefert nicht in dieses Land."
+
+msgid "Enter the email used for the order."
+msgstr "Geben Sie die E-Mail-Adresse aus der Bestellung ein."
+
+msgid "Choose a country from the list."
+msgstr "Wählen Sie ein Land aus der Liste."
+
+msgid "Choose countries from the list."
+msgstr "Wählen Sie Länder aus der Liste."
+
+msgid "There is no shop at this address."
+msgstr "Unter dieser Adresse gibt es keinen Shop."
+
+msgid "The file is larger than 5 MB. Remove pictures, or split it up."
+msgstr "Die Datei ist größer als 5 MB. Entfernen Sie Bilder oder teilen Sie sie auf."
+
+msgid "This is an old Excel file. Open it and save it as .xlsx or CSV."
+msgstr "Das ist eine alte Excel-Datei. Öffnen Sie sie und speichern Sie sie als .xlsx oder CSV."
+
+msgid "The file is empty."
+msgstr "Die Datei ist leer."
+
+msgid "We can read Excel (.xlsx) and CSV files. This is something else."
+msgstr "Wir können Excel-Dateien (.xlsx) und CSV-Dateien lesen. Diese Datei ist etwas anderes."
+
+#, python-format
+msgid "The file couldn't be read: %(reason)s."
+msgstr "Die Datei konnte nicht gelesen werden: %(reason)s."
+
+msgid "The file is too large. Remove pictures, or split it up."
+msgstr "Die Datei ist zu groß. Entfernen Sie Bilder oder teilen Sie sie auf."
+
+msgid "This Excel file couldn't be opened. Try saving it as CSV."
+msgstr "Diese Excel-Datei ließ sich nicht öffnen. Speichern Sie sie als CSV und versuchen Sie es erneut."
+
+msgid "This product is in stock."
+msgstr "Dieses Produkt ist auf Lager."
+
+msgid "You have already reviewed this product."
+msgstr "Sie haben dieses Produkt bereits bewertet."
+
+msgid "We don't recognise this code."
+msgstr "Diesen Code kennen wir nicht."
+
+msgid "We couldn't find an order with that number and email."
+msgstr "Wir konnten keine Bestellung mit dieser Nummer und E-Mail-Adresse finden."
+

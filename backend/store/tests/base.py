@@ -13,7 +13,7 @@ ADDRESS = {
     "address": "1 Main Street",
     "city": "Springfield",
     "postal_code": "12345",
-    "country": "United States",
+    "country": "DE",
 }
 
 

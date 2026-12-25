@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from .models import Cart, CartItem
@@ -31,11 +32,14 @@ def get_or_create_cart(request):
 
 def check_stock(product, quantity):
     if not product.is_active:
-        raise ValidationError({"detail": f"{product.name} is no longer available."})
+        raise ValidationError({"detail": _("%(product)s is no longer available.") % {"product": product.name}})
     if product.stock == 0:
-        raise ValidationError({"detail": f"{product.name} is out of stock."})
+        raise ValidationError({"detail": _("%(product)s is out of stock.") % {"product": product.name}})
     if quantity > product.stock:
-        raise ValidationError({"detail": f"Only {product.stock} of {product.name} left in stock."})
+        message = _("Only %(stock)s of %(product)s left in stock.")
+        raise ValidationError(
+            {"detail": message % {"stock": product.stock, "product": product.name}}
+        )
 
 
 @transaction.atomic
@@ -51,7 +55,7 @@ def add_to_cart(cart, product, quantity):
 @transaction.atomic
 def merge_guest_cart(guest_cart, user):
     """Move a guest's items into their account's cart after they sign in."""
-    cart, _ = Cart.objects.get_or_create(shop=guest_cart.shop, user=user)
+    cart, _created = Cart.objects.get_or_create(shop=guest_cart.shop, user=user)
     for item in guest_cart.items.select_related("product"):
         existing = cart.items.filter(product=item.product).first()
         wanted = item.quantity + (existing.quantity if existing else 0)

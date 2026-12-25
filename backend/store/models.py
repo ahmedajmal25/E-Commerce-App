@@ -10,8 +10,11 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.translation import gettext as _, gettext_lazy
 
+from .formats import money_text
 from .pricing import CENT
+from .shipping import carrier_name, tracking_link, validate_countries, validate_country
 
 TRIAL = timedelta(days=14)
 # Starts the code we make up for a product whose list has no codes.
@@ -38,20 +41,20 @@ def validate_image_url(value):
     if not value.startswith(("https://", "http://")) and not (
         value.startswith("/") and not value.startswith("//")
     ):
-        raise ValidationError("Use a full https:// address, or a path starting with /.")
+        raise ValidationError(_("Use a full https:// address, or a path starting with /."))
 
 
 def validate_shop_slug(value):
     """The slug is the shop's subdomain, so it has to be a valid hostname part."""
     if not re.fullmatch(r"[a-z0-9]([a-z0-9-]{1,38})[a-z0-9]", value) or "--" in value:
-        raise ValidationError("Use 3 to 40 lowercase letters, numbers or single hyphens.")
+        raise ValidationError(_("Use 3 to 40 lowercase letters, numbers or single hyphens."))
     if value in RESERVED_SLUGS:
-        raise ValidationError("This address is reserved. Please choose another.")
+        raise ValidationError(_("This address is reserved. Please choose another."))
 
 
 def validate_color(value):
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
-        raise ValidationError("Use a color like #1f6f54.")
+        raise ValidationError(_("Use a color like #1f6f54."))
 
 
 def trial_end():
@@ -60,8 +63,8 @@ def trial_end():
 
 class Shop(models.Model):
     class Currency(models.TextChoices):
-        USD = "USD", "US dollar"
         EUR = "EUR", "Euro"
+        USD = "USD", "US dollar"
         GBP = "GBP", "British pound"
 
     class Theme(models.TextChoices):
@@ -72,11 +75,11 @@ class Shop(models.Model):
         SHOWCASE = "showcase", "Showcase"  # A few products with good photos, shown large.
 
     class Plan(models.TextChoices):
-        COMPLIMENTARY = "complimentary", "Complimentary"
-        TRIALING = "trialing", "Free trial"
-        ACTIVE = "active", "Active"
-        PAST_DUE = "past_due", "Payment overdue"
-        CANCELLED = "cancelled", "Cancelled"
+        COMPLIMENTARY = "complimentary", gettext_lazy("Complimentary")
+        TRIALING = "trialing", gettext_lazy("Free trial")
+        ACTIVE = "active", gettext_lazy("Active")
+        PAST_DUE = "past_due", gettext_lazy("Payment overdue")
+        CANCELLED = "cancelled", gettext_lazy("Cancelled")
 
     owner = models.OneToOneField(
         settings.AUTH_USER_MODEL, models.PROTECT, null=True, blank=True, related_name="shop"
@@ -96,7 +99,7 @@ class Shop(models.Model):
     announcement = models.CharField(max_length=140, blank=True)
     contact_email = models.EmailField(blank=True)
     returns_policy = models.TextField(blank=True)
-    currency = models.CharField(max_length=3, choices=Currency, default=Currency.USD)
+    currency = models.CharField(max_length=3, choices=Currency, default=Currency.EUR)
     tax_rate = models.DecimalField(
         "tax rate (%)",
         max_digits=5,
@@ -112,6 +115,22 @@ class Shop(models.Model):
     )
     free_shipping_over = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
+    )
+
+    country = models.CharField(max_length=2, default="DE", validators=[validate_country])
+    language = models.CharField(max_length=2, choices=settings.LANGUAGES, default="en")
+    # Free shipping is only for the shop's own country.
+    ships_abroad_to = models.JSONField(default=list, blank=True, validators=[validate_countries])
+    shipping_fee_abroad = models.DecimalField(
+        max_digits=8, decimal_places=2, default=0, validators=[MinValueValidator(0)]
+    )
+    offers_pickup = models.BooleanField(default=False)
+    pickup_address = models.CharField(max_length=300, blank=True)
+    delivery_days_min = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(90)]
+    )
+    delivery_days_max = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(90)]
     )
 
     accepts_pay_on_delivery = models.BooleanField(default=False)
@@ -133,6 +152,10 @@ class Shop(models.Model):
     def url(self):
         root = urlsplit(settings.FRONTEND_URL)
         return f"{root.scheme}://{self.slug}.{root.netloc}"
+
+    @property
+    def ships_to(self):
+        return [self.country, *(c for c in self.ships_abroad_to if c != self.country)]
 
     @property
     def plan_is_current(self):
@@ -234,11 +257,11 @@ class Product(models.Model):
 
     def clean(self):
         if self.category_id and self.shop_id and self.category.shop_id != self.shop_id:
-            raise ValidationError({"category": "This category belongs to another shop."})
+            raise ValidationError({"category": _("This category belongs to another shop.")})
         if self.compare_at_price is not None and self.compare_at_price <= self.price:
-            raise ValidationError({"compare_at_price": "This should be higher than the price."})
+            raise ValidationError({"compare_at_price": _("This should be higher than the price.")})
         if self.group and not self.option:
-            raise ValidationError({"option": "Name this option, because the product is in a group."})
+            raise ValidationError({"option": _("Name this option, because the product is in a group.")})
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -288,11 +311,13 @@ class DiscountCode(models.Model):
     def problem(self, subtotal):
         """Why this code can't be used on a cart, or an empty string if it can."""
         if not self.is_active or (self.expires_at and self.expires_at <= timezone.now()):
-            return "This code has expired."
+            return _("This code has expired.")
         if self.max_uses is not None and self.used >= self.max_uses:
-            return "This code has been used up."
+            return _("This code has been used up.")
         if subtotal < self.minimum_spend:
-            return f"Spend at least {self.minimum_spend} {self.shop.currency} to use this code."
+            return _("Spend at least %(amount)s to use this code.") % {
+                "amount": money_text(self.minimum_spend, self.shop.currency)
+            }
         return ""
 
 
@@ -361,6 +386,7 @@ class StockAlert(models.Model):
 
     product = models.ForeignKey(Product, models.CASCADE, related_name="stock_alerts")
     email = models.EmailField()
+    language = models.CharField(max_length=2, choices=settings.LANGUAGES, default="en")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -379,16 +405,16 @@ def new_order_number():
 
 class Order(models.Model):
     class Status(models.TextChoices):
-        PENDING = "pending", "Awaiting payment"
-        PAID = "paid", "Paid"
-        CONFIRMED = "confirmed", "Confirmed, pay on delivery"
-        SHIPPED = "shipped", "Shipped"
-        DELIVERED = "delivered", "Delivered"
-        CANCELLED = "cancelled", "Cancelled"
+        PENDING = "pending", gettext_lazy("Awaiting payment")
+        PAID = "paid", gettext_lazy("Paid")
+        CONFIRMED = "confirmed", gettext_lazy("Confirmed, pay on delivery")
+        SHIPPED = "shipped", gettext_lazy("Shipped")
+        DELIVERED = "delivered", gettext_lazy("Delivered")
+        CANCELLED = "cancelled", gettext_lazy("Cancelled")
 
     class Payment(models.TextChoices):
-        CARD = "card", "Card"
-        DELIVERY = "delivery", "On delivery"
+        CARD = "card", gettext_lazy("Card")
+        DELIVERY = "delivery", gettext_lazy("On delivery")
 
     shop = models.ForeignKey(Shop, models.PROTECT, related_name="orders")
     user = models.ForeignKey(
@@ -412,13 +438,17 @@ class Order(models.Model):
 
     email = models.EmailField()
     full_name = models.CharField(max_length=150)
-    address = models.CharField(max_length=250)
-    city = models.CharField(max_length=100)
-    postal_code = models.CharField(max_length=20)
-    country = models.CharField(max_length=100)
+    # The address stays empty when the customer collects the order.
+    pickup = models.BooleanField(default=False)
+    address = models.CharField(max_length=250, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    postal_code = models.CharField(max_length=20, blank=True)
+    country = models.CharField(max_length=100, blank=True)
+    language = models.CharField(max_length=2, choices=settings.LANGUAGES, default="en")
 
     note = models.CharField("note from the customer", max_length=500, blank=True)
 
+    carrier = models.CharField(max_length=20, blank=True)
     tracking_number = models.CharField(max_length=100, blank=True)
     tracking_url = models.URLField(max_length=500, blank=True)
 
@@ -435,6 +465,29 @@ class Order(models.Model):
 
     def __str__(self):
         return self.number
+
+    @property
+    def status_label(self):
+        at_pickup = {
+            self.Status.CONFIRMED: _("Confirmed, pay at pickup"),
+            self.Status.SHIPPED: _("Ready to collect"),
+            self.Status.DELIVERED: _("Collected"),
+        }
+        return self.pickup and at_pickup.get(self.status) or self.get_status_display()
+
+    @property
+    def payment_label(self):
+        if self.pickup and self.payment_method == self.Payment.DELIVERY:
+            return _("At pickup")
+        return self.get_payment_method_display()
+
+    @property
+    def carrier_name(self):
+        return carrier_name(self.carrier)
+
+    @property
+    def tracking_link(self):
+        return tracking_link(self.carrier, self.tracking_number, self.tracking_url)
 
 
 class OrderItem(models.Model):

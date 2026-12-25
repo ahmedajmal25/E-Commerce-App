@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { connectionLanguage, connectionMessages } from "@/lib/connection-messages";
+import type { Language } from "@/lib/languages";
 
 const CHECK_EVERY = 5000;
 
@@ -9,6 +11,10 @@ const CHECK_EVERY = 5000;
 // brings its own styles.
 export default function GlobalError() {
   const [isOffline, setIsOffline] = useState(false);
+  const [language, setLanguage] = useState<Language>("en");
+  const text = connectionMessages(language);
+
+  useEffect(() => setLanguage(connectionLanguage()), []);
 
   // Open the page again by itself once the API is back.
   useEffect(() => {
@@ -29,20 +35,18 @@ export default function GlobalError() {
   }, []);
 
   return (
-    <html lang="en">
+    <html lang={language}>
       <body>
-        <title>Back soon</title>
+        <title>{text.title}</title>
         <style>{styles}</style>
         <main>
           <div className="sign">
-            <h1>Back soon</h1>
+            <h1>{text.title}</h1>
           </div>
           <p role="status">
-            {isOffline
-              ? "You seem to be offline. Check your internet connection."
-              : "We can’t open this page right now. We’ll keep trying, and it will appear here as soon as it’s ready."}
+            {isOffline ? text.offline : text.down}
           </p>
-          <button onClick={() => window.location.reload()}>Try again now</button>
+          <button onClick={() => window.location.reload()}>{text.retry}</button>
         </main>
       </body>
     </html>

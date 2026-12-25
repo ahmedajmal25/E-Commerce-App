@@ -1,5 +1,6 @@
 // What the owner dashboard gets from /api/manage/*.
-import type { Order, PaymentMethod } from "./types";
+import type { Language } from "./languages";
+import type { Order, PaymentMethod, Theme } from "./types";
 
 export interface ShopSettings {
   name: string;
@@ -10,6 +11,7 @@ export interface ShopSettings {
   description: string;
   logo: string | null;
   accent: string;
+  theme: Theme;
   announcement: string;
   contact_email: string;
   returns_policy: string;
@@ -19,6 +21,17 @@ export interface ShopSettings {
   shipping_fee: string;
   free_shipping_over: string | null;
   accepts_pay_on_delivery: boolean;
+  /** For customers who haven't chosen one, and for the owner's emails. */
+  language: Language;
+  /** ISO code, e.g. "DE". */
+  country: string;
+  ships_abroad_to: string[];
+  shipping_fee_abroad: string;
+  offers_pickup: boolean;
+  /** Required for pickup. */
+  pickup_address: string;
+  delivery_days_min: number | null;
+  delivery_days_max: number | null;
   payment_methods: PaymentMethod[];
   stripe_account_id: string;
   stripe_ready: boolean;
@@ -61,6 +74,10 @@ export interface ManagedCategory {
 
 export interface ManagedOrder extends Order {
   payment_label: string;
+  /** A code from Platform.carriers, "other" or empty. */
+  carrier: string;
+  /** What the customer reads the shop in. */
+  language: Language;
   discount_code: string | null;
 }
 

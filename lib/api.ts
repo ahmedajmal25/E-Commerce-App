@@ -16,6 +16,8 @@ async function get<T>(path: string): Promise<T> {
     headers: {
       "X-Shop": incoming.get("x-shop") ?? "",
       "X-Shop-Preview": incoming.get("x-shop-preview") ?? "",
+      "X-Language": incoming.get("x-language") ?? "",
+      "Accept-Language": incoming.get("accept-language") ?? "",
     },
   });
   if (response.status === 404) notFound();

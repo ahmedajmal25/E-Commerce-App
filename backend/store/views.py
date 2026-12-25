@@ -7,6 +7,7 @@ from django.db.models import Avg, Count, Exists, F, Min, OuterRef, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from rest_framework import generics, status
@@ -19,6 +20,7 @@ from rest_framework.views import APIView
 
 from . import billing, checkout
 from .cart import add_to_cart, check_stock, find_cart, get_or_create_cart
+from .formats import language
 from .models import AUTO_SKU, CartItem, Order, OrderItem, Product, Review, StockAlert, WishlistItem
 from .pricing import calculate
 from .serializers import (
@@ -65,7 +67,7 @@ class ShopView(APIView):
     def get(self, request):
         shop = find_shop(request)
         if shop is None:
-            raise NotFound("There is no shop at this address.")
+            raise NotFound(_("There is no shop at this address."))
         if shop.is_published or is_previewing(request, shop):
             return Response({**ShopSerializer(shop).data, "is_open": True})
         return Response(
@@ -73,6 +75,7 @@ class ShopView(APIView):
                 "name": shop.name,
                 "accent": shop.accent,
                 "theme": shop.theme,
+                "language": shop.language,
                 "logo": shop.logo.url if shop.logo else "",
                 "is_open": False,
             }
@@ -167,11 +170,13 @@ class StockAlertView(APIView):
     def post(self, request, slug):
         product = get_object_or_404(visible_products(request), slug=slug)
         if product.stock:
-            raise ValidationError({"detail": "This product is in stock."})
+            raise ValidationError({"detail": _("This product is in stock.")})
         serializer = StockAlertSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"].lower()
-        StockAlert.objects.get_or_create(product=product, email=email)
+        StockAlert.objects.update_or_create(
+            product=product, email=email, defaults={"language": language()}
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -198,7 +203,7 @@ class ReviewListView(APIView):
         product = get_object_or_404(visible_products(request), slug=slug)
         serializer = ReviewSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
-        already = "You have already reviewed this product."
+        already = _("You have already reviewed this product.")
         if Review.objects.filter(product__in=with_siblings(product), user=request.user).exists():
             raise ValidationError({"detail": already})
         try:
@@ -233,11 +238,14 @@ def cart_response(request, cart):
     items = list(cart.items.select_related("product__category")) if cart else []
     shop = get_current_shop(request)
     subtotal = sum(item.product.price * item.quantity for item in items)
+    country = request.query_params.get("country") or shop.country
+    pickup = request.query_params.get("pickup") == "true"
     discount = cart.discount if cart else None
     problem = discount.problem(subtotal) if discount and items else ""
-    totals = calculate(shop, subtotal, None if problem else discount)
+    totals = calculate(shop, subtotal, None if problem else discount, country, pickup)
     to_free_shipping = None
-    if shop.free_shipping_over is not None and shop.shipping_fee:
+    ships_home = country == shop.country and not pickup
+    if shop.free_shipping_over is not None and shop.shipping_fee and ships_home:
         to_free_shipping = max(shop.free_shipping_over - totals.subtotal + totals.discount, 0)
     return Response(
         {
@@ -317,9 +325,9 @@ class CartDiscountView(APIView):
         code = str(request.data.get("code", "")).strip().upper()[:30]
         discount = get_current_shop(request).discounts.filter(code=code).first()
         if not cart or not cart.items.exists():
-            raise ValidationError({"detail": "Your cart is empty."})
+            raise ValidationError({"detail": _("Your cart is empty.")})
         if not discount or not discount.is_active:
-            raise ValidationError({"detail": "We don't recognise this code."})
+            raise ValidationError({"detail": _("We don't recognise this code.")})
         subtotal = sum(i.product.price * i.quantity for i in cart.items.select_related("product"))
         if problem := discount.problem(subtotal):
             raise ValidationError({"detail": problem})
@@ -387,10 +395,10 @@ class CheckoutView(APIView):
     throttle_scope = "checkout"
 
     def post(self, request):
-        get_current_shop(request)
+        shop = get_current_shop(request)
         user = request.user if request.user.is_authenticated else None
         data = {"email": user.email if user else "", **request.data}
-        serializer = CheckoutSerializer(data=data)
+        serializer = CheckoutSerializer(data=data, context={"shop": shop})
         serializer.is_valid(raise_exception=True)
         details = serializer.validated_data
         expected_total = details.pop("expected_total", None)
@@ -439,7 +447,7 @@ class OrderLookupView(APIView):
             secrets.compare_digest(given.get("key", "").encode(), order.access_key.encode())
             or given.get("email", "").lower() == order.email.lower()
         ):
-            raise NotFound("We couldn't find an order with that number and email.")
+            raise NotFound(_("We couldn't find an order with that number and email."))
         remember_order(request, order)
         return Response(OrderSerializer(order).data)
 

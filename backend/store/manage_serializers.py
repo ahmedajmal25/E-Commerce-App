@@ -1,16 +1,18 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import Category, DiscountCode, Order, Product, Review, Shop, validate_shop_slug
 from .product_list import FIELD_NAMES
 from .serializers import OrderSerializer
+from .shipping import CARRIERS, OTHER
 
 
 def check_image(image):
     if image and image.size > settings.MAX_IMAGE_BYTES:
-        raise serializers.ValidationError("Choose an image smaller than 5 MB.")
+        raise serializers.ValidationError(_("Choose an image smaller than 5 MB."))
     return image
 
 
@@ -24,11 +26,13 @@ class ShopSettingsSerializer(serializers.ModelSerializer):
             "name", "slug", "url", "is_published", "tagline", "description", "logo", "accent", "theme",
             "announcement", "contact_email", "returns_policy", "currency", "tax_rate",
             "prices_include_tax", "shipping_fee", "free_shipping_over", "accepts_pay_on_delivery",
+            "language", "country", "ships_abroad_to", "ships_to", "shipping_fee_abroad",
+            "offers_pickup", "pickup_address", "delivery_days_min", "delivery_days_max",
             "payment_methods", "stripe_account_id", "stripe_ready", "plan", "plan_label",
             "plan_is_current", "trial_ends_at",
         ]  # fmt: skip
         read_only_fields = [
-            "is_published", "stripe_account_id", "stripe_ready", "plan", "trial_ends_at",
+            "is_published", "ships_to", "stripe_account_id", "stripe_ready", "plan", "trial_ends_at",
         ]  # fmt: skip
         # Uniqueness is checked below, to give a clearer message.
         extra_kwargs = {"slug": {"validators": [validate_shop_slug]}}
@@ -38,14 +42,29 @@ class ShopSettingsSerializer(serializers.ModelSerializer):
 
     def validate_slug(self, value):
         if self.instance and value != self.instance.slug:
-            raise serializers.ValidationError("The address can't be changed after setup.")
+            raise serializers.ValidationError(_("The address can't be changed after setup."))
         if not self.instance and Shop.objects.filter(slug=value).exists():
-            raise serializers.ValidationError("Another shop already uses this address.")
+            raise serializers.ValidationError(_("Another shop already uses this address."))
         return value
+
+    def validate(self, data):
+        def value(name):
+            return data.get(name, getattr(self.instance, name, None))
+
+        if value("offers_pickup") and not value("pickup_address"):
+            raise serializers.ValidationError(
+                {"pickup_address": _("Say where customers can collect their order.")}
+            )
+        first, last = value("delivery_days_min"), value("delivery_days_max")
+        if first is not None and last is not None and first > last:
+            raise serializers.ValidationError(
+                {"delivery_days_max": _("This should be at least the first number.")}
+            )
+        return data
 
     def validate_currency(self, value):
         if self.instance and value != self.instance.currency and self.instance.orders.exists():
-            raise serializers.ValidationError("The currency can't change once you have orders.")
+            raise serializers.ValidationError(_("The currency can't change once you have orders."))
         return value
 
 
@@ -63,7 +82,7 @@ class CategorySettingsSerializer(serializers.ModelSerializer):
         if self.instance:
             others = others.exclude(pk=self.instance.pk)
         if others.exists():
-            raise serializers.ValidationError("You already have this category.")
+            raise serializers.ValidationError(_("You already have this category."))
         return value
 
 
@@ -90,7 +109,7 @@ class ProductSettingsSerializer(serializers.ModelSerializer):
         if self.instance:
             others = others.exclude(pk=self.instance.pk)
         if others.exists():
-            raise serializers.ValidationError("Another product already uses this SKU.")
+            raise serializers.ValidationError(_("Another product already uses this SKU."))
         return value
 
     def validate(self, data):
@@ -100,10 +119,10 @@ class ProductSettingsSerializer(serializers.ModelSerializer):
         before = value("compare_at_price")
         if before is not None and before <= value("price"):
             raise serializers.ValidationError(
-                {"compare_at_price": "This should be higher than the price."}
+                {"compare_at_price": _("This should be higher than the price.")}
             )
         if value("group") and not value("option"):
-            raise serializers.ValidationError({"option": "Name this option, such as “Large”."})
+            raise serializers.ValidationError({"option": _("Name this option, such as “Large”.")})
         if "is_active" in data:
             data["hidden_by_list"] = False  # The owner decided, so lists leave it alone.
         return data
@@ -120,25 +139,33 @@ class ListChangesSerializer(serializers.Serializer):
         if not mapping.keys() <= FIELD_NAMES or any(
             index is not None and index >= len(products.headers) for index in mapping.values()
         ):
-            raise serializers.ValidationError("Choose one of the columns in your list.")
+            raise serializers.ValidationError(_("Choose one of the columns in your list."))
         used = [i for i in (products.mapping | mapping).values() if i is not None]
         if len(set(used)) != len(used):
-            raise serializers.ValidationError("Each column can only be used once.")
+            raise serializers.ValidationError(_("Each column can only be used once."))
         return mapping
 
 
 class ManageOrderSerializer(OrderSerializer):
     class Meta(OrderSerializer.Meta):
-        fields = [*OrderSerializer.Meta.fields, "payment_label", "discount_code"]
+        fields = [*OrderSerializer.Meta.fields, "payment_label", "discount_code", "carrier", "language"]
 
-    payment_label = serializers.CharField(source="get_payment_method_display")
+    payment_label = serializers.CharField(read_only=True)
     discount_code = serializers.CharField(source="discount_code.code", default=None)
 
 
 class ShipSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
-        fields = ["tracking_number", "tracking_url"]
+        fields = ["carrier", "tracking_number", "tracking_url"]
+
+    def validate_carrier(self, value):
+        if value and value != OTHER and value not in CARRIERS:
+            raise serializers.ValidationError(_("Choose a carrier from the list."))
+        return value
+
+    def validate_tracking_number(self, value):
+        return "".join(value.split())  # People paste them with spaces.
 
 
 class DiscountSerializer(serializers.ModelSerializer):
@@ -153,19 +180,19 @@ class DiscountSerializer(serializers.ModelSerializer):
     def validate_code(self, value):
         value = value.strip().upper()
         if not value.replace("-", "").replace("_", "").isalnum():
-            raise serializers.ValidationError("Use only letters, numbers, - and _.")
+            raise serializers.ValidationError(_("Use only letters, numbers, - and _."))
         others = self.context["shop"].discounts.filter(code=value)
         if self.instance:
             others = others.exclude(pk=self.instance.pk)
         if others.exists():
-            raise serializers.ValidationError("You already have this code.")
+            raise serializers.ValidationError(_("You already have this code."))
         return value
 
     def validate(self, data):
         kind = data.get("kind", getattr(self.instance, "kind", None))
         value = data.get("value", getattr(self.instance, "value", 0))
         if kind == DiscountCode.Kind.PERCENT and value > 100:
-            raise serializers.ValidationError({"value": "A percentage can't be more than 100."})
+            raise serializers.ValidationError({"value": _("A percentage can't be more than 100.")})
         return data
 
 
@@ -188,7 +215,7 @@ def create_shop(owner, serializer):
     """One shop per account; the lock stops a double click from making two."""
     get_user_model().objects.select_for_update().get(pk=owner.pk)
     if Shop.objects.filter(owner=owner).exists():
-        raise serializers.ValidationError({"detail": "You already have a shop."})
+        raise serializers.ValidationError({"detail": _("You already have a shop.")})
     return serializer.save(
         owner=owner, contact_email=serializer.validated_data.get("contact_email") or owner.email
     )
