@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 
 from business import texts
 
-from .email_layout import Fine, Greeting, Link, Panel, absolute, render
+from .email_layout import Fine, Greeting, Link, Panel, absolute, find_logo, render
 from .formats import country_text, day_text, money_text
 
 logger = logging.getLogger(__name__)
@@ -53,7 +53,10 @@ def message(to, subject, paragraphs, sender, shop=None, reply_to="", attachments
         reply_to=[reply_to] if reply_to else None,
         attachments=list(attachments),
     )
-    email.attach_alternative(render(subject, blocks, shop), "text/html")
+    logo = find_logo(shop)
+    email.attach_alternative(render(subject, blocks, shop, logo), "text/html")
+    if logo:
+        email.attach(logo.attachment)
     return email
 
 

@@ -35,14 +35,11 @@
 {% if shop %}
 <tr><td height="5" style="height:5px; line-height:5px; font-size:0; background:{{ look.strip }}; border-bottom:1px solid {{ look.edge }};">&nbsp;</td></tr>
 <tr><td class="pad" style="padding:24px 32px 0;">
-  {% if logo %}
-  {# On white even in dark mode, so that a dark logo stays visible. #}
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#ffffff" style="background:#ffffff; border-radius:6px; padding:4px 0;">
-    <a href="{{ shop.url }}" style="text-decoration:none;"><img src="{{ logo }}" alt="{{ name }}" height="44" style="display:block; height:auto; width:auto; max-height:44px; max-width:220px; border:0; color:#1c1022; font-size:20px; font-weight:800;"></a>
-  </td></tr></table>
-  {% else %}
-  <a class="text" href="{{ shop.url }}" style="color:#1c1022; text-decoration:none; font-size:20px; line-height:1.3; font-weight:800; letter-spacing:-0.3px; word-break:break-word;"><span class="text" style="color:#1c1022;">{{ name }}</span></a>
-  {% endif %}
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+    {# On white even in dark mode, so that a dark logo stays visible. #}
+    {% if logo %}<td bgcolor="#ffffff" style="background:#ffffff; border-radius:6px;"><a href="{{ shop.url }}" style="text-decoration:none;"><img src="cid:logo" alt="{% if logo.says_name %}{{ name }}{% endif %}" width="{{ logo.width }}" height="{{ logo.height }}" style="display:block; width:{{ logo.width }}px; height:{{ logo.height }}px; border:0; border-radius:6px; color:#1c1022; font-size:20px; font-weight:800;"></a></td>{% endif %}
+    {% if not logo.says_name %}<td{% if logo %} style="padding-left:12px;"{% endif %}><a class="text" href="{{ shop.url }}" style="color:#1c1022; text-decoration:none; font-size:20px; line-height:1.3; font-weight:800; letter-spacing:-0.3px; word-break:break-word;"><span class="text" style="color:#1c1022;">{{ name }}</span></a></td>{% endif %}
+  </tr></table>
 </td></tr>
 {% else %}
 <tr><td class="pad" bgcolor="#2e1538" style="padding:20px 32px; background:#2e1538; color:#ffffff; font-size:21px; line-height:1.3; font-weight:800; letter-spacing:-0.3px;">{{ name }}</td></tr>
