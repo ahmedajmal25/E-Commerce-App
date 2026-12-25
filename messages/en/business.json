@@ -101,7 +101,9 @@
     "none": "No product matches.",
     "stock": "{stock} in stock",
     "remove": "Remove {name}",
-    "number": "Number for {name}"
+    "number": "Number for {name}",
+    "fewer": "One less of {name}",
+    "more": "One more of {name}"
   },
   "sale": {
     "title": "New sale",
@@ -131,7 +133,12 @@
     "includesTax": "including {amount} VAT",
     "save": "Record sale",
     "saved": "Sale recorded.",
-    "addFirst": "Add at least one product."
+    "addFirst": "Add at least one product.",
+    "customer": "Customer",
+    "addDetails": "Add customer, discount code or note",
+    "subtotal": "Subtotal",
+    "discountAmount": "Discount",
+    "shipping": "Shipping"
   },
   "orders": {
     "newSale": "New sale",

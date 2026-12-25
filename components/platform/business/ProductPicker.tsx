@@ -2,13 +2,11 @@
 
 import type { ManagedProduct } from "@/lib/manage-types";
 import { fullName } from "@/lib/platform/format";
-import { useFormat } from "@/lib/platform/useFormat";
 import { useLoad } from "@/lib/platform/useLoad";
 import type { Page } from "@/lib/types";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
-import { useShop } from "../ShopContext";
 import SearchBox from "../ui/SearchBox";
 
 export interface Line {
@@ -21,21 +19,22 @@ interface Props {
   onChange: (lines: Line[]) => void;
   /** What a line starts with when it's added. */
   initial: string;
-  showPrice?: boolean;
 }
 
 /** Search for products and give each one a number. */
-const ProductPicker = ({ lines, onChange, initial, showPrice }: Props) => {
+const ProductPicker = ({ lines, onChange, initial }: Props) => {
   const t = useTranslations("business.picker");
   const [query, setQuery] = useState("");
   const search = useCallback((value: string) => setQuery(value), []);
   return (
     <div className="flex flex-col gap-3">
-      <SearchBox label={t("search")} value={query} onSearch={search} />
+      {/* Enter in here would save the form around it. */}
+      <div className="flex" onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}>
+        <SearchBox label={t("search")} value={query} onSearch={search} />
+      </div>
       {query && (
         <Matches
           query={query}
-          showPrice={showPrice}
           taken={lines.map(({ product }) => product.id)}
           onPick={(product) => {
             onChange([...lines, { product, value: initial }]);
@@ -76,10 +75,8 @@ const ProductPicker = ({ lines, onChange, initial, showPrice }: Props) => {
   );
 };
 
-const Matches = ({ query, taken, showPrice, onPick }: { query: string; taken: number[]; showPrice?: boolean; onPick: (product: ManagedProduct) => void }) => {
+const Matches = ({ query, taken, onPick }: { query: string; taken: number[]; onPick: (product: ManagedProduct) => void }) => {
   const t = useTranslations("business.picker");
-  const { shop } = useShop();
-  const { money } = useFormat();
   const { data } = useLoad<Page<ManagedProduct>>(`manage/products?${new URLSearchParams({ query })}`);
   if (!data) return null;
   const found = data.results.filter(({ id }) => !taken.includes(id)).slice(0, 8);
@@ -90,9 +87,7 @@ const Matches = ({ query, taken, showPrice, onPick }: { query: string; taken: nu
         <li key={product.id}>
           <button type="button" className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left hover:bg-(--tint)" onClick={() => onPick(product)}>
             <span className="min-w-0 [overflow-wrap:anywhere]">{fullName(product)}</span>
-            <span className="flex-none text-(--muted-ink)">
-              {showPrice ? money(product.price, shop.currency) : t("stock", { stock: product.stock })}
-            </span>
+            <span className="flex-none text-(--muted-ink)">{t("stock", { stock: product.stock })}</span>
           </button>
         </li>
       ))}
