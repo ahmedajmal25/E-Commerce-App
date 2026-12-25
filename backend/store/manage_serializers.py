@@ -10,6 +10,7 @@ from .models import Category, DiscountCode, Order, Product, Review, Shop, valida
 from .product_list import FIELD_NAMES
 from .serializers import OrderSerializer
 from .shipping import CARRIERS, OTHER
+from .vat import starting_settings
 
 
 def check_image(image):
@@ -234,5 +235,7 @@ def create_shop(owner, serializer):
     if Shop.objects.filter(owner=owner).exists():
         raise serializers.ValidationError({"detail": _("You already have a shop.")})
     return serializer.save(
-        owner=owner, contact_email=serializer.validated_data.get("contact_email") or owner.email
+        owner=owner,
+        contact_email=serializer.validated_data.get("contact_email") or owner.email,
+        **starting_settings(serializer.validated_data),
     )

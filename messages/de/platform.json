@@ -298,7 +298,9 @@
     "visit": "Shop besuchen",
     "copy": "Adresse kopieren",
     "copied": "Adresse kopiert",
-    "goDashboard": "Zur Verwaltung"
+    "goDashboard": "Zur Verwaltung",
+    "vat": "Mehrwertsteuer",
+    "vatIncluded": "Ihre Preise enthalten die MwSt.: normalerweise {rate} %, dazu die niedrigeren Sätze aus Ihrer Liste, falls vorhanden. Ändern können Sie das unter „Mein Shop“."
   },
   "nav": {
     "label": "Verwaltung",

@@ -298,7 +298,9 @@
     "visit": "Visitar su tienda",
     "copy": "Copiar la dirección",
     "copied": "Dirección copiada",
-    "goDashboard": "Ir al panel"
+    "goDashboard": "Ir al panel",
+    "vat": "IVA",
+    "vatIncluded": "Sus precios incluyen el IVA: {rate} % por lo general, y los tipos reducidos de su lista si los tiene. Puede cambiarlo en «Mi tienda»."
   },
   "nav": {
     "label": "Panel",
