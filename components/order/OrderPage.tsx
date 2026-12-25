@@ -5,6 +5,7 @@ import Message, { Loading } from "@/components/store/Message";
 import { useStore } from "@/components/store/StoreProvider";
 import { api, ApiError } from "@/lib/client";
 import type { Order } from "@/lib/types";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import FindOrder from "./FindOrder";
 import OrderDetails from "./OrderDetails";
@@ -14,6 +15,8 @@ import OrderDetails from "./OrderDetails";
  * "#<key>", which opens the order in a browser that has never seen it.
  */
 const OrderPage = ({ number }: { number: string }) => {
+  const t = useTranslations("shop");
+  const locale = useLocale(); // The API words the status, so a new language loads again.
   const { user, loadError, reload } = useStore();
   const [order, setOrder] = useState<Order>();
   const [problem, setProblem] = useState<"unknown" | "failed">();
@@ -38,14 +41,14 @@ const OrderPage = ({ number }: { number: string }) => {
 
   useEffect(() => {
     if (ready) load();
-  }, [ready, load]);
+  }, [ready, load, locale]);
 
   if (order) return <OrderDetails order={order} onRefresh={load} />;
   if (problem === "unknown") {
     return (
       <FindOrder
-        title="Is this your order?"
-        text="Enter the email address it was placed with, and we'll open it."
+        title={t("order.isYours")}
+        text={t("order.isYoursText")}
         number={number}
         onFound={setOrder}
       />
@@ -53,9 +56,9 @@ const OrderPage = ({ number }: { number: string }) => {
   }
   if (problem || (!ready && loadError)) {
     return (
-      <Message title="We couldn't load this order">
-        <p className="text-lg">Your order is safe. This is only about showing it.</p>
-        <Button onClick={ready ? load : reload}>Try again</Button>
+      <Message title={t("order.failed")}>
+        <p className="text-lg">{t("order.failedText")}</p>
+        <Button onClick={ready ? load : reload}>{t("common.tryAgain")}</Button>
       </Message>
     );
   }

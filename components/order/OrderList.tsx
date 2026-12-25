@@ -7,17 +7,19 @@ import Price from "@/components/store/Price";
 import ProductImage from "@/components/store/ProductImage";
 import { api } from "@/lib/client";
 import type { Order } from "@/lib/types";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 const PHOTOS = 4;
 
-function describe([first, ...others]: Order["items"]) {
-  if (!first) return "";
-  return others.length ? `${first.name} and ${others.length} more` : first.name;
-}
-
 const OrderList = () => {
+  const t = useTranslations("shop");
+  const locale = useLocale(); // The API words the status, so a new language loads again.
+  const describe = ([first, ...others]: Order["items"]) => {
+    if (!first) return "";
+    return others.length ? t("order.andMore", { name: first.name, count: others.length }) : first.name;
+  };
   const [orders, setOrders] = useState<Order[]>();
   const [failed, setFailed] = useState(false);
 
@@ -32,25 +34,24 @@ const OrderList = () => {
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, locale]);
 
   if (failed) {
     return (
       <div className="space-y-4">
-        <p role="alert">We couldn&apos;t load your orders.</p>
-        <Button onClick={load}>Try again</Button>
+        <p role="alert">{t("order.listFailed")}</p>
+        <Button onClick={load}>{t("common.tryAgain")}</Button>
       </div>
     );
   }
-  if (!orders) return <p role="status" className="text-ink-soft">Loading your orders…</p>;
+  if (!orders) return <p role="status" className="text-ink-soft">{t("order.listLoading")}</p>;
   if (!orders.length) {
     return (
       <div className="flex flex-col items-start gap-4">
         <p className="max-w-prose">
-          You haven&apos;t ordered here with this account yet. If you checked out without signing in,{" "}
-          <Link href="/orders" className="link">find the order by its number</Link>.
+          {t.rich("order.listEmpty", { link: (chunks) => <Link href="/orders" className="link">{chunks}</Link> })}
         </p>
-        <Link href="/products" className={buttonStyles()}>See all products</Link>
+        <Link href="/products" className={buttonStyles()}>{t("common.seeAllProducts")}</Link>
       </div>
     );
   }
@@ -71,7 +72,7 @@ const OrderList = () => {
             ))}
           </div>
           <div className="w-40 sm:text-right">
-            <p className="font-medium">{order.status_label}{order.refunded_at && ", refunded"}</p>
+            <p className="font-medium">{order.refunded_at ? t("order.refundedLabel", { status: order.status_label }) : order.status_label}</p>
             <p><Price amount={order.total} currency={order.currency} /></p>
           </div>
         </li>

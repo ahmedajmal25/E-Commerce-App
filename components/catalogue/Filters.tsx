@@ -3,12 +3,14 @@
 import { useStore } from "@/components/store/StoreProvider";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { DEFAULT_SORT, listingHref, SORTS, type Listing, type Sort } from "./listing";
 
 /** Every change goes straight into the address, back on page 1. */
 const Filters = ({ listing, categories }: { listing: Listing; categories: Category[] }) => {
+  const t = useTranslations("shop");
   const { theme } = useStore().shop;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -27,22 +29,22 @@ const Filters = ({ listing, categories }: { listing: Listing; categories: Catego
       {pending && <span className="loading-bar" aria-hidden />}
       {categories.length > 1 && (
         <Select
-          label="Category"
+          label={t("list.category")}
           // The catalogue lists them down the side, where there's room.
           className={theme === "catalogue" ? "lg:hidden" : ""}
           value={shown.category}
           onChange={(category) => change({ category })}
-          options={[["", "All categories"], ...categories.map(({ slug, name }): [string, string] => [slug, name])]}
+          options={[["", t("list.allCategories")], ...categories.map(({ slug, name }): [string, string] => [slug, name])]}
         />
       )}
-      <Check label="In stock" checked={shown.in_stock} onChange={(in_stock) => change({ in_stock })} />
-      <Check label="On sale" checked={shown.on_sale} onChange={(on_sale) => change({ on_sale })} />
+      <Check label={t("list.inStock")} checked={shown.in_stock} onChange={(in_stock) => change({ in_stock })} />
+      <Check label={t("list.onSale")} checked={shown.on_sale} onChange={(on_sale) => change({ on_sale })} />
       <Select
-        label="Sort by"
+        label={t("list.sortBy")}
         className={cn("sm:ml-auto", categories.length < 2 && "max-sm:col-span-2")}
         value={shown.sort || DEFAULT_SORT[theme]}
         onChange={(sort) => change({ sort: sort as Sort })}
-        options={Object.entries(SORTS)}
+        options={SORTS.map((sort) => [sort, t(`sort.${sort}`)])}
       />
     </div>
   );

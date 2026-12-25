@@ -5,6 +5,7 @@ import { useStore } from "@/components/store/StoreProvider";
 import type { Category, Theme } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ShoppingBag, UserRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Suspense } from "react";
 import CategoryLinks from "./CategoryLinks";
@@ -39,11 +40,7 @@ const ShelfHeader = ({ categories }: Props) => (
       <AccountLink />
       <CartLink />
     </div>
-    {categories.length > 1 && (
-      <nav aria-label="Categories" className="container-shop hidden lg:block">
-        <CategoryLinks categories={categories} limit={7} className="flex flex-wrap gap-x-7 pb-1" linkClassName="py-2.5" />
-      </nav>
-    )}
+    <CategoryBar categories={categories} className="flex flex-wrap gap-x-7 pb-1" linkClassName="py-2.5" />
   </header>
 );
 
@@ -62,11 +59,7 @@ const ShowcaseHeader = ({ categories }: Props) => (
       </div>
     </div>
     <div className="container-shop pt-3 lg:hidden"><Search plain /></div>
-    {categories.length > 1 && (
-      <nav aria-label="Categories" className="container-shop hidden pt-4 lg:block">
-        <CategoryLinks categories={categories} limit={7} className="flex flex-wrap justify-center gap-x-9" linkClassName="py-2 underline-offset-4" />
-      </nav>
-    )}
+    <CategoryBar categories={categories} className="flex flex-wrap justify-center gap-x-9 pt-4" linkClassName="py-2 underline-offset-4" />
   </header>
 );
 
@@ -79,6 +72,17 @@ const HEADERS: Record<Theme, React.ComponentType<Props>> = {
 const Header = (props: Props) => {
   const ThemedHeader = HEADERS[useStore().shop.theme];
   return <ThemedHeader {...props} />;
+};
+
+const CategoryBar = ({ categories, ...look }: Props & { className: string; linkClassName: string }) => {
+  const t = useTranslations("shop.shell");
+  return (
+    categories.length > 1 && (
+      <nav aria-label={t("categories")} className="container-shop hidden lg:block">
+        <CategoryLinks categories={categories} limit={7} {...look} />
+      </nav>
+    )
+  );
 };
 
 /** On phones it takes the row below the shop's name. */
@@ -102,8 +106,9 @@ const HomeLink = ({ className, large, plate }: { className?: string; large?: boo
 };
 
 const AccountLink = ({ className }: { className?: string }) => {
+  const t = useTranslations("shop");
   const { user } = useStore();
-  const label = user ? "Your account" : "Sign in";
+  const label = user ? t("shell.yourAccount") : t("common.signIn");
   return (
     <Link href={user ? "/profile" : "/login"} title={label} className={cn("grid size-11 shrink-0 place-items-center", className)}>
       <UserRound className="size-6" aria-hidden />
@@ -113,11 +118,12 @@ const AccountLink = ({ className }: { className?: string }) => {
 };
 
 const CartLink = ({ inverted }: { inverted?: boolean }) => {
+  const t = useTranslations("shop.shell");
   const count = useStore().cart?.count ?? 0;
   return (
     <Link href="/cart" className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 font-medium hover:underline">
       <ShoppingBag className="size-6 shrink-0" aria-hidden />
-      <span className="max-lg:sr-only">Cart</span>
+      <span className="max-lg:sr-only">{t("cart")}</span>
       {count > 0 && (
         <span
           className={cn(
@@ -125,8 +131,8 @@ const CartLink = ({ inverted }: { inverted?: boolean }) => {
             inverted ? "border-current bg-white text-ink" : "border-brand-edge bg-brand text-on-brand"
           )}
         >
-          {count}
-          <span className="sr-only">{count === 1 ? " item" : " items"}</span>
+          <span aria-hidden>{count}</span>
+          <span className="sr-only">{t("items", { count })}</span>
         </span>
       )}
     </Link>

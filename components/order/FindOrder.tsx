@@ -8,6 +8,7 @@ import { useSubmit } from "@/components/form/useSubmit";
 import { useStore } from "@/components/store/StoreProvider";
 import { api } from "@/lib/client";
 import type { Order } from "@/lib/types";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const FindOrder = ({ title, text, number, onFound }: Props) => {
+  const t = useTranslations("shop");
   const { user } = useStore();
   const router = useRouter();
   const { busy, error, fields, submit } = useSubmit();
@@ -40,19 +42,19 @@ const FindOrder = ({ title, text, number, onFound }: Props) => {
   return (
     <FormPage title={title} text={text} onSubmit={handleSubmit}>
       <Field
-        label="Order number"
+        label={t("order.number")}
         name="number"
         defaultValue={number}
         autoComplete="off"
         maxLength={30}
         required
-        hint="It's in your confirmation email."
+        hint={t("order.numberHint")}
       />
-      <Field label="Email" name="email" type="email" autoComplete="email" required error={fields.email} />
+      <Field label={t("common.email")} name="email" type="email" autoComplete="email" required error={fields.email} />
       <FormError>{error}</FormError>
-      <Button disabled={busy}>{busy ? "Looking…" : "Find order"}</Button>
+      <Button disabled={busy}>{busy ? t("order.looking") : t("order.find")}</Button>
       {user && (
-        <p>Orders placed while signed in are in <Link href="/profile" className="link">your account</Link>.</p>
+        <p>{t.rich("order.inAccount", { link: (chunks) => <Link href="/profile" className="link">{chunks}</Link> })}</p>
       )}
     </FormPage>
   );

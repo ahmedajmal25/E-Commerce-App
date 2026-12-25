@@ -8,12 +8,14 @@ import Button from "@/components/form/Button";
 import { buttonStyles } from "@/components/form/buttonStyles";
 import FormError from "@/components/form/FormError";
 import { useSubmit } from "@/components/form/useSubmit";
+import { DeliveryEstimate } from "@/components/store/DeliveryCost";
 import Message, { Loading } from "@/components/store/Message";
 import Price from "@/components/store/Price";
 import { useStore } from "@/components/store/StoreProvider";
 import { api, ApiError } from "@/lib/client";
 import type { Cart, PaymentMethod } from "@/lib/types";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import AddressFields from "./AddressFields";
 import PaymentChoice from "./PaymentChoice";
@@ -21,16 +23,15 @@ import PaymentChoice from "./PaymentChoice";
 const FORM = "checkout";
 
 const CheckoutForm = () => {
+  const t = useTranslations("shop");
   const { shop, user, loadError } = useStore();
   if (!shop.payment_methods.length) {
     return (
-      <Message title="Checkout is closed right now">
+      <Message title={t("checkout.closed")}>
         <p className="max-w-prose text-lg">
-          {shop.is_published
-            ? `${shop.name} isn't taking orders at the moment. We'll keep your cart for you.`
-            : "Shoppers can check out once you publish your shop."}
+          {shop.is_published ? t("common.notTakingOrders", { shop: shop.name }) : t("checkout.publishFirst")}
         </p>
-        <Link href="/products" className={buttonStyles()}>See all products</Link>
+        <Link href="/products" className={buttonStyles()}>{t("common.seeAllProducts")}</Link>
       </Message>
     );
   }
@@ -40,7 +41,28 @@ const CheckoutForm = () => {
 };
 
 const Checkout = ({ cart }: { cart: Cart }) => {
+  const t = useTranslations("shop");
   const { shop, user, reload } = useStore();
+  const [pickup, setPickup] = useState(false);
+  const [country, setCountry] = useState(shop.ships_to[0]);
+  // The totals for the chosen delivery. `of` says which cart and choice they're for.
+  const [quote, setQuote] = useState<{ of: Cart; query: string; cart: Cart }>();
+  const [quoteFailed, setQuoteFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const query = pickup ? "pickup=true" : `country=${country}`;
+  const current = quote?.of === cart && quote.query === query ? quote.cart : undefined;
+
+  useEffect(() => {
+    let stale = false;
+    setQuoteFailed(false);
+    api<Cart>(`cart?${query}`).then(
+      (result) => !stale && setQuote({ of: cart, query, cart: result }),
+      () => !stale && setQuoteFailed(true)
+    );
+    return () => {
+      stale = true;
+    };
+  }, [cart, query, attempt]);
   const { busy, error, fields, submit } = useSubmit();
   const problemWith = useCartProblems();
   const [method, setMethod] = useState<PaymentMethod>(shop.payment_methods[0]);
@@ -61,11 +83,14 @@ const Checkout = ({ cart }: { cart: Cart }) => {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const details = Object.fromEntries(new FormData(event.currentTarget));
+    delete details.method_of_delivery;
+    if (!current) return;
     submit(async () => {
       try {
         const order = await api<{ number: string; url: string }>("checkout", "POST", {
           ...details,
-          expected_total: cart.total,
+          pickup,
+          expected_total: current.total,
         });
         if (method === "card") rememberHeldOrder(order.number);
         setLeaving(true);
@@ -82,24 +107,31 @@ const Checkout = ({ cart }: { cart: Cart }) => {
 
   return (
     <div className="container-shop py-10">
-      <h1 className="sign mb-2 text-3xl sm:text-4xl">Checkout</h1>
+      <h1 className="sign mb-2 text-3xl sm:text-4xl">{t("checkout.title")}</h1>
       <p className="mb-8">
         {user ? (
-          <>Signed in as <span className="break-all">{user.email}</span></>
+          <span className="break-all">{t("checkout.signedInAs", { email: user.email })}</span>
         ) : (
-          <>
-            You don&apos;t need an account. If you have one,{" "}
-            <Link href="/login?next=/checkout" className="link">sign in</Link> to keep this order in it.
-          </>
+          t.rich("checkout.noAccountNeeded", {
+            link: (chunks) => <Link href="/login?next=/checkout" className="link">{chunks}</Link>,
+          })
         )}
       </p>
       <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_24rem]">
         <form id={FORM} method="post" onSubmit={handleSubmit} className="space-y-10">
-          <AddressFields user={user ?? null} errors={fields} />
-          <PaymentChoice methods={shop.payment_methods} value={method} onChange={setMethod} />
+          <AddressFields
+            shop={shop}
+            user={user ?? null}
+            errors={fields}
+            pickup={pickup}
+            onPickupChange={setPickup}
+            country={country}
+            onCountryChange={setCountry}
+          />
+          <PaymentChoice methods={shop.payment_methods} value={method} pickup={pickup} onChange={setMethod} />
         </form>
 
-        <aside aria-label="Your order" className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
+        <aside aria-label={t("titles.order")} className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
           <ul className="space-y-3">
             {cart.items.map((item) => (
               <li key={item.id}>
@@ -114,12 +146,22 @@ const Checkout = ({ cart }: { cart: Cart }) => {
               </li>
             ))}
           </ul>
-          <Link href="/cart" className="link inline-block">Change your cart</Link>
+          <Link href="/cart" className="link inline-block">{t("checkout.changeCart")}</Link>
           <DiscountCode key={cart.discount_code} cart={cart} />
-          <Totals of={cart} discountCode={cart.discount_code} />
+          {current ? (
+            <Totals of={current} discountCode={current.discount_code} pickup={pickup} />
+          ) : quoteFailed ? (
+            <div className="space-y-2">
+              <p role="alert" className="text-problem">{t("checkout.quoteFailed")}</p>
+              <Button type="button" look="plain" onClick={() => setAttempt(attempt + 1)}>{t("common.tryAgain")}</Button>
+            </div>
+          ) : (
+            <p role="status" className="text-ink-soft">{t("common.loading")}</p>
+          )}
+          {!pickup && <p className="text-sm text-ink-soft"><DeliveryEstimate shop={shop} /></p>}
           <FormError>{error}</FormError>
-          <Button form={FORM} disabled={busy || leaving || hasProblems} className="w-full text-lg">
-            {busy || leaving ? "One moment…" : method === "card" ? "Continue to payment" : "Place order"}
+          <Button form={FORM} disabled={busy || leaving || hasProblems || !current} className="w-full text-lg">
+            {busy || leaving ? t("common.oneMoment") : method === "card" ? t("checkout.toPayment") : t("checkout.placeOrder")}
           </Button>
         </aside>
       </div>

@@ -2,12 +2,14 @@
 
 import Button from "@/components/form/Button";
 import SwingTag from "@/components/store/SwingTag";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { startTransition, useCallback, useEffect } from "react";
 
 const CHECK_EVERY = 5000;
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
+  const t = useTranslations("shop");
   const router = useRouter();
   const retry = useCallback(
     () =>
@@ -30,11 +32,11 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
   }, [retry]);
 
   return (
-    <SwingTag title="Back in a moment">
+    <SwingTag title={t("states.errorTitle")}>
       <p role="alert" className="max-w-prose text-lg">
-        We couldn&apos;t load this page. That&apos;s usually over quickly, and your cart is safe.
+        {t("states.errorText")}
       </p>
-      <Button onClick={retry}>Try again</Button>
+      <Button onClick={retry}>{t("common.tryAgain")}</Button>
     </SwingTag>
   );
 }

@@ -2,15 +2,17 @@ import LinkProgress from "@/components/store/LinkProgress";
 import Price from "@/components/store/Price";
 import type { ProductDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 /** Each option is a product with its own page, so choosing one is following a link. */
 const OptionPicker = ({ product }: { product: ProductDetail }) => {
+  const t = useTranslations("shop");
   const { options } = product;
   const pricesDiffer = new Set(options.map(({ price }) => price)).size > 1;
   return (
-    <nav aria-label="Options">
-      <p className="mb-2">Option: <span className="font-semibold">{product.option}</span></p>
+    <nav aria-label={t("product.options")}>
+      <p className="mb-2">{t.rich("product.option", { option: product.option, b: (chunks) => <span className="font-semibold">{chunks}</span> })}</p>
       <ul className="flex flex-wrap gap-2">
         {options.map(({ option, slug, stock, price }) => {
           const chosen = slug === product.slug;
@@ -29,7 +31,7 @@ const OptionPicker = ({ product }: { product: ProductDetail }) => {
               >
                 <span className={cn(!stock && "line-through")}>{option}</span>
                 {pricesDiffer && <span className="text-sm font-normal"><Price amount={price} /></span>}
-                {!stock && <span className="text-sm font-normal">Sold out</span>}
+                {!stock && <span className="text-sm font-normal">{t("common.soldOut")}</span>}
                 <LinkProgress />
               </Link>
             </li>

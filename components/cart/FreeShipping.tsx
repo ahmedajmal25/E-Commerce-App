@@ -1,19 +1,20 @@
-import Price from "@/components/store/Price";
+import { useMoney } from "@/components/store/formats";
 import type { Cart } from "@/lib/types";
+import { useTranslations } from "next-intl";
 
 /** How far this cart is from free delivery, if the shop offers it. */
 const FreeShipping = ({ cart }: { cart: Cart }) => {
+  const t = useTranslations("shop.cart");
+  const money = useMoney();
   if (cart.to_free_shipping === null) return null;
   const missing = Number(cart.to_free_shipping);
   const spent = Number(cart.subtotal) - Number(cart.discount);
   return (
     <div className="space-y-2">
       <p>
-        {missing ? (
-          <>Spend <strong><Price amount={cart.to_free_shipping} /></strong> more for free delivery</>
-        ) : (
-          "Your order gets free delivery"
-        )}
+        {missing
+          ? t.rich("spendMore", { price: money(cart.to_free_shipping), b: (chunks) => <strong>{chunks}</strong> })
+          : t("freeReached")}
       </p>
       <span className="block h-2 bg-tile" aria-hidden>
         <span

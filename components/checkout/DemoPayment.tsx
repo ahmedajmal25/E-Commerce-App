@@ -5,11 +5,13 @@ import FormError from "@/components/form/FormError";
 import { useSubmit } from "@/components/form/useSubmit";
 import Message from "@/components/store/Message";
 import { api } from "@/lib/client";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 /** Stands in for Stripe's page in development. Django refuses it in production. */
 const DemoPayment = ({ number }: { number: string }) => {
+  const t = useTranslations("shop");
   const router = useRouter();
   const { busy, error, submit } = useSubmit();
 
@@ -20,12 +22,12 @@ const DemoPayment = ({ number }: { number: string }) => {
     });
 
   return (
-    <Message title="Demo payment">
+    <Message title={t("titles.demoPayment")}>
       <p className="max-w-prose text-lg">
-        Card payments aren&apos;t set up yet, so no money is taken. This button marks the order as paid.
+        {t("checkout.demoText")}
       </p>
-      <Button onClick={pay} disabled={busy}>{busy ? "One moment…" : "Pay for this order"}</Button>
-      <Link href="/cart" className="link">Go back to your cart</Link>
+      <Button onClick={pay} disabled={busy}>{busy ? t("common.oneMoment") : t("checkout.demoPay")}</Button>
+      <Link href="/cart" className="link">{t("checkout.backToCart")}</Link>
       <FormError>{error}</FormError>
     </Message>
   );

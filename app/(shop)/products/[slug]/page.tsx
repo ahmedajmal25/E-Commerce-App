@@ -5,6 +5,7 @@ import ProductData from "@/components/product/ProductData";
 import Reviews from "@/components/product/Reviews";
 import { getCategories, getProduct, getProducts, getShop } from "@/lib/api";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -28,6 +29,7 @@ const ProductPage = async ({ params }: Props) => {
   const { slug } = await params;
   const [product, shop, categories] = await Promise.all([getProduct(slug), getShop(), getCategories()]);
   if (!shop.is_open) return null;
+  const t = await getTranslations("shop.product");
   const { category, rating } = product;
   const Layout = PRODUCT_LAYOUTS[shop.theme];
   // A lone category holds everything, so naming it tells nobody anything.
@@ -41,7 +43,7 @@ const ProductPage = async ({ params }: Props) => {
         shop={shop}
         breadcrumb={
           hasCategories && (
-            <nav aria-label="Breadcrumb" className="mb-3">
+            <nav aria-label={t("breadcrumb")} className="mb-3">
               <Link href={`/categories/${category.slug}`} className="link inline-block py-1">{category.name}</Link>
             </nav>
           )
@@ -50,7 +52,7 @@ const ProductPage = async ({ params }: Props) => {
       <Reviews slug={product.slug} rating={rating} />
       <Suspense>
         <Related
-          title={hasCategories ? `More in ${category.name}` : "More products"}
+          title={hasCategories ? t("moreIn", { category: category.name }) : t("more")}
           category={category.slug}
           exclude={product.slug}
         />
@@ -60,12 +62,15 @@ const ProductPage = async ({ params }: Props) => {
 };
 
 const Related = async ({ title, category, exclude }: { title: string; category: string; exclude: string }) => {
-  const { results } = await getProducts({ category, exclude, page_size: 4 });
+  const [t, { results }] = await Promise.all([
+    getTranslations("shop.product"),
+    getProducts({ category, exclude, page_size: 4 }),
+  ]);
   return (
     <ProductSection
       title={title}
       products={results}
-      more={{ href: listingHref({ category }), label: "See them all" }}
+      more={{ href: listingHref({ category }), label: t("seeThemAll") }}
     />
   );
 };

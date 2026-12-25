@@ -1,6 +1,7 @@
 import DetailsForm from "@/components/account/DetailsForm";
+import { pageTitle } from "@/components/store/pageTitle";
 
-export const metadata = { title: "Your details" };
+export const generateMetadata = pageTitle("details");
 
 const DetailsPage = () => <DetailsForm />;
 

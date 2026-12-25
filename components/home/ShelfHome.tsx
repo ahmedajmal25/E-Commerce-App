@@ -3,6 +3,7 @@ import ProductBrowser from "@/components/catalogue/ProductBrowser";
 import ProductSection from "@/components/catalogue/ProductSection";
 import { getCategories, getProducts } from "@/lib/api";
 import type { Shop } from "@/lib/types";
+import { getTranslations } from "next-intl/server";
 import { onceEach, pickDisplay } from "./choices";
 import Directory from "./Directory";
 import ShopWindow, { WINDOW_SIZE } from "./ShopWindow";
@@ -11,7 +12,8 @@ const ROW = 4;
 const WORTH_A_SECTION = 3;
 
 const ShelfHome = async ({ shop }: { shop: Shop }) => {
-  const [categories, featured, sale, newest] = await Promise.all([
+  const [t, categories, featured, sale, newest] = await Promise.all([
+    getTranslations("shop"),
     getCategories(),
     getProducts({ featured: "true", page_size: WINDOW_SIZE + 2 * ROW }),
     getProducts({ on_sale: "true", in_stock: "true", page_size: 2 * ROW }),
@@ -21,7 +23,7 @@ const ShelfHome = async ({ shop }: { shop: Shop }) => {
 
   // With nothing to say or show, the shop simply is its product list.
   if (newest.count && !shop.tagline && !shop.description && !inWindow.length && !featured.count) {
-    return <ProductBrowser title="All products" listing={readListing({})} />;
+    return <ProductBrowser title={t("common.allProducts")} listing={readListing({})} />;
   }
 
   const unseen = onceEach(inWindow);
@@ -33,20 +35,20 @@ const ShelfHome = async ({ shop }: { shop: Shop }) => {
       <ShopWindow shop={shop} products={inWindow} isEmpty={!newest.count} />
       {categories.length > 1 && (
         <section className="container-shop mt-14" aria-labelledby="directory">
-          <h2 id="directory" className="sr-only">Categories</h2>
+          <h2 id="directory" className="sr-only">{t("shell.categories")}</h2>
           <Directory categories={categories} limit={12} />
         </section>
       )}
-      <ProductSection title="Our picks" products={picks} />
+      <ProductSection title={t("home.picks")} products={picks} />
       <ProductSection
-        title="On sale"
+        title={t("home.onSale")}
         products={onSale}
-        more={{ href: listingHref({ on_sale: true }), label: "See everything on sale" }}
+        more={{ href: listingHref({ on_sale: true }), label: t("home.seeSale") }}
       />
       <ProductSection
-        title={inWindow.length + picks.length + onSale.length ? "More from the shop" : "All products"}
+        title={inWindow.length + picks.length + onSale.length ? t("home.more") : t("common.allProducts")}
         products={others}
-        more={{ href: "/products", label: `See all ${newest.count} products` }}
+        more={{ href: "/products", label: t("home.seeAll", { count: newest.count }) }}
         moreBelow
       />
     </>

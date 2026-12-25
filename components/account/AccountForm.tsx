@@ -7,11 +7,13 @@ import FormPage from "@/components/form/FormPage";
 import { useSubmit } from "@/components/form/useSubmit";
 import { useStore } from "@/components/store/StoreProvider";
 import { api } from "@/lib/client";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const AccountForm = ({ mode, next }: { mode: "login" | "register"; next: string }) => {
+  const t = useTranslations("shop");
   const { user, reload } = useStore();
   const router = useRouter();
   const { busy, error, fields, submit } = useSubmit();
@@ -33,44 +35,45 @@ const AccountForm = ({ mode, next }: { mode: "login" | "register"; next: string 
 
   return (
     <FormPage
-      title={registering ? "Create your account" : "Sign in"}
+      title={registering ? t("titles.createAccount") : t("common.signIn")}
       text={
-        registering
-          ? "Keep your orders and wishlist in one place. The same account works in every ShopMind shop."
-          : "Use the same account as in any other ShopMind shop."
+        registering ? t("account.registerText") : t("account.loginText")
       }
       onSubmit={handleSubmit}
       footer={
         <p>
-          {registering ? "Already have an account? " : "New here? "}
-          <Link className="link font-medium" href={`${registering ? "/login" : "/register"}?next=${encodeURIComponent(next)}`}>
-            {registering ? "Sign in" : "Create an account"}
-          </Link>
+          {t.rich(registering ? "account.haveAccount" : "account.newHere", {
+            link: (chunks) => (
+              <Link className="link font-medium" href={`${registering ? "/login" : "/register"}?next=${encodeURIComponent(next)}`}>
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       }
     >
       {registering && (
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
-          <Field label="First name" name="first_name" autoComplete="given-name" maxLength={150} required error={fields.first_name} />
-          <Field label="Last name" name="last_name" autoComplete="family-name" maxLength={150} error={fields.last_name} />
+          <Field label={t("account.firstName")} name="first_name" autoComplete="given-name" maxLength={150} required error={fields.first_name} />
+          <Field label={t("account.lastName")} name="last_name" autoComplete="family-name" maxLength={150} error={fields.last_name} />
         </div>
       )}
-      <Field label="Email" name="email" type="email" autoComplete="email" required error={fields.email} />
+      <Field label={t("common.email")} name="email" type="email" autoComplete="email" required error={fields.email} />
       <Field
-        label="Password"
+        label={t("account.password")}
         name="password"
         type="password"
         autoComplete={registering ? "new-password" : "current-password"}
-        hint={registering ? "At least 8 characters, and not only numbers." : undefined}
+        hint={registering ? t("account.passwordHint") : undefined}
         maxLength={128}
         required
         error={fields.password}
       />
       <FormError>{error}</FormError>
       <Button disabled={busy}>
-        {busy ? "One moment…" : registering ? "Create account" : "Sign in"}
+        {busy ? t("common.oneMoment") : registering ? t("account.create") : t("common.signIn")}
       </Button>
-      {!registering && <Link href="/forgot-password" className="link self-start">Forgot your password?</Link>}
+      {!registering && <Link href="/forgot-password" className="link self-start">{t("account.forgot")}</Link>}
     </FormPage>
   );
 };

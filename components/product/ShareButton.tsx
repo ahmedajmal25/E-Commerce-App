@@ -1,9 +1,11 @@
 "use client";
 
 import { Share2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 const ShareButton = ({ name }: { name: string }) => {
+  const t = useTranslations("shop");
   const [message, setMessage] = useState("");
 
   const share = async () => {
@@ -14,11 +16,11 @@ const ShareButton = ({ name }: { name: string }) => {
         await navigator.share({ title: name, url });
       } else {
         await navigator.clipboard.writeText(url);
-        setMessage("Link copied");
+        setMessage(t("product.linkCopied"));
       }
     } catch (error) {
       // Closing the share menu isn't a problem worth mentioning.
-      if ((error as Error).name !== "AbortError") setMessage(`Copy this link: ${url}`);
+      if ((error as Error).name !== "AbortError") setMessage(t("product.copyLink", { url }));
     }
   };
 
@@ -26,7 +28,7 @@ const ShareButton = ({ name }: { name: string }) => {
     <div className="flex flex-wrap items-center gap-x-3">
       <button onClick={share} className="flex h-11 items-center gap-1.5 text-sm text-ink-soft hover:underline">
         <Share2 className="size-4" aria-hidden />
-        Share
+        {t("product.share")}
       </button>
       <span role="status" className="break-all">{message}</span>
     </div>

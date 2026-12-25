@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 interface Shared {
@@ -18,13 +19,14 @@ interface LabelledProps extends Shared {
 
 /** A label, its control, and the hint or error the control is described by. */
 const Labelled = ({ label, error, hint, className, optional, children }: LabelledProps) => {
+  const t = useTranslations("shop.common");
   const id = useId();
   const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ");
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <label htmlFor={id} className="font-medium">
         {label}
-        {optional && <span className="font-normal text-ink-soft"> (optional)</span>}
+        {optional && <span className="font-normal text-ink-soft"> {t("optional")}</span>}
       </label>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy || undefined })}
       {hint && <p id={`${id}-hint`} className="text-sm text-ink-soft">{hint}</p>}
@@ -46,6 +48,14 @@ export const TextArea = ({
 }: Shared & Omit<React.ComponentProps<"textarea">, "className">) => (
   <Labelled {...{ label, error, hint, className }} optional={!textarea.required}>
     {(shared) => <textarea rows={3} {...shared} className={control} {...textarea} />}
+  </Labelled>
+);
+
+export const Select = ({
+  label, error, hint, className, ...select
+}: Shared & Omit<React.ComponentProps<"select">, "className">) => (
+  <Labelled {...{ label, error, hint, className }} optional={!select.required}>
+    {(shared) => <select {...shared} className={cn(control, "h-11")} {...select} />}
   </Labelled>
 );
 

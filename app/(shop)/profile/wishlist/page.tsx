@@ -1,6 +1,7 @@
 import Wishlist from "@/components/account/Wishlist";
+import { pageTitle } from "@/components/store/pageTitle";
 
-export const metadata = { title: "Your wishlist" };
+export const generateMetadata = pageTitle("wishlist");
 
 const WishlistPage = () => <Wishlist />;
 

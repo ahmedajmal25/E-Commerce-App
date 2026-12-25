@@ -6,6 +6,7 @@ import { useSubmit } from "@/components/form/useSubmit";
 import QuantityPicker from "@/components/store/QuantityPicker";
 import { useStore } from "@/components/store/StoreProvider";
 import type { ProductDetail } from "@/lib/types";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import SaveButton from "./SaveButton";
@@ -15,6 +16,7 @@ import StockAlertForm from "./StockAlertForm";
 const LOW_STOCK = 5;
 
 const BuyBox = ({ product }: { product: ProductDetail }) => {
+  const t = useTranslations("shop");
   const { shop, cart } = useStore();
   const inCart = cart?.items.find((item) => item.product.id === product.id)?.quantity ?? 0;
   const { stock } = product;
@@ -23,24 +25,21 @@ const BuyBox = ({ product }: { product: ProductDetail }) => {
     <div className="space-y-4">
       {stock > 0 && (
         <p className={stock <= LOW_STOCK ? "font-semibold" : ""}>
-          {stock <= LOW_STOCK ? `Only ${stock} left in stock` : "In stock"}
+          {stock <= LOW_STOCK ? t("product.onlyLeft", { count: stock }) : t("list.inStock")}
         </p>
       )}
       {stock === 0 ? (
         <StockAlertForm slug={product.slug} />
       ) : !shop.payment_methods.length ? (
         <>
-          <Button disabled className="w-full sm:w-64">Add to cart</Button>
+          <Button disabled className="w-full sm:w-64">{t("product.addToCart")}</Button>
           <p>
-            {shop.is_published
-              ? "This shop isn't taking orders right now."
-              : "Shoppers can order this once you publish your shop."}
+            {shop.is_published ? t("product.noOrders") : t("product.publishFirst")}
           </p>
         </>
       ) : inCart >= stock ? (
         <p>
-          You have {stock === 1 ? "the last one" : `all ${stock}`} in{" "}
-          <Link href="/cart" className="link">your cart</Link>.
+          {t.rich("product.allInCart", { count: stock, cart: (chunks) => <Link href="/cart" className="link">{chunks}</Link> })}
         </p>
       ) : (
         <AddToCart product={product} max={stock - inCart} />
@@ -54,6 +53,7 @@ const BuyBox = ({ product }: { product: ProductDetail }) => {
 };
 
 const AddToCart = ({ product, max }: { product: ProductDetail; max: number }) => {
+  const t = useTranslations("shop");
   const { addToCart } = useStore();
   const { busy, error, submit } = useSubmit();
   const [wanted, setWanted] = useState(1);
@@ -68,7 +68,7 @@ const AddToCart = ({ product, max }: { product: ProductDetail; max: number }) =>
       <div className="flex gap-3">
         <QuantityPicker value={quantity} max={max} name={product.name} disabled={busy} onChange={setWanted} />
         <Button onClick={add} disabled={busy} className="flex-1 text-lg sm:max-w-72">
-          {busy ? "Adding…" : "Add to cart"}
+          {busy ? t("product.adding") : t("product.addToCart")}
         </Button>
       </div>
       <FormError>{error}</FormError>

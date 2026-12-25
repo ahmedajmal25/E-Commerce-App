@@ -8,9 +8,10 @@ import { api } from "@/lib/client";
 import type { Review } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-const LABELS = ["Poor", "Fair", "Good", "Very good", "Excellent"];
+const LABELS = ["rating1", "rating2", "rating3", "rating4", "rating5"] as const;
 
 interface Props {
   slug: string;
@@ -21,6 +22,7 @@ interface Props {
 }
 
 const ReviewForm = ({ slug, review, onSaved, onCancel }: Props) => {
+  const t = useTranslations("shop");
   const { busy, error, fields, submit } = useSubmit();
   const [rating, setRating] = useState(review?.rating ?? 0);
 
@@ -40,7 +42,7 @@ const ReviewForm = ({ slug, review, onSaved, onCancel }: Props) => {
   return (
     <form method="post" onSubmit={handleSubmit} className="mb-8 max-w-prose space-y-5 rounded-shop bg-wash p-5">
       <fieldset>
-        <legend className="font-medium">Your rating</legend>
+        <legend className="font-medium">{t("reviews.yourRating")}</legend>
         <div className="mt-1 -ml-1.5 flex items-center">
           {LABELS.map((label, index) => {
             const star = index + 1;
@@ -56,16 +58,16 @@ const ReviewForm = ({ slug, review, onSaved, onCancel }: Props) => {
                   className="sr-only"
                 />
                 <Star className={cn("size-8", star <= rating ? "fill-current" : "text-edge")} aria-hidden />
-                <span className="sr-only">{star} {star === 1 ? "star" : "stars"}, {label}</span>
+                <span className="sr-only">{t("reviews.starCount", { count: star })}, {t(`reviews.${label}`)}</span>
               </label>
             );
           })}
-          <span className="ml-2" aria-hidden>{LABELS[rating - 1]}</span>
+          <span className="ml-2" aria-hidden>{rating > 0 && t(`reviews.${LABELS[rating - 1]}`)}</span>
         </div>
         {fields.rating && <p className="text-problem">{fields.rating}</p>}
       </fieldset>
       <TextArea
-        label="Your review"
+        label={t("reviews.yourReview")}
         name="content"
         rows={5}
         defaultValue={review?.content}
@@ -75,8 +77,8 @@ const ReviewForm = ({ slug, review, onSaved, onCancel }: Props) => {
       />
       <FormError>{error}</FormError>
       <div className="flex flex-wrap gap-3">
-        <Button disabled={busy}>{busy ? "Saving…" : review ? "Save review" : "Post review"}</Button>
-        <Button type="button" look="plain" onClick={onCancel}>Cancel</Button>
+        <Button disabled={busy}>{busy ? t("common.saving") : review ? t("reviews.save") : t("reviews.post")}</Button>
+        <Button type="button" look="plain" onClick={onCancel}>{t("common.cancel")}</Button>
       </div>
     </form>
   );

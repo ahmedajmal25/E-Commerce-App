@@ -6,9 +6,12 @@ import { useSubmit } from "@/components/form/useSubmit";
 import { useStore } from "@/components/store/StoreProvider";
 import { api } from "@/lib/client";
 import type { Reorder } from "@/lib/types";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 const OrderAgain = ({ number }: { number: string }) => {
+  const t = useTranslations("shop.order");
+  const tp = useTranslations("shop.product");
   const { shop, setCart, setCartOpen } = useStore();
   const { busy, error, submit } = useSubmit();
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -25,14 +28,14 @@ const OrderAgain = ({ number }: { number: string }) => {
 
   return (
     <div className="mt-5 space-y-3">
-      <Button look="plain" onClick={handleClick} disabled={busy}>{busy ? "Adding…" : "Order again"}</Button>
+      <Button look="plain" onClick={handleClick} disabled={busy}>{busy ? tp("adding") : t("again")}</Button>
       {skipped.length > 0 && (
         <div role="status">
-          <p>We couldn&apos;t add these, because there are none left to add:</p>
+          <p>{t("skipped")}</p>
           <ul className="my-2 list-disc pl-5 font-medium">
             {skipped.map((name) => <li key={name}>{name}</li>)}
           </ul>
-          <button className="link" onClick={() => setCartOpen(true)}>See your cart</button>
+          <button className="link" onClick={() => setCartOpen(true)}>{t("seeCart")}</button>
         </div>
       )}
       <FormError>{error}</FormError>

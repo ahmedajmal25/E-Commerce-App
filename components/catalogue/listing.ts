@@ -3,15 +3,9 @@ import type { Theme } from "@/lib/types";
 // A product list is described entirely by its address, so it can be shared,
 // bookmarked and reached with the back button.
 
-export const SORTS = {
-  newest: "Newest first",
-  price: "Price, low to high",
-  "-price": "Price, high to low",
-  rating: "Best rated",
-  name: "Name, A to Z",
-} as const;
+export const SORTS = ["newest", "price", "-price", "rating", "name"] as const;
 
-export type Sort = keyof typeof SORTS;
+export type Sort = (typeof SORTS)[number];
 
 /** Long lists are looked things up in, so those start out in order. */
 export const DEFAULT_SORT: Record<Theme, Sort> = {
@@ -42,7 +36,7 @@ export function readListing(params: SearchParams, category = ""): Listing {
   return {
     category,
     query: first("query"),
-    sort: Object.hasOwn(SORTS, sort) ? (sort as Sort) : "",
+    sort: SORTS.find((known) => known === sort) ?? "",
     in_stock: first("in_stock") === "true",
     on_sale: first("on_sale") === "true",
     page: Number.isInteger(page) && page > 0 ? page : 1,

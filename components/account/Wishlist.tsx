@@ -5,9 +5,11 @@ import { buttonStyles } from "@/components/form/buttonStyles";
 import FormError from "@/components/form/FormError";
 import { useSubmit } from "@/components/form/useSubmit";
 import { useStore } from "@/components/store/StoreProvider";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 const Wishlist = () => {
+  const t = useTranslations("shop");
   const { wishlist = [], toggleWishlist } = useStore();
   const { busy, error, submit } = useSubmit();
   return wishlist.length ? (
@@ -19,18 +21,18 @@ const Wishlist = () => {
           <button
             className="link py-2"
             disabled={busy}
-            aria-label={`Remove ${product.name}`}
+            aria-label={t("common.removeNamed", { name: product.name })}
             onClick={() => submit(() => toggleWishlist(product))}
           >
-            Remove
+            {t("common.remove")}
           </button>
         )}
       />
     </>
   ) : (
     <div className="flex flex-col items-start gap-4">
-      <p>Nothing saved yet. Use “Save to wishlist” on a product to keep it here.</p>
-      <Link href="/products" className={buttonStyles()}>See all products</Link>
+      <p>{t("account.wishlistEmpty")}</p>
+      <Link href="/products" className={buttonStyles()}>{t("common.seeAllProducts")}</Link>
     </div>
   );
 };

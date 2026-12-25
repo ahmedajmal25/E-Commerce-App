@@ -4,11 +4,13 @@ import ProductSection from "@/components/catalogue/ProductSection";
 import ProductImage from "@/components/store/ProductImage";
 import { getProducts } from "@/lib/api";
 import type { Product, Shop } from "@/lib/types";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { onceEach, pickDisplay } from "./choices";
 
 const ShowcaseHome = async ({ shop }: { shop: Shop }) => {
-  const [featured, newest] = await Promise.all([
+  const [t, featured, newest] = await Promise.all([
+    getTranslations("shop.home"),
     getProducts({ featured: "true", page_size: PAGE_SIZES.showcase }),
     getProducts({ page_size: PAGE_SIZES.showcase }),
   ]);
@@ -25,12 +27,12 @@ const ShowcaseHome = async ({ shop }: { shop: Shop }) => {
         {shop.description && (
           <p className="mx-auto max-w-[42rem] text-lg whitespace-pre-line not-first:mt-7 lg:text-xl">{shop.description}</p>
         )}
-        {!newest.count && <p className="mt-6 text-lg">The first products are on their way. Come back soon.</p>}
+        {!newest.count && <p className="mt-6 text-lg">{t("comeBack")}</p>}
       </div>
       {centrepiece && <Centrepiece product={centrepiece} />}
       <ProductSection
         products={products}
-        more={{ href: "/products", label: `See all ${newest.count} products` }}
+        more={{ href: "/products", label: t("seeAll", { count: newest.count }) }}
         moreBelow
         className={centrepiece ? "mt-16 lg:mt-28" : "mt-0"}
       />

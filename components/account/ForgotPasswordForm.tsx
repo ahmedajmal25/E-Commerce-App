@@ -7,9 +7,11 @@ import FormPage from "@/components/form/FormPage";
 import { useSubmit } from "@/components/form/useSubmit";
 import Message from "@/components/store/Message";
 import { api } from "@/lib/client";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 const ForgotPasswordForm = () => {
+  const t = useTranslations("shop");
   const { busy, error, fields, submit } = useSubmit();
   const [sentTo, setSentTo] = useState("");
 
@@ -21,24 +23,23 @@ const ForgotPasswordForm = () => {
 
   if (sentTo) {
     return (
-      <Message title="Check your email">
+      <Message title={t("account.checkEmail")}>
         <p className="max-w-prose text-lg break-words">
-          If there&apos;s an account for {sentTo}, we&apos;ve sent it a link to choose a new
-          password. The link works once, for one hour.
+          {t("account.checkEmailText", { email: sentTo })}
         </p>
-        <button className="link" onClick={() => setSentTo("")}>Use a different email</button>
+        <button className="link" onClick={() => setSentTo("")}>{t("account.otherEmail")}</button>
       </Message>
     );
   }
   return (
     <FormPage
-      title="Forgot your password?"
-      text="Enter your email and we'll send you a link to choose a new one. It changes your password in every ShopMind shop."
+      title={t("titles.forgotPassword")}
+      text={t("account.forgotText")}
       onSubmit={handleSubmit}
     >
-      <Field label="Email" name="email" type="email" autoComplete="email" required error={fields.email} />
+      <Field label={t("common.email")} name="email" type="email" autoComplete="email" required error={fields.email} />
       <FormError>{error}</FormError>
-      <Button disabled={busy}>{busy ? "Sending…" : "Send link"}</Button>
+      <Button disabled={busy}>{busy ? t("account.sending") : t("account.sendLink")}</Button>
     </FormPage>
   );
 };

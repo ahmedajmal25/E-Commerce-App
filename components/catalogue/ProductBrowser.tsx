@@ -3,6 +3,8 @@ import CategoryLinks from "@/components/shell/CategoryLinks";
 import { getCategories, getProducts, getShop } from "@/lib/api";
 import type { Theme } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import Filters from "./Filters";
 import { DEFAULT_SORT, listingHref, PAGE_SIZES, type Listing } from "./listing";
@@ -18,13 +20,13 @@ interface Props {
 
 /** Shared by the "all products", search, category and plainest home pages. */
 const ProductBrowser = async ({ title, intro, listing }: Props) => {
-  const { theme } = await getShop();
+  const [{ theme }, t] = await Promise.all([getShop(), getTranslations("shop")]);
   const pageSize = PAGE_SIZES[theme];
   const [categories, products] = await Promise.all([
     getCategories(),
     getProducts({ ...listing, sort: listing.sort || DEFAULT_SORT[theme], page_size: pageSize }),
   ]);
-  const count = products.count === 1 ? "1 product" : `${products.count} products`;
+  const count = t("list.count", { count: products.count });
   const list = (
     <>
       <Filters listing={listing} categories={categories} />
@@ -41,7 +43,7 @@ const ProductBrowser = async ({ title, intro, listing }: Props) => {
     return (
       <div className="container-shop grid gap-x-10 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-8">
         {categories.length > 1 ? (
-          <nav aria-label="Categories" className="max-lg:hidden">
+          <nav aria-label={t("shell.categories")} className="max-lg:hidden">
             <CategoryLinks
               categories={categories}
               className="border-t-2 border-ink"
@@ -77,23 +79,24 @@ const SPACE_ABOVE: Record<Theme, string> = { catalogue: "mt-5", shelf: "mt-8", s
 
 /** Offers the smallest step that could bring products back. */
 const NothingFound = ({ listing }: { listing: Listing }) => {
+  const t = useTranslations("shop");
   const { query, category, in_stock, on_sale } = listing;
   const [text, href, label] =
     in_stock || on_sale
       ? [
-          "Nothing matches these filters.",
+          t("list.noFilterMatch"),
           listingHref({ ...listing, in_stock: false, on_sale: false, page: 1 }),
-          "Clear the filters",
+          t("list.clearFilters"),
         ]
       : query && category
-        ? [`Nothing in this category matches “${query}”.`, listingHref({ query }), "Search every category"]
+        ? [t("list.noMatchHere", { query }), listingHref({ query }), t("list.searchEverywhere")]
         : query
           ? [
-              `Nothing matches “${query}”. Check the spelling, or try a more general word.`,
+              t("list.noMatch", { query }),
               listingHref({}),
-              "See all products",
+              t("common.seeAllProducts"),
             ]
-          : ["There's nothing here yet. New products will show up on this page.", "/", "Go to the home page"];
+          : [t("list.empty"), "/", t("states.homePage")];
   return (
     <div className="flex flex-col items-start gap-5 py-14">
       <p className="max-w-prose text-lg">{text}</p>

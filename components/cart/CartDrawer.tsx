@@ -5,6 +5,7 @@ import Price from "@/components/store/Price";
 import { useStore } from "@/components/store/StoreProvider";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import CartItem from "./CartItem";
 import CheckoutLink from "./CheckoutLink";
@@ -12,6 +13,7 @@ import FreeShipping from "./FreeShipping";
 import { useCartProblems } from "./heldOrder";
 
 const CartDrawer = () => {
+  const t = useTranslations("shop");
   const { cart, cartOpen, setCartOpen } = useStore();
   const problemWith = useCartProblems();
   const close = () => setCartOpen(false);
@@ -19,9 +21,9 @@ const CartDrawer = () => {
 
   return (
     <Sheet open={cartOpen} onOpenChange={setCartOpen}>
-      <SheetContent className="w-full gap-0 text-ink sm:max-w-md">
-        <SheetTitle className="sign p-5 pr-14 text-xl text-ink">Your cart</SheetTitle>
-        <SheetDescription className="sr-only">What you&apos;ve added so far</SheetDescription>
+      <SheetContent closeLabel={t("common.close")} className="w-full gap-0 text-ink sm:max-w-md">
+        <SheetTitle className="sign p-5 pr-14 text-xl text-ink">{t("cart.title")}</SheetTitle>
+        <SheetDescription className="sr-only">{t("cart.soFar")}</SheetDescription>
         {cart.items.length ? (
           <>
             <ul className="flex-1 overflow-y-auto border-t border-line px-5">
@@ -32,16 +34,16 @@ const CartDrawer = () => {
             <div className="space-y-4 border-t border-line p-5">
               <FreeShipping cart={cart} />
               <p className="flex justify-between text-lg font-semibold">
-                Subtotal <Price amount={cart.subtotal} />
+                {t("totals.subtotal")} <Price amount={cart.subtotal} />
               </p>
               <CheckoutLink hasProblems={cart.items.some(problemWith)} onNavigate={close} />
               <Link href="/cart" onClick={close} className={cn(buttonStyles({ look: "plain" }), "w-full")}>
-                View cart
+                {t("cart.view")}
               </Link>
             </div>
           </>
         ) : (
-          <p className="border-t border-line p-5">Your cart is empty.</p>
+          <p className="border-t border-line p-5">{t("cart.empty")}</p>
         )}
       </SheetContent>
     </Sheet>

@@ -3,6 +3,7 @@
 import LinkProgress from "@/components/store/LinkProgress";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -16,14 +17,15 @@ interface Props {
 }
 
 const CategoryLinks = ({ categories, limit = Infinity, className, linkClassName, onNavigate }: Props) => {
+  const t = useTranslations("shop");
   const path = usePathname();
   const tooMany = categories.length > limit;
   const shown = tooMany ? categories.slice(0, limit - 1) : categories;
   const links = [
-    { name: "All products", href: "/products" },
+    { name: t("common.allProducts"), href: "/products" },
     // With a single category, it holds everything anyway.
     ...(categories.length > 1 ? shown.map(({ name, slug }) => ({ name, href: `/categories/${slug}` })) : []),
-    ...(tooMany ? [{ name: `All ${categories.length} categories`, href: "/categories" }] : []),
+    ...(tooMany ? [{ name: t("shell.allCategories", { count: categories.length }), href: "/categories" }] : []),
   ];
   return (
     <ul className={className}>

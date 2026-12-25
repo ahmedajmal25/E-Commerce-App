@@ -2,10 +2,12 @@
 
 import { cn } from "@/lib/utils";
 import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Form from "next/form";
 import { useSearchParams } from "next/navigation";
 
 const SearchForm = ({ onSearch, className }: { onSearch?: () => void; className?: string }) => {
+  const t = useTranslations("shop.shell");
   const query = useSearchParams().get("query") ?? "";
   return (
     <Form
@@ -23,11 +25,11 @@ const SearchForm = ({ onSearch, className }: { onSearch?: () => void; className?
         name="query"
         defaultValue={query}
         maxLength={200}
-        placeholder="Search products"
-        aria-label="Search products"
+        placeholder={t("searchProducts")}
+        aria-label={t("searchProducts")}
         className="h-full min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-ink-soft"
       />
-      <button aria-label="Search" className="grid h-full w-12 shrink-0 place-items-center">
+      <button aria-label={t("search")} className="grid h-full w-12 shrink-0 place-items-center">
         <Search className="size-5" aria-hidden />
       </button>
     </Form>

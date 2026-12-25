@@ -1,6 +1,7 @@
 import OrderList from "@/components/order/OrderList";
+import { pageTitle } from "@/components/store/pageTitle";
 
-export const metadata = { title: "Your orders" };
+export const generateMetadata = pageTitle("orders");
 
 const OrdersPage = () => <OrderList />;
 

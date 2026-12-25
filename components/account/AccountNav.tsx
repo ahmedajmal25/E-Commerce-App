@@ -3,16 +3,18 @@
 import FormError from "@/components/form/FormError";
 import { useSubmit } from "@/components/form/useSubmit";
 import { useStore } from "@/components/store/StoreProvider";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 const LINKS = [
-  { href: "/profile", name: "Orders" },
-  { href: "/profile/wishlist", name: "Wishlist" },
-  { href: "/profile/details", name: "Your details" },
-];
+  { href: "/profile", key: "orders" },
+  { href: "/profile/wishlist", key: "wishlist" },
+  { href: "/profile/details", key: "details" },
+] as const;
 
 const AccountNav = () => {
+  const t = useTranslations("shop");
   const { user, logout } = useStore();
   const { busy, error, submit } = useSubmit();
   const path = usePathname();
@@ -24,22 +26,22 @@ const AccountNav = () => {
 
   return (
     <>
-      <h1 className="sign text-3xl break-words sm:text-4xl">Hello, {user?.display_name}</h1>
-      <nav aria-label="Account" className="mt-6 mb-8 border-b border-line">
+      <h1 className="sign text-3xl break-words sm:text-4xl">{t("account.hello", { name: user?.display_name ?? "" })}</h1>
+      <nav aria-label={t("account.nav")} className="mt-6 mb-8 border-b border-line">
         <ul className="flex flex-wrap items-center gap-x-7">
-          {LINKS.map(({ href, name }) => (
+          {LINKS.map(({ href, key }) => (
             <li key={href}>
               <Link
                 href={href}
                 aria-current={path === href ? "page" : undefined}
                 className="-mb-px block border-b-3 border-transparent py-2.5 hover:border-line aria-[current]:border-brand-edge aria-[current]:font-semibold"
               >
-                {name}
+                {t(`account.${key}`)}
               </Link>
             </li>
           ))}
           <li className="sm:ml-auto">
-            <button onClick={handleSignOut} disabled={busy} className="py-2.5 hover:underline">Sign out</button>
+            <button onClick={handleSignOut} disabled={busy} className="py-2.5 hover:underline">{t("account.signOut")}</button>
           </li>
         </ul>
       </nav>

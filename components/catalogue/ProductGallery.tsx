@@ -3,6 +3,7 @@ import ProductImage from "@/components/store/ProductImage";
 import ProductPrice from "@/components/store/ProductPrice";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { isSoldOut } from "./ProductLabel";
 
@@ -87,7 +88,8 @@ export const Caption = ({ product, className }: { product: Product; className?: 
 );
 
 const Remark = ({ product }: { product: Product }) => {
-  const text = isSoldOut(product) ? "Sold out" : product.group && "Several options";
+  const t = useTranslations("shop.common");
+  const text = isSoldOut(product) ? t("soldOut") : product.group && t("severalOptions");
   return text ? <span className="block text-base text-ink-soft">{text}</span> : null;
 };
 

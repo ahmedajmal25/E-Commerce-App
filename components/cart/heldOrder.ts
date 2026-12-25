@@ -3,6 +3,7 @@
 import { useStore } from "@/components/store/StoreProvider";
 import { api } from "@/lib/client";
 import type { CartLine, Order } from "@/lib/types";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 // Going to the payment page sets the stock aside. A shopper who comes back
@@ -14,6 +15,7 @@ export const rememberHeldOrder = (number: string) => sessionStorage.setItem(KEY,
 
 /** Returns a function that says what's wrong with a line in the cart, or "". */
 export function useCartProblems() {
+  const t = useTranslations("shop.cart");
   const { cart } = useStore();
   const [held, setHeld] = useState<Order["items"]>([]);
   const unavailable = cart?.items.some((item) => !item.available) ?? false;
@@ -31,6 +33,6 @@ export function useCartProblems() {
     if (available) return "";
     const mine = held.find(({ slug }) => slug === product.slug)?.quantity ?? 0;
     if (mine && product.stock + mine >= quantity) return "";
-    return product.stock ? `Only ${product.stock} left in stock.` : "No longer available.";
+    return product.stock ? t("onlyLeft", { count: product.stock }) : t("gone");
   };
 }

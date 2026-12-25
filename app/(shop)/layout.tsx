@@ -8,6 +8,7 @@ import StoreProvider from "@/components/store/StoreProvider";
 import ThemeTrial from "@/components/store/ThemeTrial";
 import { getCategories, getShop, getTriedTheme } from "@/lib/api";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 
@@ -28,14 +29,18 @@ export default async function ShopLayout({ children }: Readonly<{ children: Reac
   const shop = await getShop();
   if (!shop.is_open) return <OpeningSoon shop={shop} />;
 
-  const [categories, triedTheme] = await Promise.all([getCategories(), getTriedTheme()]);
+  const [categories, triedTheme, t] = await Promise.all([
+    getCategories(),
+    getTriedTheme(),
+    getTranslations("shop.shell"),
+  ]);
   return (
     <div className="shop flex min-h-dvh flex-col">
       <ShopTheme accent={shop.accent} theme={shop.theme} />
       {triedTheme && <Suspense><ThemeTrial theme={triedTheme} /></Suspense>}
       <StoreProvider shop={shop}>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:p-3">
-          Skip to content
+          {t("skip")}
         </a>
         <Notices shop={shop} />
         <Header categories={categories} />
