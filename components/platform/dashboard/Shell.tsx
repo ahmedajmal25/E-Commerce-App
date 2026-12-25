@@ -1,0 +1,164 @@
+"use client";
+
+import type { ShopSettings } from "@/lib/manage-types";
+import { openPreview } from "@/lib/platform/shop";
+import type { Platform, User } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { ExternalLink, Menu } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import SessionGuard from "../account/SessionGuard";
+import SignOutButton from "../account/SignOutButton";
+import { ShopProvider, useShop } from "../ShopContext";
+import Badge from "../ui/Badge";
+import Dialog from "../ui/Dialog";
+import { ToasterProvider, useToaster } from "../ui/Toaster";
+import { isCurrent, MAIN_NAV, MORE_NAV, NAV, type NavItem } from "./nav";
+import { PlanNotice } from "./Notices";
+
+interface Props {
+  user: User;
+  platform: Platform;
+  shop: ShopSettings;
+  children: ReactNode;
+}
+
+const Shell = ({ user, platform, shop: initial, children }: Props) => {
+  const [shop, setShop] = useState(initial);
+  const pathname = usePathname();
+
+  return (
+    <ToasterProvider>
+      <SessionGuard user={user}>
+        <ShopProvider user={user} platform={platform} shop={shop} setShop={setShop}>
+          <div className="min-h-dvh bg-(--ground) lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] print:block! print:bg-white">
+            <Sidebar />
+            <PhoneBar />
+            <main className="mx-auto w-full max-w-5xl px-4 pb-32 pt-6 sm:px-8 lg:pb-16 lg:pt-9 print:max-w-none print:p-0">
+              {/* The overview puts it under its heading; the billing page says it itself. */}
+              {pathname !== "/dashboard" && pathname !== "/dashboard/billing" && <PlanNotice />}
+              {children}
+            </main>
+            <PhoneTabs />
+          </div>
+        </ShopProvider>
+      </SessionGuard>
+    </ToasterProvider>
+  );
+};
+
+/** Visits a published shop; before that, opens the owner's preview. */
+const ViewShop = ({ className }: { className?: string }) => {
+  const { shop } = useShop();
+  const { sayError } = useToaster();
+  const content = (
+    <>
+      <ExternalLink aria-hidden className="size-5 flex-none" />
+      {shop.is_published ? "View shop" : "Preview shop"}
+    </>
+  );
+  return shop.is_published ? (
+    <a href={shop.url} target="_blank" rel="noreferrer" className={className}>{content}</a>
+  ) : (
+    <button type="button" className={cn(className, "cursor-pointer")} onClick={() => openPreview().catch(sayError)}>
+      {content}
+    </button>
+  );
+};
+
+const NavLink = ({ item: { href, label, Icon } }: { item: NavItem }) => {
+  const current = isCurrent(href, usePathname());
+  return (
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      className={cn(
+        "flex min-h-11 items-center gap-3 rounded-md px-3 font-medium",
+        current ? "bg-(--lemon) font-bold" : "hover:bg-(--tint)"
+      )}
+    >
+      <Icon aria-hidden className="size-5 flex-none" />
+      {label}
+    </Link>
+  );
+};
+
+const ShopName = ({ className }: { className?: string }) => {
+  const { shop } = useShop();
+  return (
+    <div className={cn("min-w-0", className)}>
+      <p className="display mb-1 line-clamp-2 text-3xl [overflow-wrap:anywhere]" title={shop.name}>{shop.name}</p>
+      <Badge tone={shop.is_published ? "good" : "plain"}>
+        {shop.is_published ? "Published" : "Not published"}
+      </Badge>
+    </div>
+  );
+};
+
+const row = "flex min-h-11 w-full items-center gap-3 rounded-md px-3 font-medium hover:bg-(--tint)";
+
+const Sidebar = () => (
+  <div className="no-print sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto border-r border-(--line) bg-white px-3 py-6 max-lg:hidden">
+    <ShopName className="px-3" />
+    <nav aria-label="Dashboard" className="flex flex-col gap-1">
+      {NAV.map((item) => <NavLink key={item.href} item={item} />)}
+    </nav>
+    <div className="mt-auto flex flex-col gap-1 border-t border-(--line) pt-4">
+      <ViewShop className={row} />
+      <SignOutButton className={cn(row, "cursor-pointer")} />
+    </div>
+  </div>
+);
+
+const PhoneBar = () => (
+  <header className="no-print flex items-center justify-between gap-4 border-b border-(--line) bg-white px-4 py-3 lg:hidden">
+    <ShopName />
+    <ViewShop className="btn btn-secondary flex-none" />
+  </header>
+);
+
+const PhoneTabs = () => {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
+
+  const tab = (current: boolean) =>
+    cn(
+      "flex min-h-15 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md text-[0.9375rem] font-medium",
+      current && "bg-(--lemon) font-bold"
+    );
+
+  return (
+    <nav aria-label="Dashboard" className="no-print fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-(--line) bg-white p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
+      {MAIN_NAV.map(({ href, label, Icon }) => {
+        const current = isCurrent(href, pathname);
+        return (
+          <Link key={href} href={href} aria-current={current ? "page" : undefined} className={tab(current)}>
+            <Icon aria-hidden className="size-5" />
+            {label}
+          </Link>
+        );
+      })}
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className={tab(MORE_NAV.some(({ href }) => isCurrent(href, pathname)))}
+        onClick={() => setOpen(true)}
+      >
+        <Menu aria-hidden className="size-5" />
+        More
+      </button>
+      <Dialog sheet open={open} onClose={() => setOpen(false)} title="More">
+        <div className="flex flex-col gap-1">
+          {MORE_NAV.map((item) => <NavLink key={item.href} item={item} />)}
+          <div className="mt-2 border-t border-(--line) pt-2">
+            <SignOutButton className={cn(row, "cursor-pointer")} />
+          </div>
+        </div>
+      </Dialog>
+    </nav>
+  );
+};
+
+export default Shell;
