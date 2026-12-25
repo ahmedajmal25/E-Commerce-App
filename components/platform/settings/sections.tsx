@@ -5,6 +5,7 @@ import type { ManagedProduct, ShopSettings } from "@/lib/manage-types";
 import { decimal } from "@/lib/platform/format";
 import { CURRENCIES, openPreview, withImage } from "@/lib/platform/shop";
 import { useFormat } from "@/lib/platform/useFormat";
+import { useNames } from "@/lib/platform/useNames";
 import { useLoad } from "@/lib/platform/useLoad";
 import type { Page, Theme } from "@/lib/types";
 import { useTranslations } from "next-intl";
@@ -19,7 +20,7 @@ import { useShopForm } from "./useShopForm";
 
 export const DetailsSection = () => {
   const t = useTranslations("platform.settings");
-  const { currencyName } = useFormat();
+  const { currencyName } = useNames();
   const { shop } = useShop();
   const form = useShopForm(({ name, tagline, description, contact_email, currency, language }) => ({
     name,

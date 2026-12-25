@@ -6,6 +6,7 @@ import { suggestAddress } from "@/lib/platform/paths";
 import { request } from "@/lib/platform/request";
 import { CURRENCIES, openPreview, withImage } from "@/lib/platform/shop";
 import { useFormat } from "@/lib/platform/useFormat";
+import { useNames } from "@/lib/platform/useNames";
 import { useForm } from "@/lib/platform/useForm";
 import type { List } from "@/lib/platform/useList";
 import { useLoad } from "@/lib/platform/useLoad";
@@ -37,7 +38,8 @@ interface Props {
 const LookStep = ({ shop, platform, host, list, sketch, onSketch, onDone }: Props) => {
   const t = useTranslations("platform.setup");
   const themes = useTranslations("platform.theme");
-  const { locale, country, currencyName } = useFormat();
+  const { locale } = useFormat();
+  const { country, currencyName } = useNames();
   const { draft } = list;
   const products = useLoad<Page<ManagedProduct>>("manage/products");
   const form = useForm({

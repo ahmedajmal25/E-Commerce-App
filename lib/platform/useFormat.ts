@@ -2,10 +2,9 @@ import { useLocale } from "next-intl";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 
-/** Money, dates and countries in the current language. */
+/** Money and dates in the current language. Country and currency names are in useNames. */
 export function useFormat() {
   const locale = useLocale();
-  const regions = new Intl.DisplayNames([locale], { type: "region" });
   return {
     locale,
     /** Money stays a string: Intl formats decimal strings exactly. */
@@ -25,8 +24,5 @@ export function useFormat() {
     /** For dates without a time ("2025-03-09"), which mustn't shift between time zones. */
     day: (value: string) =>
       new Date(value).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" }),
-    /** Older orders hold a full name instead of an ISO code; show that as it is. */
-    country: (code: string) => (/^[A-Z]{2}$/.test(code) ? (regions.of(code) ?? code) : code),
-    currencyName: (code: string) => new Intl.DisplayNames([locale], { type: "currency" }).of(code) ?? code,
   };
 }

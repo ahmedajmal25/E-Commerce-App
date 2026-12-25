@@ -2,6 +2,7 @@
 
 import type { ManagedOrder } from "@/lib/manage-types";
 import { useFormat } from "@/lib/platform/useFormat";
+import { useNames } from "@/lib/platform/useNames";
 import { useTranslations } from "next-intl";
 import { useShop } from "../ShopContext";
 
@@ -9,7 +10,8 @@ import { useShop } from "../ShopContext";
 const PackingSlip = ({ order }: { order: ManagedOrder }) => {
   const { shop } = useShop();
   const t = useTranslations("platform.orders");
-  const { money, date, country } = useFormat();
+  const { money, date } = useFormat();
+  const { country } = useNames();
   const isUnpaid = order.payment_method === "delivery" && !order.paid_at && order.status !== "cancelled";
   return (
     <article className="print-only text-black" aria-hidden>

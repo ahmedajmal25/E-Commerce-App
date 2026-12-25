@@ -3,6 +3,7 @@
 import { decimal } from "@/lib/platform/format";
 import { currencySymbol } from "@/lib/platform/shop";
 import { useFormat } from "@/lib/platform/useFormat";
+import { useNames } from "@/lib/platform/useNames";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useShop } from "../ShopContext";
@@ -15,7 +16,8 @@ const EU = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO
 
 const DeliverySection = () => {
   const t = useTranslations("platform.delivery");
-  const { locale, country } = useFormat();
+  const { locale } = useFormat();
+  const { country } = useNames();
   const { shop, platform } = useShop();
   const form = useShopForm(
     (s) => ({

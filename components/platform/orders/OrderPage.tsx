@@ -2,6 +2,7 @@
 
 import type { ManagedOrder } from "@/lib/manage-types";
 import { useFormat } from "@/lib/platform/useFormat";
+import { useNames } from "@/lib/platform/useNames";
 import { useTranslations } from "next-intl";
 import { request } from "@/lib/platform/request";
 import { useLoad } from "@/lib/platform/useLoad";
@@ -19,7 +20,8 @@ import { isToShip, OrderBadge, usePaymentSummary } from "./status";
 
 const OrderPage = ({ number }: { number: string }) => {
   const t = useTranslations("platform.orders");
-  const { money, dateTime, country } = useFormat();
+  const { money, dateTime } = useFormat();
+  const { country } = useNames();
   const paymentSummary = usePaymentSummary();
   const BACK = { href: "/dashboard/orders", label: t("title") };
   const path = `manage/orders/${encodeURIComponent(number)}`;
