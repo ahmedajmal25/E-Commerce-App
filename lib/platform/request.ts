@@ -8,10 +8,12 @@ type SignInPrompt = () => Promise<boolean>;
 
 let prompt: SignInPrompt | null = null;
 let pending: Promise<boolean> | null = null;
+let signedOutMessage = "";
 
 /** SessionGuard registers its dialog here. */
-export function setSignInPrompt(next: SignInPrompt | null) {
+export function setSignInPrompt(next: SignInPrompt | null, message = "") {
   prompt = next;
+  signedOutMessage = message;
 }
 
 export function currentUser() {
@@ -32,7 +34,7 @@ export async function request<T>(path: string, method = "GET", body?: unknown): 
       pending = null;
     });
     if (await pending) return api<T>(path, method, body);
-    throw new ApiError("You've been signed out. Sign in again to carry on.", 403);
+    throw new ApiError(signedOutMessage, 403);
   }
 }
 

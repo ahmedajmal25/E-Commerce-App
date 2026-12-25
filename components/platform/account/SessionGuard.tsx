@@ -14,6 +14,7 @@ import SignInFields from "./SignInFields";
  */
 const SessionGuard = ({ user, children }: { user: User; children: ReactNode }) => {
   const t = useTranslations("platform.account");
+  const signedOut = useTranslations("platform.common")("signedOut");
   const [open, setOpen] = useState(false);
   const answer = useRef<(signedIn: boolean) => void>(undefined);
 
@@ -23,10 +24,11 @@ const SessionGuard = ({ user, children }: { user: User; children: ReactNode }) =
         new Promise((resolve) => {
           answer.current = resolve;
           setOpen(true);
-        })
+        }),
+      signedOut
     );
     return () => setSignInPrompt(null);
-  }, []);
+  }, [signedOut]);
 
   const finish = (signedIn: boolean) => {
     setOpen(false);

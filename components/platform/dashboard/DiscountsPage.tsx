@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/platform/useFormat";
 import type { Discount } from "@/lib/manage-types";
-import { decimal, formatDate, money, plural } from "@/lib/platform/format";
+import { decimal } from "@/lib/platform/format";
 import { request } from "@/lib/platform/request";
 import { currencySymbol } from "@/lib/platform/shop";
 import { useForm } from "@/lib/platform/useForm";
@@ -18,6 +20,8 @@ import { Empty, LoadFailed, LoadingRows } from "../ui/States";
 import { useToaster } from "../ui/Toaster";
 
 const DiscountsPage = () => {
+  const t = useTranslations("platform.discounts");
+  const { describe, usage } = useDescribe();
   const { shop } = useShop();
   const { say, sayError } = useToaster();
   const { data, setData, error, reload } = useLoad<Discount[]>("manage/discounts");
@@ -30,7 +34,7 @@ const DiscountsPage = () => {
         is_active: !discount.is_active,
       });
       setData((now) => now?.map((item) => (item.id === saved.id ? saved : item)));
-      say(saved.is_active ? `${saved.code} is on` : `${saved.code} is off`);
+      say(t(saved.is_active ? "isOn" : "isOff", { code: saved.code }));
     } catch (error) {
       sayError(error);
     }
@@ -38,8 +42,8 @@ const DiscountsPage = () => {
 
   return (
     <>
-      <PageHeader title="Discounts">
-        <Button onClick={() => setEditing("new")}>Add a code</Button>
+      <PageHeader title={t("title")}>
+        <Button onClick={() => setEditing("new")}>{t("add")}</Button>
       </PageHeader>
       {error ? (
         <LoadFailed error={error} onRetry={reload} />
@@ -48,10 +52,7 @@ const DiscountsPage = () => {
           {!data ? (
             <LoadingRows />
           ) : !data.length ? (
-            <Empty title="No discount codes yet" action={<Button onClick={() => setEditing("new")}>Add a code</Button>}>
-              Customers type a code in their cart to get money off. Put one on a flyer, or thank
-              people who&apos;ve bought before.
-            </Empty>
+            <Empty title={t("none")} action={<Button onClick={() => setEditing("new")}>{t("add")}</Button>}>{t("noneText")}</Empty>
           ) : (
             <ul className="divide-y divide-(--line)">
               {data.map((discount) => (
@@ -65,11 +66,9 @@ const DiscountsPage = () => {
                     <p className="text-[0.9375rem] text-(--muted-ink)">{usage(discount)}</p>
                   </div>
                   <div className="-ml-2 flex">
-                    <Button variant="quiet" aria-label={`Edit ${discount.code}`} onClick={() => setEditing(discount)}>Edit</Button>
-                    <Button variant="quiet" aria-label={`Turn ${discount.code} ${discount.is_active ? "off" : "on"}`} onClick={() => toggle(discount)}>
-                      Turn {discount.is_active ? "off" : "on"}
-                    </Button>
-                    <Button variant="quiet" aria-label={`Delete ${discount.code}`} onClick={() => setDeleting(discount)}>Delete</Button>
+                    <Button variant="quiet" aria-label={t("editName", { code: discount.code })} onClick={() => setEditing(discount)}>{t("edit")}</Button>
+                    <Button variant="quiet" aria-label={t(discount.is_active ? "offName" : "onName", { code: discount.code })} onClick={() => toggle(discount)}>{discount.is_active ? t("turnOff") : t("turnOn")}</Button>
+                    <Button variant="quiet" aria-label={t("deleteName", { code: discount.code })} onClick={() => setDeleting(discount)}>{t("delete")}</Button>
                   </div>
                 </li>
               ))}
@@ -80,14 +79,14 @@ const DiscountsPage = () => {
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing === "new" ? "Add a discount code" : "Edit discount code"}
+        title={editing === "new" ? t("addTitle") : t("editTitle")}
       >
         {editing && (
           <DiscountForm
             discount={editing === "new" ? undefined : editing}
             currency={shop.currency}
             onSaved={(saved) => {
-              say(`${saved.code} saved`);
+              say(t("saved", { code: saved.code }));
               setEditing(null);
               void reload();
             }}
@@ -98,12 +97,12 @@ const DiscountsPage = () => {
         open={deleting !== null}
         onClose={() => setDeleting(null)}
         danger
-        title="Delete this code?"
-        description={`${deleting?.code} stops working straight away. Orders that used it keep their price.`}
-        confirmLabel="Delete code"
+        title={t("deleteTitle")}
+        description={t("deleteText", { code: deleting?.code ?? "" })}
+        confirmLabel={t("deleteConfirm")}
         onConfirm={async () => {
           await request(`manage/discounts/${deleting?.id}`, "DELETE");
-          say(`${deleting?.code} deleted`);
+          say(t("deleted", { code: deleting?.code ?? "" }));
           void reload();
         }}
       />
@@ -116,27 +115,38 @@ function isExpired({ expires_at }: Discount) {
 }
 
 const State = ({ discount }: { discount: Discount }) => {
-  if (!discount.is_active) return <Badge>Off</Badge>;
-  if (isExpired(discount)) return <Badge tone="bad">Expired</Badge>;
-  if (discount.max_uses !== null && discount.used >= discount.max_uses) return <Badge tone="bad">Used up</Badge>;
-  return <Badge tone="good">On</Badge>;
+  const t = useTranslations("platform.discounts");
+  if (!discount.is_active) return <Badge>{t("off")}</Badge>;
+  if (isExpired(discount)) return <Badge tone="bad">{t("expired")}</Badge>;
+  if (discount.max_uses !== null && discount.used >= discount.max_uses) return <Badge tone="bad">{t("usedUp")}</Badge>;
+  return <Badge tone="good">{t("on")}</Badge>;
 };
 
-function describe(discount: Discount, currency: string) {
-  const off =
-    discount.kind === "percent" ? `${discount.value.replace(/\.?0+$/, "")}% off` : `${money(discount.value, currency)} off`;
-  return Number(discount.minimum_spend) > 0
-    ? `${off} when you spend ${money(discount.minimum_spend, currency)} or more`
-    : `${off} any order`;
+/** What a code is worth and how often it has been used, in words. */
+function useDescribe() {
+  const t = useTranslations("platform.discounts");
+  const { money, date } = useFormat();
+  return {
+    describe: (discount: Discount, currency: string) => {
+      const off =
+        discount.kind === "percent"
+          ? t("percentOff", { value: Number(discount.value) })
+          : t("amountOff", { value: money(discount.value, currency) });
+      return Number(discount.minimum_spend) > 0
+        ? t("whenSpend", { off, minimum: money(discount.minimum_spend, currency) })
+        : t("anyOrder", { off });
+    },
+    usage: (discount: Discount) => {
+      const uses =
+        discount.max_uses === null
+          ? t("used", { count: discount.used })
+          : t("usedOf", { used: discount.used, count: discount.max_uses });
+      if (!discount.expires_at) return uses;
+      return `${uses}. ${t(isExpired(discount) ? "ended" : "ends", { date: date(discount.expires_at) })}`;
+    },
+  };
 }
 
-function usage(discount: Discount) {
-  const uses = discount.max_uses === null ? `Used ${plural(discount.used, "time")}` : `Used ${discount.used} of ${plural(discount.max_uses, "time")}`;
-  if (!discount.expires_at) return uses;
-  return `${uses}. ${isExpired(discount) ? "Ended" : "Ends"} ${formatDate(discount.expires_at)}`;
-}
-
-/** A moment as the date it falls on here, for <input type="date">. */
 function toDateInput(value: string | null) {
   if (!value) return "";
   const date = new Date(value);
@@ -151,6 +161,7 @@ interface FormProps {
 }
 
 const DiscountForm = ({ discount, currency, onSaved }: FormProps) => {
+  const t = useTranslations("platform.discounts");
   const form = useForm({
     code: discount?.code ?? "",
     kind: discount?.kind ?? ("percent" as Discount["kind"]),
@@ -183,7 +194,7 @@ const DiscountForm = ({ discount, currency, onSaved }: FormProps) => {
   return (
     <form method="post" onSubmit={save} noValidate className="flex flex-col gap-5">
       <TextField
-        label="Code"
+        label={t("code")}
         maxLength={30}
         autoComplete="off"
         autoCapitalize="characters"
@@ -193,15 +204,15 @@ const DiscountForm = ({ discount, currency, onSaved }: FormProps) => {
         error={fields.code}
       />
       <fieldset>
-        <legend className="mb-2 font-semibold">What it takes off</legend>
+        <legend className="mb-2 font-semibold">{t("takesOff")}</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <CheckField type="radio" name="kind" label="A percentage" checked={isPercent} onChange={() => set({ kind: "percent" })} />
-          <CheckField type="radio" name="kind" label="A fixed amount" checked={!isPercent} onChange={() => set({ kind: "amount" })} />
+          <CheckField type="radio" name="kind" label={t("percent")} checked={isPercent} onChange={() => set({ kind: "percent" })} />
+          <CheckField type="radio" name="kind" label={t("fixed")} checked={!isPercent} onChange={() => set({ kind: "amount" })} />
         </div>
       </fieldset>
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField
-          label={isPercent ? "Percentage" : "Amount"}
+          label={isPercent ? t("percentage") : t("amount")}
           inputMode="decimal"
           {...(isPercent ? { suffix: "%" } : { prefix: currencySymbol(currency) })}
           value={values.value}
@@ -209,7 +220,7 @@ const DiscountForm = ({ discount, currency, onSaved }: FormProps) => {
           error={fields.value}
         />
         <TextField
-          label="Minimum spend"
+          label={t("minimum")}
           optional
           inputMode="decimal"
           prefix={currencySymbol(currency)}
@@ -218,16 +229,16 @@ const DiscountForm = ({ discount, currency, onSaved }: FormProps) => {
           error={fields.minimum_spend}
         />
         <TextField
-          label="Total uses"
+          label={t("uses")}
           optional
           inputMode="numeric"
-          hint="Leave blank for no limit."
+          hint={t("usesHint")}
           value={values.max_uses}
           onChange={(max_uses) => set({ max_uses })}
           error={fields.max_uses}
         />
         <TextField
-          label="Last day"
+          label={t("lastDay")}
           optional
           type="date"
           value={values.expires_on}
@@ -236,7 +247,7 @@ const DiscountForm = ({ discount, currency, onSaved }: FormProps) => {
         />
       </div>
       {form.error && <Notice tone="error">{form.error}</Notice>}
-      <div><Button type="submit" busy={form.busy}>{discount ? "Save code" : "Add code"}</Button></div>
+      <div><Button type="submit" busy={form.busy}>{discount ? t("saveCode") : t("addCode")}</Button></div>
     </form>
   );
 };

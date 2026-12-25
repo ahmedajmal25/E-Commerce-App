@@ -1,12 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import AccountShell from "@/components/platform/account/AccountShell";
 import ForgotPasswordForm from "@/components/platform/account/ForgotPasswordForm";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Forgot password" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("platform");
+  return { title: t("titles.forgot") };
+}
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("platform.titles");
   return (
-    <AccountShell title="Forgot your password?">
+    <AccountShell title={t("forgot")}>
       <ForgotPasswordForm />
     </AccountShell>
   );

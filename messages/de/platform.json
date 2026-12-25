@@ -71,7 +71,11 @@
     "front": "Zur Startseite"
   },
   "common": {
-    "language": "Sprache"
+    "language": "Sprache",
+    "fillIn": "Bitte ausfüllen.",
+    "gone": "Unter dieser Adresse gibt es nichts. Vielleicht wurde es gelöscht.",
+    "unsaved": "Es gibt ungespeicherte Änderungen. Ohne Speichern verlassen?",
+    "signedOut": "Sie wurden abgemeldet. Melden Sie sich erneut an."
   },
   "list": {
     "drop": "Produktliste hier ablegen",
@@ -628,5 +632,199 @@
     "actions": "Aktionen",
     "hideName": "{name} ausblenden",
     "showName": "{name} anzeigen"
+  },
+  "discounts": {
+    "title": "Rabatte",
+    "isOn": "{code} ist aktiv",
+    "isOff": "{code} ist aus",
+    "add": "Code anlegen",
+    "none": "Noch keine Rabattcodes",
+    "noneText": "Kunden geben im Warenkorb einen Code ein und sparen. Drucken Sie einen auf einen Flyer oder danken Sie Stammkunden.",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "turnOn": "Aktivieren",
+    "turnOff": "Deaktivieren",
+    "editName": "{code} bearbeiten",
+    "onName": "{code} aktivieren",
+    "offName": "{code} deaktivieren",
+    "deleteName": "{code} löschen",
+    "addTitle": "Rabattcode anlegen",
+    "editTitle": "Rabattcode bearbeiten",
+    "saved": "{code} gespeichert",
+    "deleteTitle": "Diesen Code löschen?",
+    "deleteText": "{code} gilt sofort nicht mehr. Bestellungen damit behalten ihren Preis.",
+    "deleteConfirm": "Code löschen",
+    "deleted": "{code} gelöscht",
+    "code": "Code",
+    "takesOff": "Was abgezogen wird",
+    "percent": "Ein Prozentsatz",
+    "fixed": "Ein fester Betrag",
+    "percentage": "Prozentsatz",
+    "amount": "Betrag",
+    "minimum": "Mindestbestellwert",
+    "uses": "Einlösungen insgesamt",
+    "usesHint": "Leer lassen für unbegrenzt.",
+    "lastDay": "Letzter Tag",
+    "saveCode": "Code speichern",
+    "addCode": "Code anlegen",
+    "off": "Aus",
+    "on": "Aktiv",
+    "expired": "Abgelaufen",
+    "usedUp": "Aufgebraucht",
+    "percentOff": "{value} % Rabatt",
+    "amountOff": "{value} Rabatt",
+    "whenSpend": "{off} ab {minimum} Bestellwert",
+    "anyOrder": "{off} auf jede Bestellung",
+    "used": "{count, plural, one {#-mal eingelöst} other {#-mal eingelöst}}",
+    "usedOf": "{used} von {count} eingelöst",
+    "ends": "Endet am {date}",
+    "ended": "Endete am {date}"
+  },
+  "billing": {
+    "title": "Abrechnung",
+    "subscribedNow": "Sie haben abonniert",
+    "nothing": "Noch hat sich nichts geändert",
+    "upToDate": "Ihr Tarif ist aktuell",
+    "subscribeFor": "Für {price} im Monat abonnieren",
+    "updateCard": "Karte aktualisieren",
+    "manage": "Karte ändern, Rechnungen ansehen oder kündigen",
+    "demoActive": "Dies ist ein Demotarif, es gibt keine Rechnungen oder Karte.",
+    "demo": "Demomodus: Der Tarif wird sofort aktiviert, es fließt kein Geld.",
+    "justPaid": "Gerade bezahlt? Es kann eine Minute dauern.",
+    "checkAgain": "Erneut prüfen",
+    "heading": {
+      "trialing": "Kostenloser Test",
+      "trialEnded": "Ihr kostenloser Test ist beendet",
+      "complimentary": "Dieser Shop geht aufs Haus",
+      "active": "Sie haben abonniert",
+      "past_due": "Zahlung überfällig",
+      "cancelled": "Ihr Tarif ist beendet"
+    },
+    "text": {
+      "complimentary": "Sie zahlen nie dafür, hier ist nichts zu tun.",
+      "active": "Ihr Tarif kostet {price} im Monat. Solange er läuft, kann Ihr Shop Bestellungen annehmen.",
+      "past_due": "Ihre letzte Zahlung ist fehlgeschlagen. Aktualisieren Sie die Karte, dann versuchen wir es erneut. Bestellungen gehen weiter ein.",
+      "cancelled": "Ihr Shop ist noch online, aber Bestellen geht nicht. Alles ist noch da. Abonnieren Sie, um wieder Bestellungen anzunehmen.",
+      "trialing": "Noch {days, plural, one {# Tag} other {# Tage}}, bis {date}. Danach bleibt der Shop online, Bestellen geht erst mit Abo.",
+      "trialEnded": "Er endete am {date}. Der Shop ist noch online, aber Bestellen geht nicht. Alles ist noch da. Abonnieren Sie, um wieder zu verkaufen."
+    }
+  },
+  "status": {
+    "publishedNow": "Ihr Shop ist veröffentlicht",
+    "copied": "Vorschaulink kopiert. Er gilt einen Tag.",
+    "copyFailed": "Ihr Browser hat das Kopieren nicht erlaubt. Öffnen Sie die Vorschau und kopieren Sie die Adresse.",
+    "published": "Ihr Shop ist veröffentlicht",
+    "unpublished": "Ihr Shop ist noch nicht veröffentlicht",
+    "soon": "Besucher von {address} sehen, dass bald geöffnet wird.",
+    "continue": "Einrichtung fortsetzen",
+    "unpublishTitle": "Shop offline nehmen?",
+    "unpublishText": "Besucher sehen, dass bald geöffnet wird, und niemand kann bestellen. Produkte und Bestellungen bleiben, und Sie können jederzeit wieder veröffentlichen.",
+    "unpublish": "Offline nehmen",
+    "keep": "Online lassen",
+    "unpublishedNow": "Ihr Shop ist offline",
+    "view": "Shop ansehen",
+    "publish": "Veröffentlichen",
+    "preview": "Vorschau",
+    "copyLink": "Vorschaulink kopieren"
+  },
+  "checklist": {
+    "title": "Ihren Shop vorbereiten",
+    "progress": "{done} von {total} erledigt",
+    "isDone": ", erledigt",
+    "notDone": ", offen",
+    "products": {
+      "label": "Produkte anlegen",
+      "action": "Produkte anlegen"
+    },
+    "payments": {
+      "label": "Zahlungsart festlegen",
+      "action": "Zahlungen einrichten"
+    },
+    "delivery": {
+      "label": "Versand und Abholung prüfen",
+      "action": "Versand einrichten"
+    },
+    "logo": {
+      "label": "Logo hinzufügen",
+      "action": "Logo hinzufügen"
+    },
+    "published": {
+      "label": "Shop veröffentlichen",
+      "action": "Veröffentlichen"
+    }
+  },
+  "overview": {
+    "title": "Übersicht",
+    "toShip": "{count, plural, one {Bestellung zu versenden} other {Bestellungen zu versenden}}",
+    "low": "Wird knapp",
+    "left": "noch {stock}",
+    "soldOut": "Ausverkauft",
+    "seeLow": "Alle knappen Artikel",
+    "allStocked": "Von jedem Produkt sind mehr als 5 da.",
+    "lowEmpty": "Produkte erscheinen hier ab 5 Stück oder weniger.",
+    "sales": "Umsatz",
+    "period": "Zeitraum",
+    "days": "{days} Tage",
+    "fromOrders": "{count, plural, one {aus # Bestellung.} other {aus # Bestellungen.}}",
+    "best": "Bestseller",
+    "bestCaption": "Bestseller der letzten {days} Tage",
+    "product": "Produkt",
+    "sold": "Verkauft",
+    "nothingSold": "In den letzten {days} Tagen nichts verkauft.",
+    "noneBefore": "In den {days} Tagen davor gab es keinen Umsatz.",
+    "up": "{change} % mehr als in den {days} Tagen davor ({amount}).",
+    "down": "{change} % weniger als in den {days} Tagen davor ({amount}).",
+    "same": "Wie in den {days} Tagen davor ({amount})."
+  },
+  "chart": {
+    "range": "{from} bis {to}",
+    "empty": "In diesen {days} Tagen noch kein Umsatz. Er erscheint hier, sobald Bestellungen kommen.",
+    "label": "Umsatzdiagramm. Mit Pfeil links und rechts die Balken lesen.",
+    "orders": "{count, plural, one {# Bestellung} other {# Bestellungen}}",
+    "today": "Heute",
+    "table": "Als Tabelle zeigen",
+    "caption": "Umsatz im Zeitraum",
+    "when": "Wann",
+    "ordersHead": "Bestellungen",
+    "sales": "Umsatz"
+  },
+  "reviews": {
+    "title": "Bewertungen",
+    "none": "Noch keine Bewertungen",
+    "noneText": "Kunden bewerten Produkte auf der Produktseite. Sie können hier antworten, und alle sehen Ihre Antwort.",
+    "replySaved": "Antwort gespeichert",
+    "replyRemoved": "Antwort entfernt",
+    "hiddenNow": "Bewertung ausgeblendet",
+    "shownNow": "Bewertung wieder sichtbar",
+    "stars": "{rating} von 5 Sternen",
+    "hidden": "Ausgeblendet",
+    "by": "{author} am {date}",
+    "yourReply": "Ihre Antwort",
+    "replyHint": "Steht für alle unter der Bewertung.",
+    "save": "Antwort speichern",
+    "discard": "Verwerfen",
+    "editReply": "Antwort bearbeiten",
+    "reply": "Antworten",
+    "show": "Einblenden",
+    "hide": "Ausblenden"
+  },
+  "payments": {
+    "title": "Zahlungen",
+    "back": "Zurück zur Einrichtung",
+    "unpublished": "Ihr Shop ist noch nicht veröffentlicht. Machen Sie dort weiter, wo Sie waren.",
+    "cards": "Karten",
+    "checking": "Wird bei Stripe geprüft …"
+  },
+  "titles": {
+    "setup": "Shop einrichten",
+    "register": "Konto anlegen",
+    "login": "Anmelden",
+    "forgot": "Passwort vergessen?",
+    "reset": "Neues Passwort wählen",
+    "missing": "Seite nicht gefunden"
+  },
+  "meta": {
+    "title": "{name}: Ihre Produktliste ist Ihr Shop",
+    "description": "Laden Sie Ihre vorhandene Produktliste hoch und erhalten Sie einen Onlineshop. {days} Tage kostenlos, ohne Karte."
   }
 }

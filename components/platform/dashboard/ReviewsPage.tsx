@@ -1,7 +1,8 @@
 "use client";
 
+import { useFormat } from "@/lib/platform/useFormat";
+import { useTranslations } from "next-intl";
 import type { ManagedReview } from "@/lib/manage-types";
-import { formatDate } from "@/lib/platform/format";
 import { request } from "@/lib/platform/request";
 import { useFilters } from "@/lib/platform/useFilters";
 import { useForm } from "@/lib/platform/useForm";
@@ -21,6 +22,7 @@ import { Empty, LoadFailed, LoadingRows } from "../ui/States";
 import { useToaster } from "../ui/Toaster";
 
 const ReviewsPage = () => {
+  const t = useTranslations("platform.reviews");
   const { page, setFilters } = useFilters();
   const { data, setData, error, loading, reload } = useLoad<Page<ManagedReview>>(`manage/reviews?page=${page}`);
 
@@ -29,7 +31,7 @@ const ReviewsPage = () => {
 
   return (
     <>
-      <PageHeader title="Reviews" />
+      <PageHeader title={t("title")} />
       {error ? (
         <LoadFailed error={error} onRetry={() => (page > 1 ? setFilters({ page: "" }) : reload())} />
       ) : (
@@ -37,10 +39,7 @@ const ReviewsPage = () => {
           {!data ? (
             <LoadingRows />
           ) : !data.count ? (
-            <Empty title="No reviews yet">
-              Customers can review products on their page in your shop. You can reply here, and everyone
-              sees your reply.
-            </Empty>
+            <Empty title={t("none")}>{t("noneText")}</Empty>
           ) : (
             <>
               <ul className="divide-y divide-(--line)">
@@ -56,6 +55,8 @@ const ReviewsPage = () => {
 };
 
 const ReviewItem = ({ review, onSaved }: { review: ManagedReview; onSaved: (review: ManagedReview) => void }) => {
+  const t = useTranslations("platform.reviews");
+  const { date } = useFormat();
   const { say, sayError } = useToaster();
   const [replying, setReplying] = useState(false);
   const form = useForm({ reply: review.reply });
@@ -69,14 +70,14 @@ const ReviewItem = ({ review, onSaved }: { review: ManagedReview; onSaved: (revi
     onSaved(saved);
     form.reset({ reply: saved.reply });
     setReplying(false);
-    say(saved.reply ? "Reply saved" : "Reply removed");
+    say(saved.reply ? t("replySaved") : t("replyRemoved"));
   });
 
   const toggle = async () => {
     try {
       const saved = await change({ is_hidden: !review.is_hidden });
       onSaved(saved);
-      say(saved.is_hidden ? "Review hidden" : "Review shown again");
+      say(saved.is_hidden ? t("hiddenNow") : t("shownNow"));
     } catch (error) {
       sayError(error);
     }
@@ -85,53 +86,51 @@ const ReviewItem = ({ review, onSaved }: { review: ManagedReview; onSaved: (revi
   return (
     <li className="px-5 py-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span role="img" aria-label={`${review.rating} out of 5 stars`} className="flex">
+        <span role="img" aria-label={t("stars", { rating: review.rating })} className="flex">
           {[1, 2, 3, 4, 5].map((n) => (
             <Star key={n} aria-hidden className={cn("size-5", n <= review.rating ? "fill-(--lemon) text-(--ink)" : "text-(--edge)")} strokeWidth={1.5} />
           ))}
         </span>
         <span className="font-bold [overflow-wrap:anywhere]">{review.product_name}</span>
-        {review.is_hidden && <Badge>Hidden</Badge>}
+        {review.is_hidden && <Badge>{t("hidden")}</Badge>}
       </div>
-      <p className="text-[0.9375rem] text-(--muted-ink)">{review.author} on {formatDate(review.created_at)}</p>
+      <p className="text-[0.9375rem] text-(--muted-ink)">{t("by", { author: review.author, date: date(review.created_at) })}</p>
       <p className="mt-2 max-w-prose whitespace-pre-line [overflow-wrap:anywhere]">{review.content}</p>
 
       {replying ? (
         <form method="post" onSubmit={save} className="mt-4 flex max-w-prose flex-col gap-3">
           <TextArea
-            label="Your reply"
+            label={t("yourReply")}
             autoFocus
             maxLength={2000}
-            hint="Shown under the review for everyone to read."
+            hint={t("replyHint")}
             value={form.values.reply}
             onChange={(reply) => form.set({ reply })}
             error={form.fields.reply}
           />
           {form.error && <Notice tone="error">{form.error}</Notice>}
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" busy={form.busy}>Save reply</Button>
+            <Button type="submit" busy={form.busy}>{t("save")}</Button>
             <Button
               variant="quiet"
               onClick={() => {
                 form.reset({ reply: review.reply });
                 setReplying(false);
               }}
-            >
-              Discard
-            </Button>
+            >{t("discard")}</Button>
           </div>
         </form>
       ) : (
         <>
           {review.reply && (
             <div className="mt-3 max-w-prose border-l-4 border-(--lemon) pl-4">
-              <p className="font-semibold">Your reply</p>
+              <p className="font-semibold">{t("yourReply")}</p>
               <p className="whitespace-pre-line [overflow-wrap:anywhere]">{review.reply}</p>
             </div>
           )}
           <div className="-ml-2 mt-2 flex">
-            <Button variant="quiet" onClick={() => setReplying(true)}>{review.reply ? "Edit reply" : "Reply"}</Button>
-            <Button variant="quiet" onClick={toggle}>{review.is_hidden ? "Show" : "Hide"}</Button>
+            <Button variant="quiet" onClick={() => setReplying(true)}>{review.reply ? t("editReply") : t("reply")}</Button>
+            <Button variant="quiet" onClick={toggle}>{review.is_hidden ? t("show") : t("hide")}</Button>
           </div>
         </>
       )}

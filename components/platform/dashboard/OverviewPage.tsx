@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/platform/useFormat";
 import type { Overview } from "@/lib/manage-types";
-import { fullName, money, plural } from "@/lib/platform/format";
+import { fullName } from "@/lib/platform/format";
 import { useLoad } from "@/lib/platform/useLoad";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -18,13 +20,23 @@ import ShopStatus from "./ShopStatus";
 const RANGES = [7, 30, 90];
 
 const OverviewPage = () => {
+  const t = useTranslations("platform.overview");
+  const { money } = useFormat();
+  // The percentage is only a rough guide.
+  const compare = ({ current, previous, days }: Overview, currency: string) => {
+    const [now, before] = [Number(current.revenue), Number(previous.revenue)];
+    if (!before) return t("noneBefore", { days });
+    const change = Math.round(((now - before) / before) * 100);
+    const key = change > 0 ? "up" : change < 0 ? "down" : "same";
+    return t(key, { change: Math.abs(change), days, amount: money(previous.revenue, currency) });
+  };
   const { shop } = useShop();
   const [days, setDays] = useState(30);
   const { data, error, loading, reload } = useLoad<Overview>(`manage/overview?days=${days}`);
 
   return (
     <>
-      <PageHeader title="Overview" />
+      <PageHeader title={t("title")} />
       <PlanNotice />
       {error && <LoadFailed error={error} onRetry={reload} />}
       {!data ? (
@@ -40,12 +52,12 @@ const OverviewPage = () => {
               <Link href="/dashboard/orders?status=to_ship" className={cn("price-card flex flex-col gap-1 px-5 pb-6 pt-6 hover:underline", !data.to_ship && "bg-white!")}>
                 <span className="display text-8xl">{data.to_ship}</span>
                 <span className="text-xl font-bold leading-tight">
-                  {data.to_ship === 1 ? "order to ship" : "orders to ship"}
+                  {t("toShip", { count: data.to_ship })}
                 </span>
               </Link>
 
               <section className="panel min-w-0 px-5 py-5">
-                <h2 className="display text-3xl">Running low</h2>
+                <h2 className="display text-3xl">{t("low")}</h2>
                 {data.low_stock.length ? (
                   <>
                     <ul className="mt-2 divide-y divide-(--line)">
@@ -54,15 +66,15 @@ const OverviewPage = () => {
                           <Link href={`/dashboard/products/${id}`} className="link min-w-0 [overflow-wrap:anywhere]">
                             {fullName({ name, option })}
                           </Link>
-                          <Badge tone={stock ? "todo" : "bad"}>{stock ? `${stock} left` : "Sold out"}</Badge>
+                          <Badge tone={stock ? "todo" : "bad"}>{stock ? t("left", { stock }) : t("soldOut")}</Badge>
                         </li>
                       ))}
                     </ul>
-                    <Link href="/dashboard/products?status=low" className="link mt-3 inline-block py-1">See all low stock</Link>
+                    <Link href="/dashboard/products?status=low" className="link mt-3 inline-block py-1">{t("seeLow")}</Link>
                   </>
                 ) : (
                   <p className="mt-2 text-(--muted-ink)">
-                    {data.setup.products ? "Every product has more than 5 in stock." : "Products show up here when 5 or fewer are left."}
+                    {data.setup.products ? t("allStocked") : t("lowEmpty")}
                   </p>
                 )}
               </section>
@@ -70,9 +82,9 @@ const OverviewPage = () => {
             <div className="flex min-w-0 flex-col gap-5">
               <section className="panel min-w-0 px-5 py-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <h2 className="display text-3xl">Sales</h2>
+                  <h2 className="display text-3xl">{t("sales")}</h2>
                   <fieldset className="flex rounded-md border-[1.5px] border-(--edge) p-0.5">
-                    <legend className="sr-only">Period</legend>
+                    <legend className="sr-only">{t("period")}</legend>
                     {RANGES.map((range) => (
                       <label key={range} className="relative cursor-pointer rounded-sm px-3 py-1.5 font-medium has-checked:bg-(--ink) has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--aubergine)">
                         <input
@@ -82,7 +94,7 @@ const OverviewPage = () => {
                           checked={days === range}
                           onChange={() => setDays(range)}
                         />
-                        {range} days
+                        {t("days", { days: range })}
                       </label>
                     ))}
                   </fieldset>
@@ -90,19 +102,19 @@ const OverviewPage = () => {
                 <div className={cn("transition-opacity", loading && "opacity-50")} aria-busy={loading}>
                   <p className="mt-3 text-4xl font-bold">{money(data.current.revenue, shop.currency)}</p>
                   <p className="mb-7 mt-1 text-(--muted-ink)">
-                    from {plural(data.current.orders, "order")}. {compare(data, shop.currency)}
+                    {t("fromOrders", { count: data.current.orders })} {compare(data, shop.currency)}
                   </p>
                   <SalesChart series={data.series} currency={shop.currency} />
                 </div>
               </section>
 
               <section className="panel min-w-0 px-2 py-5">
-                <h2 className="display px-3 text-3xl">Best sellers</h2>
+                <h2 className="display px-3 text-3xl">{t("best")}</h2>
                 {data.best_sellers.length ? (
                   <table className="table mt-2">
-                    <caption className="sr-only">Best sellers in the last {data.days} days</caption>
+                    <caption className="sr-only">{t("bestCaption", { days: data.days })}</caption>
                     <thead>
-                      <tr><th scope="col">Product</th><th scope="col" className="num">Sold</th><th scope="col" className="num">Sales</th></tr>
+                      <tr><th scope="col">{t("product")}</th><th scope="col" className="num">{t("sold")}</th><th scope="col" className="num">{t("sales")}</th></tr>
                     </thead>
                     <tbody>
                       {data.best_sellers.map((item) => (
@@ -115,7 +127,7 @@ const OverviewPage = () => {
                     </tbody>
                   </table>
                 ) : (
-                  <p className="mt-2 px-3 text-(--muted-ink)">Nothing sold in the last {data.days} days.</p>
+                  <p className="mt-2 px-3 text-(--muted-ink)">{t("nothingSold", { days: data.days })}</p>
                 )}
               </section>
             </div>
@@ -125,14 +137,5 @@ const OverviewPage = () => {
     </>
   );
 };
-
-/** "Up 20% on the 30 days before ($80.00)." The percentage is only a rough guide. */
-function compare({ current, previous, days }: Overview, currency: string) {
-  const [now, before] = [Number(current.revenue), Number(previous.revenue)];
-  if (!before) return `There were no sales in the ${days} days before.`;
-  const change = Math.round(((now - before) / before) * 100);
-  const direction = change > 0 ? `Up ${change}% on` : change < 0 ? `Down ${-change}% on` : "The same as";
-  return `${direction} the ${days} days before (${money(previous.revenue, currency)}).`;
-}
 
 export default OverviewPage;

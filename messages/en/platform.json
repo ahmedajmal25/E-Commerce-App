@@ -1,6 +1,10 @@
 {
   "common": {
-    "language": "Language"
+    "language": "Language",
+    "fillIn": "Fill this in.",
+    "gone": "There's nothing at this address. It may have been deleted.",
+    "unsaved": "You have unsaved changes. Leave without saving them?",
+    "signedOut": "You've been signed out. Sign in again to carry on."
   },
   "list": {
     "drop": "Drop your product list here",
@@ -628,5 +632,199 @@
     "actions": "Actions",
     "hideName": "Hide {name}",
     "showName": "Show {name}"
+  },
+  "discounts": {
+    "title": "Discounts",
+    "isOn": "{code} is on",
+    "isOff": "{code} is off",
+    "add": "Add a code",
+    "none": "No discount codes yet",
+    "noneText": "Customers type a code in their cart to get money off. Put one on a flyer, or thank people who've bought before.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "editName": "Edit {code}",
+    "onName": "Turn {code} on",
+    "offName": "Turn {code} off",
+    "deleteName": "Delete {code}",
+    "addTitle": "Add a discount code",
+    "editTitle": "Edit discount code",
+    "saved": "{code} saved",
+    "deleteTitle": "Delete this code?",
+    "deleteText": "{code} stops working straight away. Orders that used it keep their price.",
+    "deleteConfirm": "Delete code",
+    "deleted": "{code} deleted",
+    "code": "Code",
+    "takesOff": "What it takes off",
+    "percent": "A percentage",
+    "fixed": "A fixed amount",
+    "percentage": "Percentage",
+    "amount": "Amount",
+    "minimum": "Minimum spend",
+    "uses": "Total uses",
+    "usesHint": "Leave blank for no limit.",
+    "lastDay": "Last day",
+    "saveCode": "Save code",
+    "addCode": "Add code",
+    "off": "Off",
+    "on": "On",
+    "expired": "Expired",
+    "usedUp": "Used up",
+    "percentOff": "{value}% off",
+    "amountOff": "{value} off",
+    "whenSpend": "{off} when you spend {minimum} or more",
+    "anyOrder": "{off} any order",
+    "used": "{count, plural, one {Used # time} other {Used # times}}",
+    "usedOf": "Used {used} of {count}",
+    "ends": "Ends {date}",
+    "ended": "Ended {date}"
+  },
+  "billing": {
+    "title": "Billing",
+    "subscribedNow": "You're subscribed",
+    "nothing": "Nothing has changed yet",
+    "upToDate": "Your plan is up to date",
+    "subscribeFor": "Subscribe for {price} a month",
+    "updateCard": "Update your card",
+    "manage": "Change card, see invoices or cancel",
+    "demoActive": "This is a demo plan, so there are no invoices or card to manage.",
+    "demo": "Demo mode: this turns the plan on at once, and no money moves.",
+    "justPaid": "Just paid? It can take a minute to show here.",
+    "checkAgain": "Check again",
+    "heading": {
+      "trialing": "Free trial",
+      "trialEnded": "Your free trial has ended",
+      "complimentary": "This shop is on the house",
+      "active": "You're subscribed",
+      "past_due": "Payment overdue",
+      "cancelled": "Your plan has ended"
+    },
+    "text": {
+      "complimentary": "You never pay for it, and nothing here needs doing.",
+      "active": "Your plan is {price} a month. Your shop can take orders for as long as it runs.",
+      "past_due": "Your last payment didn't go through. Update your card and we'll try again. Your shop takes orders in the meantime.",
+      "cancelled": "Your shop is still online, but customers can't order. Your products, orders and settings are all here. Subscribe to take orders again.",
+      "trialing": "You have {days, plural, one {# day} other {# days}} left, until {date}. After that your shop stays online, but customers can't order until you subscribe.",
+      "trialEnded": "It ended on {date}. Your shop is still online, but customers can't order. Your products, orders and settings are all here. Subscribe to take orders again."
+    }
+  },
+  "status": {
+    "publishedNow": "Your shop is published",
+    "copied": "Preview link copied. It works for one day.",
+    "copyFailed": "Your browser didn't allow copying. Open the preview and copy its address instead.",
+    "published": "Your shop is published",
+    "unpublished": "Your shop isn't published yet",
+    "soon": "Visitors to {address} are told it's opening soon.",
+    "continue": "Continue setup",
+    "unpublishTitle": "Unpublish your shop?",
+    "unpublishText": "Visitors will be told that it's opening soon, and nobody can order. Your products and orders stay as they are, and you can publish again at any time.",
+    "unpublish": "Unpublish",
+    "keep": "Keep it published",
+    "unpublishedNow": "Your shop is unpublished",
+    "view": "View shop",
+    "publish": "Publish",
+    "preview": "Preview",
+    "copyLink": "Copy preview link"
+  },
+  "checklist": {
+    "title": "Getting your shop ready",
+    "progress": "{done} of {total} done",
+    "isDone": ", done",
+    "notDone": ", not done",
+    "products": {
+      "label": "Add your products",
+      "action": "Add products"
+    },
+    "payments": {
+      "label": "Choose how customers pay",
+      "action": "Set up payments"
+    },
+    "delivery": {
+      "label": "Check shipping and pickup",
+      "action": "Set up delivery"
+    },
+    "logo": {
+      "label": "Add a logo",
+      "action": "Add a logo"
+    },
+    "published": {
+      "label": "Publish your shop",
+      "action": "Publish"
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "toShip": "{count, plural, one {order to ship} other {orders to ship}}",
+    "low": "Running low",
+    "left": "{stock} left",
+    "soldOut": "Sold out",
+    "seeLow": "See all low stock",
+    "allStocked": "Every product has more than 5 in stock.",
+    "lowEmpty": "Products show up here when 5 or fewer are left.",
+    "sales": "Sales",
+    "period": "Period",
+    "days": "{days} days",
+    "fromOrders": "{count, plural, one {from # order.} other {from # orders.}}",
+    "best": "Best sellers",
+    "bestCaption": "Best sellers in the last {days} days",
+    "product": "Product",
+    "sold": "Sold",
+    "nothingSold": "Nothing sold in the last {days} days.",
+    "noneBefore": "There were no sales in the {days} days before.",
+    "up": "Up {change}% on the {days} days before ({amount}).",
+    "down": "Down {change}% on the {days} days before ({amount}).",
+    "same": "The same as the {days} days before ({amount})."
+  },
+  "chart": {
+    "range": "{from} to {to}",
+    "empty": "No sales in these {days} days yet. They'll show up here as orders come in.",
+    "label": "Sales chart. Use the left and right arrow keys to read each bar.",
+    "orders": "{count, plural, one {# order} other {# orders}}",
+    "today": "Today",
+    "table": "Show as a table",
+    "caption": "Sales in this period",
+    "when": "When",
+    "ordersHead": "Orders",
+    "sales": "Sales"
+  },
+  "reviews": {
+    "title": "Reviews",
+    "none": "No reviews yet",
+    "noneText": "Customers can review products on their page in your shop. You can reply here, and everyone sees your reply.",
+    "replySaved": "Reply saved",
+    "replyRemoved": "Reply removed",
+    "hiddenNow": "Review hidden",
+    "shownNow": "Review shown again",
+    "stars": "{rating} out of 5 stars",
+    "hidden": "Hidden",
+    "by": "{author} on {date}",
+    "yourReply": "Your reply",
+    "replyHint": "Shown under the review for everyone to read.",
+    "save": "Save reply",
+    "discard": "Discard",
+    "editReply": "Edit reply",
+    "reply": "Reply",
+    "show": "Show",
+    "hide": "Hide"
+  },
+  "payments": {
+    "title": "Payments",
+    "back": "Back to setup",
+    "unpublished": "Your shop isn't published yet. You can carry on where you left off.",
+    "cards": "Cards",
+    "checking": "Checking with Stripe…"
+  },
+  "titles": {
+    "setup": "Set up your shop",
+    "register": "Create your account",
+    "login": "Sign in",
+    "forgot": "Forgot your password?",
+    "reset": "Choose a new password",
+    "missing": "Page not found"
+  },
+  "meta": {
+    "title": "{name}: your product list is your shop",
+    "description": "Upload the product list you already have and get a working online shop. Free for {days} days, no card needed."
   }
 }

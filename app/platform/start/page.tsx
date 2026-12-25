@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import SignInFirst from "@/components/platform/account/SignInFirst";
 import SetupFlow from "@/components/platform/setup/SetupFlow";
 import { getPlatform } from "@/lib/api";
@@ -7,7 +8,10 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Set up your shop" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("platform");
+  return { title: t("titles.setup") };
+}
 
 interface Props {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

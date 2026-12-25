@@ -71,7 +71,11 @@
     "front": "Ir a la portada"
   },
   "common": {
-    "language": "Idioma"
+    "language": "Idioma",
+    "fillIn": "Rellene este campo.",
+    "gone": "No hay nada en esta dirección. Puede que se haya eliminado.",
+    "unsaved": "Hay cambios sin guardar. ¿Salir sin guardarlos?",
+    "signedOut": "Se ha cerrado la sesión. Inicie sesión de nuevo para continuar."
   },
   "list": {
     "drop": "Suelte aquí su lista de productos",
@@ -628,5 +632,199 @@
     "actions": "Acciones",
     "hideName": "Ocultar {name}",
     "showName": "Mostrar {name}"
+  },
+  "discounts": {
+    "title": "Descuentos",
+    "isOn": "{code} está activado",
+    "isOff": "{code} está desactivado",
+    "add": "Añadir un código",
+    "none": "Aún no hay códigos",
+    "noneText": "Los clientes escriben un código en el carrito y ahorran. Póngalo en un folleto o agradezca a quien ya ha comprado.",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "turnOn": "Activar",
+    "turnOff": "Desactivar",
+    "editName": "Editar {code}",
+    "onName": "Activar {code}",
+    "offName": "Desactivar {code}",
+    "deleteName": "Eliminar {code}",
+    "addTitle": "Añadir un código",
+    "editTitle": "Editar el código",
+    "saved": "{code} guardado",
+    "deleteTitle": "¿Eliminar este código?",
+    "deleteText": "{code} deja de funcionar al momento. Los pedidos que lo usaron conservan su precio.",
+    "deleteConfirm": "Eliminar código",
+    "deleted": "{code} eliminado",
+    "code": "Código",
+    "takesOff": "Qué descuenta",
+    "percent": "Un porcentaje",
+    "fixed": "Un importe fijo",
+    "percentage": "Porcentaje",
+    "amount": "Importe",
+    "minimum": "Compra mínima",
+    "uses": "Usos totales",
+    "usesHint": "Déjelo vacío si no hay límite.",
+    "lastDay": "Último día",
+    "saveCode": "Guardar código",
+    "addCode": "Añadir código",
+    "off": "Desactivado",
+    "on": "Activado",
+    "expired": "Caducado",
+    "usedUp": "Agotado",
+    "percentOff": "{value} % de descuento",
+    "amountOff": "{value} de descuento",
+    "whenSpend": "{off} a partir de {minimum}",
+    "anyOrder": "{off} en cualquier pedido",
+    "used": "{count, plural, one {Usado # vez} other {Usado # veces}}",
+    "usedOf": "Usado {used} de {count}",
+    "ends": "Termina el {date}",
+    "ended": "Terminó el {date}"
+  },
+  "billing": {
+    "title": "Facturación",
+    "subscribedNow": "Ya está suscrito",
+    "nothing": "Todavía no ha cambiado nada",
+    "upToDate": "Su plan está al día",
+    "subscribeFor": "Suscribirse por {price} al mes",
+    "updateCard": "Actualizar la tarjeta",
+    "manage": "Cambiar tarjeta, ver facturas o cancelar",
+    "demoActive": "Es un plan de demostración, sin facturas ni tarjeta.",
+    "demo": "Modo de demostración: el plan se activa al momento y no se mueve dinero.",
+    "justPaid": "¿Acaba de pagar? Puede tardar un minuto en verse.",
+    "checkAgain": "Comprobar de nuevo",
+    "heading": {
+      "trialing": "Prueba gratuita",
+      "trialEnded": "Su prueba gratuita ha terminado",
+      "complimentary": "Esta tienda es cortesía de la casa",
+      "active": "Está suscrito",
+      "past_due": "Pago atrasado",
+      "cancelled": "Su plan ha terminado"
+    },
+    "text": {
+      "complimentary": "No paga nunca por ella y no hay nada que hacer.",
+      "active": "Su plan cuesta {price} al mes. Mientras esté activo, la tienda acepta pedidos.",
+      "past_due": "Su último pago falló. Actualice la tarjeta y lo reintentaremos. Mientras, la tienda acepta pedidos.",
+      "cancelled": "Su tienda sigue en línea, pero no se puede comprar. Todo sigue aquí. Suscríbase para volver a recibir pedidos.",
+      "trialing": "Le quedan {days, plural, one {# día} other {# días}}, hasta el {date}. Después la tienda sigue en línea, pero no se podrá comprar sin suscripción.",
+      "trialEnded": "Terminó el {date}. La tienda sigue en línea sin pedidos. Todo sigue aquí. Suscríbase para volver a vender."
+    }
+  },
+  "status": {
+    "publishedNow": "Su tienda está publicada",
+    "copied": "Enlace de vista previa copiado. Dura un día.",
+    "copyFailed": "El navegador no permitió copiar. Abra la vista previa y copie su dirección.",
+    "published": "Su tienda está publicada",
+    "unpublished": "Su tienda aún no está publicada",
+    "soon": "Quien visite {address} verá que pronto abrirá.",
+    "continue": "Seguir configurando",
+    "unpublishTitle": "¿Retirar la tienda?",
+    "unpublishText": "Las visitas verán que pronto abrirá y nadie podrá comprar. Los productos y pedidos se conservan y puede volver a publicar cuando quiera.",
+    "unpublish": "Retirar",
+    "keep": "Mantener publicada",
+    "unpublishedNow": "Su tienda está retirada",
+    "view": "Ver tienda",
+    "publish": "Publicar",
+    "preview": "Vista previa",
+    "copyLink": "Copiar enlace de vista previa"
+  },
+  "checklist": {
+    "title": "Preparar su tienda",
+    "progress": "{done} de {total} hechos",
+    "isDone": ", hecho",
+    "notDone": ", pendiente",
+    "products": {
+      "label": "Añadir sus productos",
+      "action": "Añadir productos"
+    },
+    "payments": {
+      "label": "Elegir cómo pagan",
+      "action": "Configurar pagos"
+    },
+    "delivery": {
+      "label": "Revisar envío y recogida",
+      "action": "Configurar envío"
+    },
+    "logo": {
+      "label": "Añadir un logotipo",
+      "action": "Añadir logotipo"
+    },
+    "published": {
+      "label": "Publicar la tienda",
+      "action": "Publicar"
+    }
+  },
+  "overview": {
+    "title": "Resumen",
+    "toShip": "{count, plural, one {pedido por enviar} other {pedidos por enviar}}",
+    "low": "Quedan pocos",
+    "left": "quedan {stock}",
+    "soldOut": "Agotado",
+    "seeLow": "Ver todo lo que escasea",
+    "allStocked": "Todos los productos tienen más de 5.",
+    "lowEmpty": "Los productos aparecen aquí cuando quedan 5 o menos.",
+    "sales": "Ventas",
+    "period": "Periodo",
+    "days": "{days} días",
+    "fromOrders": "{count, plural, one {de # pedido.} other {de # pedidos.}}",
+    "best": "Más vendidos",
+    "bestCaption": "Más vendidos en los últimos {days} días",
+    "product": "Producto",
+    "sold": "Vendidos",
+    "nothingSold": "Nada vendido en los últimos {days} días.",
+    "noneBefore": "No hubo ventas en los {days} días anteriores.",
+    "up": "Un {change} % más que en los {days} días anteriores ({amount}).",
+    "down": "Un {change} % menos que en los {days} días anteriores ({amount}).",
+    "same": "Igual que en los {days} días anteriores ({amount})."
+  },
+  "chart": {
+    "range": "del {from} al {to}",
+    "empty": "Sin ventas en estos {days} días. Aparecerán aquí cuando lleguen pedidos.",
+    "label": "Gráfico de ventas. Use las flechas izquierda y derecha para leer cada barra.",
+    "orders": "{count, plural, one {# pedido} other {# pedidos}}",
+    "today": "Hoy",
+    "table": "Ver como tabla",
+    "caption": "Ventas en este periodo",
+    "when": "Cuándo",
+    "ordersHead": "Pedidos",
+    "sales": "Ventas"
+  },
+  "reviews": {
+    "title": "Reseñas",
+    "none": "Aún no hay reseñas",
+    "noneText": "Los clientes opinan en la página de cada producto. Responda aquí y todos verán su respuesta.",
+    "replySaved": "Respuesta guardada",
+    "replyRemoved": "Respuesta eliminada",
+    "hiddenNow": "Reseña oculta",
+    "shownNow": "Reseña visible de nuevo",
+    "stars": "{rating} de 5 estrellas",
+    "hidden": "Oculta",
+    "by": "{author}, el {date}",
+    "yourReply": "Su respuesta",
+    "replyHint": "Se muestra bajo la reseña para todos.",
+    "save": "Guardar respuesta",
+    "discard": "Descartar",
+    "editReply": "Editar respuesta",
+    "reply": "Responder",
+    "show": "Mostrar",
+    "hide": "Ocultar"
+  },
+  "payments": {
+    "title": "Pagos",
+    "back": "Volver a la configuración",
+    "unpublished": "Su tienda aún no está publicada. Siga donde lo dejó.",
+    "cards": "Tarjetas",
+    "checking": "Comprobando con Stripe…"
+  },
+  "titles": {
+    "setup": "Configurar la tienda",
+    "register": "Cree su cuenta",
+    "login": "Iniciar sesión",
+    "forgot": "¿Ha olvidado su contraseña?",
+    "reset": "Elija una contraseña nueva",
+    "missing": "Página no encontrada"
+  },
+  "meta": {
+    "title": "{name}: su lista de productos es su tienda",
+    "description": "Suba la lista de productos que ya tiene y obtenga una tienda en línea. Gratis {days} días, sin tarjeta."
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ApiError, errorMessage } from "@/lib/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { request } from "./request";
@@ -9,6 +10,7 @@ import { request } from "./request";
  * next loads, and a slow old answer never replaces a newer one.
  */
 export function useLoad<T>(path: string) {
+  const t = useTranslations("platform.common");
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -25,11 +27,11 @@ export function useLoad<T>(path: string) {
     } catch (error) {
       const isMissing = error instanceof ApiError && error.status === 404;
       if (id === latest.current) {
-        setError(isMissing ? "There's nothing at this address. It may have been deleted." : errorMessage(error));
+        setError(isMissing ? t("gone") : errorMessage(error));
       }
     }
     if (id === latest.current) setLoading(false);
-  }, [path]);
+  }, [path, t]);
 
   useEffect(() => {
     const counter = latest;

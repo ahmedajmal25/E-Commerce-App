@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import AccountShell from "@/components/platform/account/AccountShell";
 import LoginForm from "@/components/platform/account/LoginForm";
 import { nextPath } from "@/lib/platform/paths";
@@ -5,18 +6,22 @@ import { getVisitor } from "@/lib/platform/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Sign in" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("platform");
+  return { title: t("titles.login") };
+}
 
 interface Props {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function Page({ searchParams }: Props) {
+  const t = await getTranslations("platform.titles");
   const next = nextPath((await searchParams).next);
   const visitor = await getVisitor();
   if (visitor) redirect(next || (visitor.has_shop ? "/dashboard" : "/start"));
   return (
-    <AccountShell title="Sign in">
+    <AccountShell title={t("login")}>
       <LoginForm next={next} />
     </AccountShell>
   );

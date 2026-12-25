@@ -1,7 +1,11 @@
+import { getTranslations } from "next-intl/server";
 import NewProductPage from "@/components/platform/products/NewProductPage";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Add a product" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("platform");
+  return { title: t("products.addTitle") };
+}
 
 interface Props {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

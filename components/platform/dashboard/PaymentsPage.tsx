@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ShopSettings } from "@/lib/manage-types";
 import { request } from "@/lib/platform/request";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { useToaster } from "../ui/Toaster";
 import { PaymentNotice } from "./Notices";
 
 const PaymentsPage = ({ justConnected }: { justConnected: boolean }) => {
+  const t = useTranslations("platform.payments");
   const { shop, setShop } = useShop();
   const { sayError } = useToaster();
   const [checking, setChecking] = useState(justConnected);
@@ -34,17 +36,17 @@ const PaymentsPage = ({ justConnected }: { justConnected: boolean }) => {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Payments" />
+      <PageHeader title={t("title")} />
       <div className="flex flex-col gap-5">
         <PaymentNotice />
         {justConnected && !shop.is_published && (
-          <Notice action={<Link href="/start" className="btn btn-secondary">Back to setup</Link>}>
-            Your shop isn&apos;t published yet. You can carry on where you left off.
+          <Notice action={<Link href="/start" className="btn btn-secondary">{t("back")}</Link>}>
+            {t("unpublished")}
           </Notice>
         )}
         <section className="panel p-5 sm:p-7">
-          <h2 className="display mb-4 text-3xl">Cards</h2>
-          {checking ? <p role="status">Checking with Stripe…</p> : <StripeConnect />}
+          <h2 className="display mb-4 text-3xl">{t("cards")}</h2>
+          {checking ? <p role="status">{t("checking")}</p> : <StripeConnect />}
         </section>
         <PayOnDeliverySection />
       </div>

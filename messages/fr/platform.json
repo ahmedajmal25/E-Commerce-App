@@ -71,7 +71,11 @@
     "front": "Aller à l'accueil"
   },
   "common": {
-    "language": "Langue"
+    "language": "Langue",
+    "fillIn": "Remplissez ce champ.",
+    "gone": "Il n'y a rien à cette adresse. Cela a peut-être été supprimé.",
+    "unsaved": "Des modifications ne sont pas enregistrées. Quitter sans enregistrer ?",
+    "signedOut": "Vous avez été déconnecté. Reconnectez-vous pour continuer."
   },
   "list": {
     "drop": "Déposez ici votre liste de produits",
@@ -628,5 +632,199 @@
     "actions": "Actions",
     "hideName": "Masquer {name}",
     "showName": "Afficher {name}"
+  },
+  "discounts": {
+    "title": "Remises",
+    "isOn": "{code} est activé",
+    "isOff": "{code} est désactivé",
+    "add": "Ajouter un code",
+    "none": "Pas encore de codes promo",
+    "noneText": "Les clients saisissent un code dans leur panier pour une remise. Mettez-en un sur un prospectus ou remerciez vos habitués.",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "turnOn": "Activer",
+    "turnOff": "Désactiver",
+    "editName": "Modifier {code}",
+    "onName": "Activer {code}",
+    "offName": "Désactiver {code}",
+    "deleteName": "Supprimer {code}",
+    "addTitle": "Ajouter un code promo",
+    "editTitle": "Modifier le code promo",
+    "saved": "{code} enregistré",
+    "deleteTitle": "Supprimer ce code ?",
+    "deleteText": "{code} cesse aussitôt de fonctionner. Les commandes passées gardent leur prix.",
+    "deleteConfirm": "Supprimer le code",
+    "deleted": "{code} supprimé",
+    "code": "Code",
+    "takesOff": "Ce qu'il déduit",
+    "percent": "Un pourcentage",
+    "fixed": "Un montant fixe",
+    "percentage": "Pourcentage",
+    "amount": "Montant",
+    "minimum": "Montant minimum",
+    "uses": "Nombre d'utilisations",
+    "usesHint": "Laissez vide pour aucune limite.",
+    "lastDay": "Dernier jour",
+    "saveCode": "Enregistrer le code",
+    "addCode": "Ajouter le code",
+    "off": "Désactivé",
+    "on": "Activé",
+    "expired": "Expiré",
+    "usedUp": "Épuisé",
+    "percentOff": "{value} % de remise",
+    "amountOff": "{value} de remise",
+    "whenSpend": "{off} dès {minimum} d'achat",
+    "anyOrder": "{off} sur toute commande",
+    "used": "{count, plural, one {Utilisé # fois} other {Utilisé # fois}}",
+    "usedOf": "Utilisé {used} fois sur {count}",
+    "ends": "Se termine le {date}",
+    "ended": "Terminé le {date}"
+  },
+  "billing": {
+    "title": "Abonnement",
+    "subscribedNow": "Vous êtes abonné",
+    "nothing": "Rien n'a encore changé",
+    "upToDate": "Votre abonnement est à jour",
+    "subscribeFor": "S'abonner pour {price} par mois",
+    "updateCard": "Mettre à jour la carte",
+    "manage": "Changer de carte, voir les factures ou résilier",
+    "demoActive": "Abonnement de démonstration : ni factures ni carte.",
+    "demo": "Mode démo : l'abonnement s'active aussitôt, aucun argent ne circule.",
+    "justPaid": "Vous venez de payer ? L'affichage peut prendre une minute.",
+    "checkAgain": "Vérifier de nouveau",
+    "heading": {
+      "trialing": "Essai gratuit",
+      "trialEnded": "Votre essai gratuit est terminé",
+      "complimentary": "Cette boutique est offerte",
+      "active": "Vous êtes abonné",
+      "past_due": "Paiement en retard",
+      "cancelled": "Votre abonnement est terminé"
+    },
+    "text": {
+      "complimentary": "Vous ne la payez jamais, rien à faire ici.",
+      "active": "Votre abonnement coûte {price} par mois. Tant qu'il court, la boutique prend les commandes.",
+      "past_due": "Votre dernier paiement a échoué. Mettez la carte à jour et nous réessaierons. Les commandes continuent entre-temps.",
+      "cancelled": "La boutique reste en ligne, mais on ne peut pas commander. Tout est conservé. Abonnez-vous pour reprendre les commandes.",
+      "trialing": "Il vous reste {days, plural, one {# jour} other {# jours}}, jusqu'au {date}. Ensuite la boutique reste en ligne, mais on ne commande qu'avec un abonnement.",
+      "trialEnded": "Il s'est terminé le {date}. La boutique reste en ligne sans commandes. Tout est conservé. Abonnez-vous pour vendre à nouveau."
+    }
+  },
+  "status": {
+    "publishedNow": "Votre boutique est publiée",
+    "copied": "Lien d'aperçu copié. Valable un jour.",
+    "copyFailed": "Votre navigateur a refusé la copie. Ouvrez l'aperçu et copiez son adresse.",
+    "published": "Votre boutique est publiée",
+    "unpublished": "Votre boutique n'est pas encore publiée",
+    "soon": "Les visiteurs de {address} voient qu'elle ouvre bientôt.",
+    "continue": "Reprendre la mise en place",
+    "unpublishTitle": "Dépublier la boutique ?",
+    "unpublishText": "Les visiteurs verront qu'elle ouvre bientôt et personne ne pourra commander. Produits et commandes sont conservés, et vous pouvez republier à tout moment.",
+    "unpublish": "Dépublier",
+    "keep": "La garder en ligne",
+    "unpublishedNow": "Votre boutique est dépubliée",
+    "view": "Voir la boutique",
+    "publish": "Publier",
+    "preview": "Aperçu",
+    "copyLink": "Copier le lien d'aperçu"
+  },
+  "checklist": {
+    "title": "Préparer votre boutique",
+    "progress": "{done} sur {total} terminés",
+    "isDone": ", fait",
+    "notDone": ", à faire",
+    "products": {
+      "label": "Ajouter vos produits",
+      "action": "Ajouter des produits"
+    },
+    "payments": {
+      "label": "Choisir les moyens de paiement",
+      "action": "Configurer les paiements"
+    },
+    "delivery": {
+      "label": "Vérifier livraison et retrait",
+      "action": "Configurer la livraison"
+    },
+    "logo": {
+      "label": "Ajouter un logo",
+      "action": "Ajouter un logo"
+    },
+    "published": {
+      "label": "Publier la boutique",
+      "action": "Publier"
+    }
+  },
+  "overview": {
+    "title": "Vue d'ensemble",
+    "toShip": "{count, plural, one {commande à expédier} other {commandes à expédier}}",
+    "low": "Stock faible",
+    "left": "{stock} restants",
+    "soldOut": "Épuisé",
+    "seeLow": "Voir tous les stocks faibles",
+    "allStocked": "Chaque produit a plus de 5 unités.",
+    "lowEmpty": "Les produits apparaissent ici à 5 unités ou moins.",
+    "sales": "Ventes",
+    "period": "Période",
+    "days": "{days} jours",
+    "fromOrders": "{count, plural, one {pour # commande.} other {pour # commandes.}}",
+    "best": "Meilleures ventes",
+    "bestCaption": "Meilleures ventes des {days} derniers jours",
+    "product": "Produit",
+    "sold": "Vendus",
+    "nothingSold": "Aucune vente ces {days} derniers jours.",
+    "noneBefore": "Aucune vente les {days} jours précédents.",
+    "up": "En hausse de {change} % sur les {days} jours précédents ({amount}).",
+    "down": "En baisse de {change} % sur les {days} jours précédents ({amount}).",
+    "same": "Comme les {days} jours précédents ({amount})."
+  },
+  "chart": {
+    "range": "du {from} au {to}",
+    "empty": "Aucune vente sur ces {days} jours. Elles apparaîtront avec les commandes.",
+    "label": "Graphique des ventes. Flèches gauche et droite pour lire chaque barre.",
+    "orders": "{count, plural, one {# commande} other {# commandes}}",
+    "today": "Aujourd'hui",
+    "table": "Voir en tableau",
+    "caption": "Ventes sur la période",
+    "when": "Quand",
+    "ordersHead": "Commandes",
+    "sales": "Ventes"
+  },
+  "reviews": {
+    "title": "Avis",
+    "none": "Pas encore d'avis",
+    "noneText": "Les clients notent les produits sur leur page. Répondez ici, tout le monde verra votre réponse.",
+    "replySaved": "Réponse enregistrée",
+    "replyRemoved": "Réponse retirée",
+    "hiddenNow": "Avis masqué",
+    "shownNow": "Avis de nouveau visible",
+    "stars": "{rating} étoiles sur 5",
+    "hidden": "Masqué",
+    "by": "{author}, le {date}",
+    "yourReply": "Votre réponse",
+    "replyHint": "Affichée sous l'avis, visible par tous.",
+    "save": "Enregistrer la réponse",
+    "discard": "Abandonner",
+    "editReply": "Modifier la réponse",
+    "reply": "Répondre",
+    "show": "Afficher",
+    "hide": "Masquer"
+  },
+  "payments": {
+    "title": "Paiements",
+    "back": "Retour à la mise en place",
+    "unpublished": "Votre boutique n'est pas encore publiée. Reprenez là où vous en étiez.",
+    "cards": "Cartes",
+    "checking": "Vérification auprès de Stripe…"
+  },
+  "titles": {
+    "setup": "Mettre en place la boutique",
+    "register": "Créez votre compte",
+    "login": "Se connecter",
+    "forgot": "Mot de passe oublié ?",
+    "reset": "Choisissez un nouveau mot de passe",
+    "missing": "Page introuvable"
+  },
+  "meta": {
+    "title": "{name} : votre liste de produits, c'est votre boutique",
+    "description": "Importez votre liste de produits et obtenez une boutique en ligne. Gratuit {days} jours, sans carte."
   }
 }

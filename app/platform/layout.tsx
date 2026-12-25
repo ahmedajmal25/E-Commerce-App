@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { getPlatform } from "@/lib/api";
 import type { Metadata } from "next";
 import { Sofia_Sans, Sofia_Sans_Extra_Condensed } from "next/font/google";
@@ -12,9 +13,10 @@ const display = Sofia_Sans_Extra_Condensed({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { name, trial_days } = await getPlatform();
+  const t = await getTranslations("platform.meta");
   return {
-    title: { default: `${name}: open your online shop today`, template: `%s | ${name}` },
-    description: `Name your shop, add your products and start taking orders. Free for ${trial_days} days, no card needed.`,
+    title: { default: t("title", { name }), template: `%s | ${name}` },
+    description: t("description", { days: trial_days }),
   };
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ApiError, errorMessage } from "@/lib/client";
 import { useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
@@ -7,14 +8,15 @@ import { flushSync } from "react-dom";
 /** Django's stock answers for an empty box, as you'd say them. */
 const EMPTY = ["This field may not be blank.", "This field may not be null.", "This field is required."];
 
-function inPlainWords(fields: Record<string, string>) {
+function inPlainWords(fields: Record<string, string>, fill: string) {
   return Object.fromEntries(
-    Object.entries(fields).map(([name, message]) => [name, EMPTY.includes(message) ? "Fill this in." : message])
+    Object.entries(fields).map(([name, message]) => [name, EMPTY.includes(message) ? fill : message])
   );
 }
 
 /** Values, the server's complaints about them, and one submission at a time. */
 export function useForm<T extends object>(initial: T) {
+  const t = useTranslations("platform.common");
   const [saved, setSaved] = useState(initial);
   const [values, setValues] = useState(initial);
   const [error, setError] = useState("");
@@ -49,7 +51,7 @@ export function useForm<T extends object>(initial: T) {
       // Straight to the page, so that the field to correct can be focused.
       flushSync(() => {
         setError(errorMessage(error));
-        if (error instanceof ApiError) setFields(inPlainWords(error.fields));
+        if (error instanceof ApiError) setFields(inPlainWords(error.fields, t("fillIn")));
       });
       form?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
     }

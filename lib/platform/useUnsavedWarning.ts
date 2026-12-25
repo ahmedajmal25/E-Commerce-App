@@ -1,8 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
-const QUESTION = "You have unsaved changes. Leave without saving them?";
+// Set by the hook, in the reader's language.
+let question = "";
 
 // Not in TypeScript's DOM types yet. Browsers without it still warn on links and reloads.
 interface NavigateEvent extends Event {
@@ -20,7 +22,7 @@ function onClick(event: MouseEvent) {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   if (link.origin !== location.origin) return; // onUnload asks.
   if (link.pathname === location.pathname && link.hash) return;
-  if (!window.confirm(QUESTION)) {
+  if (!window.confirm(question)) {
     event.preventDefault();
     event.stopPropagation();
   }
@@ -28,7 +30,7 @@ function onClick(event: MouseEvent) {
 
 function onNavigate(event: Event) {
   const isBack = (event as NavigateEvent).navigationType === "traverse";
-  if (isBack && event.cancelable && !window.confirm(QUESTION)) event.preventDefault();
+  if (isBack && event.cancelable && !window.confirm(question)) event.preventDefault();
 }
 
 // Shared, so that a page with several unsaved forms still asks only once.
@@ -46,9 +48,11 @@ function listen(change: 1 | -1) {
 
 /** Asks before unsaved changes are lost to a link, the Back button or a reload. */
 export function useUnsavedWarning(dirty: boolean) {
+  const t = useTranslations("platform.common");
   useEffect(() => {
     if (!dirty) return;
+    question = t("unsaved");
     listen(1);
     return () => listen(-1);
-  }, [dirty]);
+  }, [dirty, t]);
 }

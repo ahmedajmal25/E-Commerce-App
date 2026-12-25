@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/platform/useFormat";
 import type { Overview } from "@/lib/manage-types";
-import { formatDay, money, plural, sumMoney } from "@/lib/platform/format";
+import { sumMoney } from "@/lib/platform/format";
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 
 interface Bar {
@@ -11,16 +13,20 @@ interface Bar {
 }
 
 /** One bar a day, or one a week when days would be too thin to read. */
-function toBars(series: Overview["series"]): Bar[] {
+function toBars(
+  series: Overview["series"],
+  day: (date: string) => string,
+  range: (from: string, to: string) => string
+): Bar[] {
   if (series.length <= 31) {
-    return series.map(({ date, ...day }) => ({ ...day, label: formatDay(date) }));
+    return series.map(({ date, ...rest }) => ({ ...rest, label: day(date) }));
   }
   const weeks: Bar[] = [];
   // Counted back from today, so only the oldest bar can be a part of a week.
   for (let end = series.length; end > 0; end -= 7) {
     const days = series.slice(Math.max(0, end - 7), end);
     weeks.unshift({
-      label: `${formatDay(days[0].date)} to ${formatDay(days[days.length - 1].date)}`,
+      label: range(day(days[0].date), day(days[days.length - 1].date)),
       revenue: sumMoney(days.map(({ revenue }) => revenue)),
       orders: days.reduce((sum, { orders }) => sum + orders, 0),
     });
@@ -39,7 +45,9 @@ function axisTicks(highest: number) {
 
 const SalesChart = ({ series, currency }: { series: Overview["series"]; currency: string }) => {
   const [active, setActive] = useState<number | null>(null);
-  const bars = toBars(series);
+  const t = useTranslations("platform.chart");
+  const { money, day, locale } = useFormat();
+  const bars = toBars(series, day, (from, to) => t("range", { from, to }));
   // Numbers are only used to draw; the amounts shown stay exact.
   const heights = bars.map(({ revenue }) => Number(revenue));
   const highest = Math.max(...heights);
@@ -47,14 +55,14 @@ const SalesChart = ({ series, currency }: { series: Overview["series"]; currency
   if (highest === 0) {
     return (
       <p className="grid h-56 place-items-center rounded-md bg-(--ground) px-6 text-center text-(--muted-ink)">
-        No sales in these {series.length} days yet. They&apos;ll show up here as orders come in.
+        {t("empty", { days: series.length })}
       </p>
     );
   }
 
   const ticks = axisTicks(highest);
   const top = ticks[ticks.length - 1];
-  const axis = new Intl.NumberFormat("en-US", {
+  const axis = new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     notation: top >= 10_000 ? "compact" : "standard",
@@ -89,7 +97,7 @@ const SalesChart = ({ series, currency }: { series: Overview["series"]; currency
         <div
           role="group"
           tabIndex={0}
-          aria-label="Sales chart. Use the left and right arrow keys to read each bar."
+          aria-label={t("label")}
           className="relative h-52 touch-pan-y"
           onPointerMove={point}
           onPointerDown={point}
@@ -123,25 +131,25 @@ const SalesChart = ({ series, currency }: { series: Overview["series"]; currency
               }}
             >
               <strong className="block text-lg">{money(shown.revenue, currency)}</strong>
-              {plural(shown.orders, "order")}, {shown.label}
+              {t("orders", { count: shown.orders })}, {shown.label}
             </div>
           )}
           <p aria-live="polite" className="sr-only">
-            {shown && `${shown.label}: ${money(shown.revenue, currency)}, ${plural(shown.orders, "order")}`}
+            {shown && `${shown.label}: ${money(shown.revenue, currency)}, ${t("orders", { count: shown.orders })}`}
           </p>
         </div>
         <div aria-hidden className="col-start-2 mt-2 flex justify-between text-sm text-(--muted-ink)">
-          <span>{formatDay(series[0].date)}</span>
-          <span>Today</span>
+          <span>{day(series[0].date)}</span>
+          <span>{t("today")}</span>
         </div>
       </div>
       <details className="mt-3">
-        <summary className="cursor-pointer py-1 text-[0.9375rem] font-semibold">Show as a table</summary>
+        <summary className="cursor-pointer py-1 text-[0.9375rem] font-semibold">{t("table")}</summary>
         <div className="mt-2 max-h-72 overflow-auto rounded-md border border-(--line)">
           <table className="table">
-            <caption className="sr-only">Sales in this period</caption>
+            <caption className="sr-only">{t("caption")}</caption>
             <thead>
-              <tr><th scope="col">When</th><th scope="col" className="num">Orders</th><th scope="col" className="num">Sales</th></tr>
+              <tr><th scope="col">{t("when")}</th><th scope="col" className="num">{t("ordersHead")}</th><th scope="col" className="num">{t("sales")}</th></tr>
             </thead>
             <tbody>
               {bars.map(({ label, orders, revenue }) => (
