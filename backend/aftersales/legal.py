@@ -136,6 +136,6 @@ def checkout_info(shop):
             "By ordering you accept our terms and conditions. Please read our privacy policy "
             "and your right of withdrawal."
         ),
-        "button": _("Order and pay"),
+        "button": _("Order with obligation to pay"),
         "withdraw_url": withdraw_url(shop),
     }

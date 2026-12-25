@@ -166,7 +166,7 @@ msgstr "Número"
 msgid "Order"
 msgstr "Pedido"
 
-msgid "Order and pay"
+msgid "Order with obligation to pay"
 msgstr "Pedido con obligación de pago"
 
 #, python-format

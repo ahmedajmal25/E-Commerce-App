@@ -11,7 +11,7 @@ import { useLoad } from "@/lib/platform/useLoad";
 import { useUnsavedWarning } from "@/lib/platform/useUnsavedWarning";
 import { useId, type ReactNode } from "react";
 import Button from "../ui/Button";
-import { CheckField, TextArea, TextField } from "../ui/Field";
+import { CheckField, SelectField, TextArea, TextField } from "../ui/Field";
 import ImageField, { type ImageChange } from "../ui/ImageField";
 import Notice from "../ui/Notice";
 
@@ -44,6 +44,9 @@ function startingValues(product?: ManagedProduct, optionOf?: ManagedProduct) {
     option: product?.option ?? "",
     first_option: "",
     image_url: from?.image_url ?? "",
+    reduced_vat: from?.reduced_vat == null ? "" : String(from.reduced_vat),
+    content_amount: from?.content_amount?.replace(/\.?0+$/, "") ?? "",
+    content_unit: from?.content_unit ?? "",
     is_active: product?.is_active ?? true,
     is_featured: product?.is_featured ?? false,
     image: undefined as ImageChange,
@@ -57,6 +60,7 @@ function suggestSku(name: string) {
 
 const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved, children }: Props) => {
   const t = useTranslations("platform.products");
+  const vat = useTranslations("aftersales.owner");
   const form = useForm(startingValues(product, optionOf));
   const { values, set, fields } = form;
   const categories = useLoad<ManagedCategory[]>("manage/categories");
@@ -113,6 +117,9 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
       group: values.group.trim(),
       option: values.option.trim(),
       image_url: values.image_url.trim(),
+      reduced_vat: values.reduced_vat === "" ? null : values.reduced_vat === "true",
+      content_amount: decimal(values.content_amount) || null,
+      content_unit: values.content_amount.trim() ? values.content_unit : "",
       is_active: values.is_active,
       is_featured: values.is_featured,
     };
@@ -213,6 +220,20 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
             {categories.data?.map(({ id, name }) => <option key={id} value={name} />)}
           </datalist>
         </div>
+        {!simple && (
+          <div className="grid gap-5 sm:grid-cols-3">
+            <SelectField label={vat("productVat")} value={values.reduced_vat} onChange={(reduced_vat) => set({ reduced_vat })} error={fields.reduced_vat}>
+              <option value="">{vat("likeCategory")}</option>
+              <option value="false">{vat("normalRate")}</option>
+              <option value="true">{vat("reducedRate")}</option>
+            </SelectField>
+            <TextField label={vat("content")} optional inputMode="decimal" hint={vat("contentHint")} value={values.content_amount} onChange={(content_amount) => set({ content_amount })} error={fields.content_amount} />
+            <SelectField label={vat("unit")} value={values.content_unit} onChange={(content_unit) => set({ content_unit })} error={fields.content_unit}>
+              <option value="">–</option>
+              {["g", "kg", "ml", "l", "cm", "m", "m2"].map((unit) => <option key={unit} value={unit}>{unit === "m2" ? "m²" : unit}</option>)}
+            </SelectField>
+          </div>
+        )}
         <TextArea
           label={t("description")}
           optional

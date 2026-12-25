@@ -1,4 +1,5 @@
 import ProductImage from "@/components/store/ProductImage";
+import PriceNote from "@/components/store/PriceNote";
 import ProductPrice from "@/components/store/ProductPrice";
 import BuyBox from "./BuyBox";
 import type { ProductLayoutProps } from "./layouts";
@@ -30,6 +31,7 @@ const ShelfProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => {
           </div>
           <div className="space-y-6 self-end">
             <p className="sign text-5xl"><ProductPrice product={product} /></p>
+            <PriceNote content={product.content} />
             {buying}
           </div>
         </div>
@@ -52,6 +54,7 @@ const ShelfProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => {
             <h1 className="sign text-3xl text-pretty wrap-anywhere sm:text-4xl">{name}</h1>
             <RatingLink rating={rating} />
             <p className="text-2xl"><ProductPrice product={product} /></p>
+            <PriceNote content={product.content} />
           </div>
           {buying}
           {about}

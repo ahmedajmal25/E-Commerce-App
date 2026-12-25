@@ -13,9 +13,9 @@ import Message, { Loading } from "@/components/store/Message";
 import Price from "@/components/store/Price";
 import { useStore } from "@/components/store/StoreProvider";
 import { api, ApiError } from "@/lib/client";
-import type { Cart, PaymentMethod } from "@/lib/types";
+import type { Cart, CheckoutLegal, PaymentMethod } from "@/lib/types";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import AddressFields from "./AddressFields";
 import PaymentChoice from "./PaymentChoice";
@@ -64,6 +64,7 @@ const Checkout = ({ cart }: { cart: Cart }) => {
     };
   }, [cart, query, attempt]);
   const { busy, error, fields, submit } = useSubmit();
+  const legal = useLegal();
   const problemWith = useCartProblems();
   const [method, setMethod] = useState<PaymentMethod>(shop.payment_methods[0]);
   const [leaving, setLeaving] = useState(false);
@@ -160,13 +161,37 @@ const Checkout = ({ cart }: { cart: Cart }) => {
           )}
           {!pickup && <p className="text-sm text-ink-soft"><DeliveryEstimate shop={shop} /></p>}
           <FormError>{error}</FormError>
-          <Button form={FORM} disabled={busy || leaving || hasProblems || !current} className="w-full text-lg">
-            {busy || leaving ? t("common.oneMoment") : method === "card" ? t("checkout.toPayment") : t("checkout.placeOrder")}
+          {legal && <Consent legal={legal} />}
+          {/* The law wants the button itself to say that ordering costs money. */}
+          <Button form={FORM} disabled={busy || leaving || hasProblems || !current || !legal} className="w-full text-lg">
+            {busy || leaving ? t("common.oneMoment") : legal?.button}
           </Button>
         </aside>
       </div>
     </div>
   );
 };
+
+/** The legal texts for this shop, in the shopper's language. */
+function useLegal() {
+  const locale = useLocale();
+  const [legal, setLegal] = useState<CheckoutLegal>();
+  useEffect(() => {
+    api<CheckoutLegal>("checkout/legal").then(setLegal, () => setLegal(undefined));
+  }, [locale]);
+  return legal;
+}
+
+const Consent = ({ legal }: { legal: CheckoutLegal }) => (
+  <div className="space-y-1 text-sm">
+    <p>{legal.consent}</p>
+    <p className="flex flex-wrap gap-x-4">
+      {legal.links.map(({ kind, title }) => (
+        // A new tab, so that the filled-in form stays.
+        <a key={kind} href={`/legal/${kind}`} target="_blank" className="link">{title}</a>
+      ))}
+    </p>
+  </div>
+);
 
 export default CheckoutForm;
