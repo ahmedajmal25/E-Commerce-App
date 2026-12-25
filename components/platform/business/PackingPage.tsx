@@ -44,7 +44,7 @@ const PackingPage = () => {
           {data.orders.map((order) => (
             <section key={order.number} className="panel mb-3 break-inside-avoid p-5">
               <p className="font-bold [overflow-wrap:anywhere]">{order.full_name} · {order.number}</p>
-              <p className="text-(--muted-ink)">
+              <p className="text-(--muted-ink) [overflow-wrap:anywhere]">
                 {order.pickup ? t("pickup") : `${order.address}, ${order.postal_code} ${order.city}, ${country(order.country)}`}
               </p>
               <ul className="mt-2">

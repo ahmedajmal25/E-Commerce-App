@@ -1,5 +1,5 @@
 /* The platform's own look: a greengrocer's stall. Aubergine ink, lemon price
-   cards and hand-lettered-looking headings. Everything sits under .platform so
+   cards and heavy headings. Everything sits under .platform so
    that it can't reach the shops. Layered, so Tailwind's utilities still win. */
 
 .platform {
@@ -21,7 +21,7 @@
   min-height: 100dvh;
   background: #fff;
   color: var(--ink);
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.5;
   color-scheme: light;
@@ -31,10 +31,17 @@
 @layer components {
   .platform {
     & .display {
-      font-family: var(--font-display), "Arial Narrow", sans-serif;
+      /* Heavy Inter is wide: headings take a smaller step than Tailwind's. */
+      --text-xl: 0.9375rem;
+      --text-2xl: 1.1875rem;
+      --text-3xl: 1.3125rem;
+      --text-4xl: 1.5rem;
+      --text-5xl: 1.875rem;
+      --text-6xl: 2.25rem;
+      --text-8xl: 3.75rem;
       font-weight: 800;
-      line-height: 0.98;
-      letter-spacing: -0.005em;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
       text-wrap: balance;
     }
 

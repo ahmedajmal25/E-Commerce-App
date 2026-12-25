@@ -20,7 +20,7 @@ const STRIPES = 9;
 const Shopfront = ({ name, accent, address, isOpen, logo, currency = "EUR" }: Props) => {
   const t = useTranslations("platform.front");
   const sign = name.trim() || t("yourName");
-  // Condensed letters are about 0.4em wide; long names wrap onto two lines.
+  // Heavy letters are about 0.62em wide; long names wrap onto two lines.
   const perLine = Math.max(9, sign.length > 20 ? Math.ceil(sign.length * 0.62) : sign.length);
   const style = { "--paint": accent, "--lettering": readableOn(accent) } as CSSProperties;
 
@@ -35,7 +35,7 @@ const Shopfront = ({ name, accent, address, isOpen, logo, currency = "EUR" }: Pr
             )}
             <span
               className="display"
-              style={{ fontSize: `min(${sign.length > 20 ? 3 : 5.2}rem, ${((logo ? 185 : 215) / perLine).toFixed(1)}cqi)` }}
+              style={{ fontSize: `min(${sign.length > 20 ? 2 : 3.4}rem, ${((logo ? 118 : 138) / perLine).toFixed(1)}cqi)` }}
             >
               {sign}
             </span>
@@ -57,8 +57,8 @@ const Shopfront = ({ name, accent, address, isOpen, logo, currency = "EUR" }: Pr
           <div className="pane relative grid content-start justify-items-center border-b-0 pt-7">
             <div className="absolute top-3 h-4 w-8 border-x-0 border-t-2 border-(--ink)" />
             <div className="door-sign relative h-11 w-[84%] max-w-20" data-open={isOpen}>
-              <span className="display bg-white text-xl text-(--ink)">{t("closed")}</span>
-              <span className="display border-(--ink)! bg-(--lemon) text-xl text-(--ink)">{t("open")}</span>
+              <span className="display bg-white text-[clamp(0.5625rem,3.1cqi,0.9375rem)] text-(--ink)">{t("closed")}</span>
+              <span className="display border-(--ink)! bg-(--lemon) text-[clamp(0.5625rem,3.1cqi,0.9375rem)] text-(--ink)">{t("open")}</span>
             </div>
             <div className="absolute right-1.5 top-[58%] h-12 w-1.5 rounded-full bg-(--ink)" />
           </div>
@@ -111,7 +111,7 @@ const Goods = ({ currency }: { currency: string }) => {
     <g fill="#ffdc2e" stroke="#2e1538" strokeWidth="1.5">
       <path d="M36 80h36v20H36zM138 80h36v20h-36zM232 80h36v20h-36zM27 194h36v18H27zM141 194h36v18h-36zM235 194h36v18h-36z" />
     </g>
-    <g className="display" fill="#2e1538" fontSize="17" textAnchor="middle">
+    <g className="display" fill="#2e1538" fontSize="11.5" textAnchor="middle">
       <text x="54" y="96">{price(28)}</text>
       <text x="156" y="96">{price(14)}</text>
       <text x="250" y="96">{price(9)}</text>

@@ -39,7 +39,7 @@ const ProductRows = ({ products, className }: { products: Product[]; className?:
           </div>
           <p className="shrink-0 text-right max-sm:max-w-20 sm:w-24 [&>span]:justify-end"><ProductPrice product={product} /></p>
           {/* Above the link, which covers the whole row. */}
-          <div className="relative z-10 w-20 shrink-0 empty:pointer-events-none min-[23rem]:w-[5.5rem] sm:w-24">
+          <div className="relative z-10 w-20 shrink-0 empty:pointer-events-none min-[23rem]:w-24 sm:w-28">
             {product.group ? (
               <Link href={`/products/${product.slug}`} tabIndex={-1} aria-hidden className="link flex min-h-11 items-center justify-center">
                 {t("list.choose")}

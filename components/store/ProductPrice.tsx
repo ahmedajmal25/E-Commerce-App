@@ -35,7 +35,7 @@ export const UnitPrice = ({ of }: { of?: Product["unit_price"] }) => {
   const t = useTranslations("aftersales.price");
   const money = useMoney();
   if (!of) return null;
-  return <span className="block font-body text-sm font-normal text-ink-soft">{t("per", { price: money(of.price), unit: of.per })}</span>;
+  return <span className="block text-sm font-normal text-ink-soft">{t("per", { price: money(of.price), unit: of.per })}</span>;
 };
 
 export default ProductPrice;
