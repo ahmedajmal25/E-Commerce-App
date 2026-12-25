@@ -93,22 +93,39 @@ export interface Overview {
   setup: { logo: boolean; products: boolean; payments: boolean; published: boolean };
 }
 
-export interface ImportPreview {
+/** An uploaded product list that isn't saved yet, from /api/list. */
+export interface ListDraft {
+  filename: string;
+  columns: { index: number; header: string; samples: string[] }[];
+  fields: { name: string; label: string; required: boolean; column: number | null }[];
+  missing_fields: string[];
+  default_stock: number;
+  /** Read from the price column, if it says. */
+  currency: "USD" | "EUR" | "GBP" | null;
+  suggested_theme: Theme;
   to_add: number;
   to_update: number;
+  not_in_list: number;
   problem_count: number;
   problems: { line: number; sku: string; name: string; errors: string[] }[];
-  /** The first 50 rows that are ready. */
-  rows: {
-    line: number;
-    is_new: boolean;
-    sku: string;
-    name: string;
-    option: string;
-    category: string;
-    price: string;
-    stock: number | null;
-  }[];
+  categories: string[];
+  /** The first 50 good ones. */
+  rows: ListRow[];
+}
+
+export interface ListRow {
+  line: number;
+  is_new: boolean;
+  sku: string;
+  group: string;
+  option: string;
+  name: string;
+  category: string;
+  description: string;
+  price: string;
+  compare_at_price: string | null;
+  stock: number | null;
+  image: string;
 }
 
 export interface Discount {
