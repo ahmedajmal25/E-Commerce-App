@@ -3,23 +3,25 @@
 import type { ShopSettings } from "@/lib/manage-types";
 import { readDraft, saveDraft } from "@/lib/platform/draft";
 import { suggestAddress } from "@/lib/platform/paths";
-import { isStep, STEPS, type StepId } from "@/lib/platform/steps";
+import { STEPS, type StepId } from "@/lib/platform/steps";
+import { useList, type List } from "@/lib/platform/useList";
 import type { Platform, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import SessionGuard from "../account/SessionGuard";
 import SignOutButton from "../account/SignOutButton";
+import LanguagePicker from "../LanguagePicker";
 import Logo from "../Logo";
 import { ShopProvider } from "../ShopContext";
 import Shopfront from "../Shopfront";
+import { LoadingRows } from "../ui/States";
 import { ToasterProvider } from "../ui/Toaster";
+import ListStep from "./ListStep";
 import LookStep from "./LookStep";
-import NameStep from "./NameStep";
 import OpenStep from "./OpenStep";
-import PaymentsStep from "./PaymentsStep";
-import ProductsStep from "./ProductsStep";
 
 /** What the drawn shopfront shows, including choices that aren't saved yet. */
 export interface Sketch {
@@ -62,57 +64,70 @@ const SetupFlow = ({ user, platform, host, shop: initial, step, resumeAt }: Prop
     change(readDraft());
   }, [isNew, sketch.name, sketch.accent, change]);
 
+  const wanted = step ?? resumeAt;
+  // Nothing to publish before there is a shop.
+  const current = !shop && wanted === "open" ? "look" : wanted;
   const goTo = (next: StepId) => router.push(`/start?step=${next}`);
-  const current = shop ? (step ?? resumeAt) : "name";
-
-  // Skipped steps leave no trace in the shop, so the browser remembers the last one.
-  const slug = shop?.slug;
-  useEffect(() => {
-    if (!slug) return;
-    try {
-      if (step) return localStorage.setItem(`setup-step:${slug}`, step);
-      const last = localStorage.getItem(`setup-step:${slug}`);
-      if (isStep(last)) router.replace(`/start?step=${last}`);
-    } catch {
-      // Without storage they continue at `resumeAt`.
-    }
-  }, [slug, step, router]);
-
-  const nameStep = (
-    <NameStep
-      shop={shop}
-      host={host}
-      sketch={sketch}
-      onSketch={change}
-      onDone={(saved) => {
-        saveDraft(null);
-        setShop(saved);
-        change({ name: saved.name, accent: saved.accent });
-        goTo("look");
-      }}
-    />
-  );
+  const props = { platform, shop, current, sketch, host };
+  // Kept here, so that moving between steps doesn't read it again.
+  const list = useList();
 
   return (
     <ToasterProvider>
       <SessionGuard user={user}>
-        {shop ? (
-          <ShopProvider user={user} platform={platform} shop={shop} setShop={setShop}>
-            <Frame platform={platform} shop={shop} current={current} sketch={sketch} host={host}>
-              {current === "name" && nameStep}
-              {current === "look" && <LookStep sketch={sketch} onSketch={change} onDone={() => goTo("products")} />}
-              {current === "products" && <ProductsStep onDone={() => goTo("payments")} />}
-              {current === "payments" && <PaymentsStep onDone={() => goTo("open")} />}
-              {current === "open" && <OpenStep />}
-            </Frame>
-          </ShopProvider>
-        ) : (
-          <Frame platform={platform} shop={null} current="name" sketch={sketch} host={host}>
-            {nameStep}
-          </Frame>
-        )}
+        <Frame {...props}>
+          {list.draft === undefined ? (
+            <LoadingRows rows={4} />
+          ) : (
+            <Steps
+              {...{ user, platform, shop, setShop, sketch, host, list, goTo, current }}
+              onSketch={change}
+            />
+          )}
+        </Frame>
       </SessionGuard>
     </ToasterProvider>
+  );
+};
+
+interface StepsProps {
+  user: User;
+  platform: Platform;
+  shop: ShopSettings | null;
+  setShop: (shop: ShopSettings) => void;
+  sketch: Sketch;
+  onSketch: (changes: Partial<Sketch>) => void;
+  host: string;
+  list: List;
+  goTo: (step: StepId) => void;
+  current: StepId;
+}
+
+const Steps = ({ user, platform, shop, setShop, sketch, onSketch, host, list, goTo, current }: StepsProps) => {
+  const look = (
+    <LookStep
+      shop={shop}
+      platform={platform}
+      host={host}
+      list={list}
+      sketch={sketch}
+      onSketch={onSketch}
+      onDone={(saved, listFailed) => {
+        saveDraft(null);
+        setShop(saved);
+        goTo(listFailed ? "list" : "open");
+      }}
+    />
+  );
+  if (!shop) {
+    return current === "look" ? look : <ListStep list={list} shop={null} onDone={() => goTo("look")} />;
+  }
+  return (
+    <ShopProvider user={user} platform={platform} shop={shop} setShop={setShop}>
+      {current === "list" && <ListStep list={list} shop={shop} onDone={() => goTo("look")} />}
+      {current === "look" && look}
+      {current === "open" && <OpenStep />}
+    </ShopProvider>
   );
 };
 
@@ -126,8 +141,8 @@ interface FrameProps {
 }
 
 const Frame = ({ platform, shop, current, sketch, host, children }: FrameProps) => {
+  const t = useTranslations("platform.setup");
   const isOpen = shop?.is_published ?? false;
-  const step = STEPS.find(({ id }) => id === current) ?? STEPS[0];
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef(current);
 
@@ -140,51 +155,46 @@ const Frame = ({ platform, shop, current, sketch, host, children }: FrameProps) 
   }, [current]);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(24rem,0.8fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(22rem,0.8fr)]">
       <div className="px-5 pb-16 sm:px-10">
         <header className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <Link href="/" aria-label={`${platform.name} front page`}><Logo name={platform.name} /></Link>
-          <div className="flex items-center">
-            {shop && <Link href="/dashboard" className="btn btn-quiet max-sm:px-2.5!">Dashboard</Link>}
+          <Link href="/" aria-label={t("frontPage", { name: platform.name })}><Logo name={platform.name} /></Link>
+          <div className="flex flex-wrap items-center gap-1">
+            {shop && <Link href="/dashboard" className="btn btn-quiet max-sm:px-2.5!">{t("dashboard")}</Link>}
             <SignOutButton className="btn btn-quiet max-sm:px-2.5!" />
+            <LanguagePicker />
           </div>
         </header>
-        <nav aria-label="Setup steps" className="mx-auto mt-4 max-w-xl">
-          <ol className="grid grid-cols-5 gap-1.5">
-            {STEPS.map(({ id, label }, i) => {
+        <nav aria-label={t("nav")} className="mx-auto mt-4 max-w-2xl">
+          <ol className="grid grid-cols-3 gap-1.5">
+            {STEPS.map((id, i) => {
               const className = cn(
-                "block border-t-4 pt-1.5 text-[0.9375rem] leading-tight max-sm:text-[0.8125rem]",
+                "block border-t-4 pt-1.5 leading-tight",
                 id === current ? "border-(--aubergine) font-bold" : "border-(--line) text-(--muted-ink)"
               );
+              const label = `${i + 1} ${t(`steps.${id}.label`)}`;
               return (
                 <li key={id}>
-                  {shop && !isOpen ? (
+                  {!isOpen && (shop || id !== "open") ? (
                     <Link href={`/start?step=${id}`} aria-current={id === current ? "step" : undefined} className={cn(className, "min-h-11 hover:border-(--edge) hover:text-(--ink)")}>
-                      <span className="max-sm:sr-only">{i + 1} </span>{label}
+                      {label}
                     </Link>
                   ) : (
-                    <span aria-current={id === current ? "step" : undefined} className={className}>
-                      <span className="max-sm:sr-only">{i + 1} </span>{label}
-                    </span>
+                    <span aria-current={id === current ? "step" : undefined} className={className}>{label}</span>
                   )}
                 </li>
               );
             })}
           </ol>
         </nav>
-        <main className="mx-auto max-w-xl pt-8">
+        <main className="mx-auto max-w-2xl pt-8">
           <h1 ref={heading} tabIndex={-1} className="display mb-7 text-[clamp(2.9rem,9vw,4rem)] outline-none!">
-            {isOpen ? `${shop?.name} is open` : step.title}
+            {isOpen ? t("isOpen", { name: shop?.name ?? "" }) : t(`steps.${current}.title`)}
           </h1>
           {children}
         </main>
       </div>
-      <aside
-        className={cn(
-          "bg-(--lemon) px-7 pt-10 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-end lg:px-10",
-          (current === "products" || current === "payments") && "max-lg:hidden"
-        )}
-      >
+      <aside className="bg-(--lemon) px-7 pt-10 max-lg:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-end lg:px-10">
         <Shopfront
           {...sketch}
           address={shop ? shop.url.replace(/^https?:\/\//, "") : `${suggestAddress(sketch.name) || "your-shop"}.${host}`}

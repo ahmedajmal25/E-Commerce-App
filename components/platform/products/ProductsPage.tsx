@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ManagedCategory, ManagedProduct } from "@/lib/manage-types";
 import { fullName, money } from "@/lib/platform/format";
 import { download, request } from "@/lib/platform/request";
@@ -23,6 +24,7 @@ import DeleteProductDialog from "./DeleteProductDialog";
 import StockInput from "./StockInput";
 
 const ProductsPage = () => {
+  const t = useTranslations("platform.import");
   const { shop } = useShop();
   const { say, sayError } = useToaster();
   const { query, status, category, page, setFilters } = useFilters();
@@ -51,8 +53,8 @@ const ProductsPage = () => {
   return (
     <>
       <PageHeader title="Products">
-        <Link href="/dashboard/products/new" className="btn btn-primary">Add product</Link>
-        <Link href="/dashboard/products/import" className="btn btn-secondary">Upload a CSV</Link>
+        <Link href="/dashboard/products/import" className="btn btn-primary">{t("fromList")}</Link>
+        <Link href="/dashboard/products/new" className="btn btn-secondary">Add product</Link>
         <Button variant="secondary" onClick={() => download("manage/export/products").catch(sayError)}>
           Download as CSV
         </Button>
@@ -105,7 +107,7 @@ const ProductsPage = () => {
                 title="The shelves are empty"
                 action={
                   <div className="flex flex-wrap gap-3">
-                    <Link href="/dashboard/products/import" className="btn btn-primary">Upload a CSV</Link>
+                    <Link href="/dashboard/products/import" className="btn btn-primary">{t("fromList")}</Link>
                     <Link href="/dashboard/products/new" className="btn btn-secondary">Add one by hand</Link>
                   </div>
                 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormat } from "@/lib/platform/useFormat";
 import type { ShopSettings } from "@/lib/manage-types";
 import { daysUntil, formatDate, plural } from "@/lib/platform/format";
 import { leaveFor } from "@/lib/platform/paths";
@@ -50,6 +51,7 @@ const BillingPage = () => {
       say(next.plan === shop.plan ? "Nothing has changed yet" : "Your plan is up to date");
     });
 
+  const { planPrice } = useFormat();
   const isSubscribed = shop.plan === "active" || shop.plan === "past_due";
 
   return (
@@ -57,11 +59,11 @@ const BillingPage = () => {
       <PageHeader title="Billing" />
       <section className="panel p-5 sm:p-7">
         <h2 className="display text-4xl">{heading(shop)}</h2>
-        <p className="mt-3 max-w-prose text-lg">{explanation(shop, platform.price)}</p>
+        <p className="mt-3 max-w-prose text-lg">{explanation(shop, planPrice(platform))}</p>
 
         {shop.plan !== "complimentary" && (
           <div className="mt-6 flex flex-wrap gap-3 empty:hidden">
-            {!isSubscribed && <Button busy={busy} onClick={subscribe}>Subscribe for {platform.price}</Button>}
+            {!isSubscribed && <Button busy={busy} onClick={subscribe}>Subscribe for {planPrice(platform)}</Button>}
             {isSubscribed && !platform.demo_payments && (
               <Button busy={busy} onClick={manage}>
                 {shop.plan === "past_due" ? "Update your card" : "Change card, see invoices or cancel"}

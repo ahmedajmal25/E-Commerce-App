@@ -1,13 +1,9 @@
 import { ApiError } from "@/lib/client";
 import type { ShopSettings } from "@/lib/manage-types";
-import type { Platform } from "@/lib/types";
+import type { Platform, Theme } from "@/lib/types";
 import { request } from "./request";
 
-export const CURRENCIES = [
-  { value: "USD", label: "US dollar ($)" },
-  { value: "EUR", label: "Euro (€)" },
-  { value: "GBP", label: "British pound (£)" },
-];
+export const CURRENCIES = ["EUR", "GBP", "USD"];
 
 export function currencySymbol(currency: string) {
   return { USD: "$", EUR: "€", GBP: "£" }[currency] ?? currency;
@@ -43,12 +39,12 @@ export async function copyPreviewLink() {
   }
 }
 
-/** Opens the shop the way customers will see it, published or not. */
-export async function openPreview() {
+/** Opens the shop the way customers will see it, published or not, or in another theme. */
+export async function openPreview(theme?: Theme) {
   // Opened before waiting for the link, or browsers block it as a pop-up.
   const tab = window.open("", "_blank");
   try {
-    const url = await previewUrl();
+    const url = (await previewUrl()) + (theme ? `&theme=${theme}` : "");
     if (tab) {
       tab.opener = null;
       tab.location.href = url;

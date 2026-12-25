@@ -5,16 +5,18 @@ import { openPreview } from "@/lib/platform/shop";
 import type { Platform, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ExternalLink, Menu } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import SessionGuard from "../account/SessionGuard";
 import SignOutButton from "../account/SignOutButton";
 import { ShopProvider, useShop } from "../ShopContext";
+import LanguagePicker from "../LanguagePicker";
 import Badge from "../ui/Badge";
 import Dialog from "../ui/Dialog";
 import { ToasterProvider, useToaster } from "../ui/Toaster";
-import { isCurrent, MAIN_NAV, MORE_NAV, NAV, type NavItem } from "./nav";
+import { isCurrent, MAIN_NAV, MORE_GROUPS, type NavItem } from "./nav";
 import { PlanNotice } from "./Notices";
 
 interface Props {
@@ -52,10 +54,11 @@ const Shell = ({ user, platform, shop: initial, children }: Props) => {
 const ViewShop = ({ className }: { className?: string }) => {
   const { shop } = useShop();
   const { sayError } = useToaster();
+  const t = useTranslations("platform.nav");
   const content = (
     <>
       <ExternalLink aria-hidden className="size-5 flex-none" />
-      {shop.is_published ? "View shop" : "Preview shop"}
+      {shop.is_published ? t("view") : t("preview")}
     </>
   );
   return shop.is_published ? (
@@ -67,7 +70,8 @@ const ViewShop = ({ className }: { className?: string }) => {
   );
 };
 
-const NavLink = ({ item: { href, label, Icon } }: { item: NavItem }) => {
+const NavLink = ({ item: { href, id, Icon } }: { item: NavItem }) => {
+  const t = useTranslations("platform.nav");
   const current = isCurrent(href, usePathname());
   return (
     <Link
@@ -79,37 +83,57 @@ const NavLink = ({ item: { href, label, Icon } }: { item: NavItem }) => {
       )}
     >
       <Icon aria-hidden className="size-5 flex-none" />
-      {label}
+      {t(`items.${id}`)}
     </Link>
   );
 };
 
+/** Also the way back to the overview. */
 const ShopName = ({ className }: { className?: string }) => {
   const { shop } = useShop();
+  const t = useTranslations("platform.nav");
   return (
     <div className={cn("min-w-0", className)}>
-      <p className="display mb-1 line-clamp-2 text-3xl [overflow-wrap:anywhere]" title={shop.name}>{shop.name}</p>
+      <Link href="/dashboard" className="display mb-1 line-clamp-2 text-3xl [overflow-wrap:anywhere] hover:underline" title={shop.name}>
+        {shop.name}
+      </Link>
       <Badge tone={shop.is_published ? "good" : "plain"}>
-        {shop.is_published ? "Published" : "Not published"}
+        {shop.is_published ? t("published") : t("unpublished")}
       </Badge>
     </div>
   );
 };
 
+/** The pages beyond the three main ones, under their headings. */
+const MoreLinks = () => {
+  const t = useTranslations("platform.nav");
+  return MORE_GROUPS.map((group) => (
+    <div key={group.id} role="group" aria-label={t(`groups.${group.id}`)} className="flex flex-col gap-1">
+      <p aria-hidden className="px-3 pt-3 text-[0.9375rem] text-(--muted-ink)">{t(`groups.${group.id}`)}</p>
+      {group.items.map((item) => <NavLink key={item.href} item={item} />)}
+    </div>
+  ));
+};
+
 const row = "flex min-h-11 w-full items-center gap-3 rounded-md px-3 font-medium hover:bg-(--tint)";
 
-const Sidebar = () => (
-  <div className="no-print sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto border-r border-(--line) bg-white px-3 py-6 max-lg:hidden">
-    <ShopName className="px-3" />
-    <nav aria-label="Dashboard" className="flex flex-col gap-1">
-      {NAV.map((item) => <NavLink key={item.href} item={item} />)}
-    </nav>
-    <div className="mt-auto flex flex-col gap-1 border-t border-(--line) pt-4">
-      <ViewShop className={row} />
-      <SignOutButton className={cn(row, "cursor-pointer")} />
+const Sidebar = () => {
+  const t = useTranslations("platform.nav");
+  return (
+    <div className="no-print sticky top-0 flex h-dvh flex-col gap-4 overflow-y-auto border-r border-(--line) bg-white px-3 py-6 max-lg:hidden">
+      <ShopName className="px-3" />
+      <nav aria-label={t("label")} className="flex flex-col gap-1">
+        {MAIN_NAV.map((item) => <NavLink key={item.href} item={item} />)}
+        <MoreLinks />
+      </nav>
+      <div className="mt-auto flex flex-col gap-1 border-t border-(--line) pt-3">
+        <ViewShop className={row} />
+        <SignOutButton className={cn(row, "cursor-pointer")} />
+        <LanguagePicker />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const PhoneBar = () => (
   <header className="no-print flex items-center justify-between gap-4 border-b border-(--line) bg-white px-4 py-3 lg:hidden">
@@ -119,6 +143,7 @@ const PhoneBar = () => (
 );
 
 const PhoneTabs = () => {
+  const t = useTranslations("platform.nav");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
@@ -130,29 +155,30 @@ const PhoneTabs = () => {
     );
 
   return (
-    <nav aria-label="Dashboard" className="no-print fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-(--line) bg-white p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
-      {MAIN_NAV.map(({ href, label, Icon }) => {
+    <nav aria-label={t("label")} className="no-print fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-(--line) bg-white p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
+      {MAIN_NAV.map(({ href, id, Icon }) => {
         const current = isCurrent(href, pathname);
         return (
           <Link key={href} href={href} aria-current={current ? "page" : undefined} className={tab(current)}>
             <Icon aria-hidden className="size-5" />
-            {label}
+            {t(`items.${id}`)}
           </Link>
         );
       })}
       <button
         type="button"
         aria-haspopup="dialog"
-        className={tab(MORE_NAV.some(({ href }) => isCurrent(href, pathname)))}
+        className={tab(!MAIN_NAV.some(({ href }) => isCurrent(href, pathname)))}
         onClick={() => setOpen(true)}
       >
         <Menu aria-hidden className="size-5" />
-        More
+        {t("more")}
       </button>
-      <Dialog sheet open={open} onClose={() => setOpen(false)} title="More">
+      <Dialog sheet open={open} onClose={() => setOpen(false)} title={t("more")}>
         <div className="flex flex-col gap-1">
-          {MORE_NAV.map((item) => <NavLink key={item.href} item={item} />)}
-          <div className="mt-2 border-t border-(--line) pt-2">
+          <MoreLinks />
+          <div className="mt-2 flex flex-col gap-2 border-t border-(--line) pt-2">
+            <LanguagePicker />
             <SignOutButton className={cn(row, "cursor-pointer")} />
           </div>
         </div>

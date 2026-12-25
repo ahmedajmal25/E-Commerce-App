@@ -1,33 +1,47 @@
 "use client";
 
-import type { ManagedProduct } from "@/lib/manage-types";
-import { formatDate, plural } from "@/lib/platform/format";
-import { hasWayToPay, openPreview, publishShop } from "@/lib/platform/shop";
+import type { ManagedProduct, ShopSettings } from "@/lib/manage-types";
+import { request } from "@/lib/platform/request";
+import { canTakeCards, hasWayToPay, openPreview, publishShop } from "@/lib/platform/shop";
+import { useFormat } from "@/lib/platform/useFormat";
 import { useForm } from "@/lib/platform/useForm";
 import { useLoad } from "@/lib/platform/useLoad";
 import type { Page } from "@/lib/types";
-import { Check, CircleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import ProductForm from "../products/ProductForm";
 import { useShop } from "../ShopContext";
+import StripeConnect from "../StripeConnect";
 import Button from "../ui/Button";
+import { CheckField } from "../ui/Field";
 import Notice from "../ui/Notice";
 import { useToaster } from "../ui/Toaster";
 
 const OpenStep = () => {
+  const t = useTranslations("platform.setup");
+  const { money, date, planPrice } = useFormat();
   const { shop, setShop, platform } = useShop();
   const { say, sayError } = useToaster();
   const products = useLoad<Page<ManagedProduct>>("manage/products");
   const form = useForm({});
   const count = products.data?.count;
   const address = shop.url.replace(/^https?:\/\//, "");
+  const canPay = hasWayToPay(shop, platform);
 
   const publish = form.submit(async () => setShop(await publishShop(true)));
+
+  const setDelivery = async (accepts_pay_on_delivery: boolean) => {
+    try {
+      setShop(await request<ShopSettings>("manage/shop", "PATCH", { accepts_pay_on_delivery }));
+    } catch (error) {
+      sayError(error);
+    }
+  };
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(shop.url);
-      say("Address copied");
+      say(t("copied"));
     } catch {
       say(shop.url);
     }
@@ -36,84 +50,82 @@ const OpenStep = () => {
   if (shop.is_published) {
     return (
       <div className="flex flex-col items-start gap-6">
-        <p className="text-xl leading-snug">
-          Anyone can visit <span className="font-bold [overflow-wrap:anywhere]">{address}</span> now.
-          Send the address to someone who should be your first customer.
+        <p className="text-xl leading-snug [overflow-wrap:anywhere]">
+          {t.rich("liveText", { address, b: (chunks) => <strong>{chunks}</strong> })}
         </p>
         <div className="flex flex-wrap gap-3">
-          <a href={shop.url} target="_blank" rel="noreferrer" className="btn btn-primary">Visit your shop</a>
-          <Button variant="secondary" onClick={copy}>Copy the address</Button>
-          <Link href="/dashboard" className="btn btn-secondary">Go to your dashboard</Link>
+          <a href={shop.url} target="_blank" rel="noreferrer" className="btn btn-primary">{t("visit")}</a>
+          <Button variant="secondary" onClick={copy}>{t("copy")}</Button>
+          <Link href="/dashboard" className="btn btn-secondary">{t("goDashboard")}</Link>
         </div>
-        {!hasWayToPay(shop, platform) && (
-          <Notice tone="warning" title="Nobody can pay yet." action={<Link href="/dashboard/payments" className="btn btn-secondary">Set up payments</Link>}>
-            People can look around, but can&apos;t order until you connect Stripe or turn on pay on delivery.
-          </Notice>
-        )}
+        {!canPay && <Notice tone="warning" title={t("nobody")}>{t("nobodyText")}</Notice>}
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-7">
-      <ul className="flex flex-col divide-y divide-(--line) border-y border-(--line)">
-        <Item done label={shop.name} step="name">{address}</Item>
-        <Item done={Boolean(shop.logo)} label={shop.logo ? "Logo added" : "No logo yet"} step="look">
-          {shop.logo ? `Prices in ${shop.currency}` : `Your name is on the sign instead. Prices in ${shop.currency}`}
-        </Item>
-        <Item
-          done={Boolean(count)}
-          label={count === undefined ? "Counting products…" : count ? plural(count, "product") : "No products yet"}
-          step="products"
-        >
-          {count === 0 && "Add at least one before you publish."}
-        </Item>
-        <Item
-          done={hasWayToPay(shop, platform)}
-          label={hasWayToPay(shop, platform) ? "Customers can pay" : "No way to pay yet"}
-          step="payments"
-        >
-          {!hasWayToPay(shop, platform) && "You can publish now, but nobody can order until this is set up."}
-        </Item>
-      </ul>
+      {count === 0 ? (
+        <section className="flex flex-col gap-4">
+          <p className="font-semibold">{t("noProducts")}</p>
+          <ProductForm
+            simple
+            currency={shop.currency}
+            submitLabel={t("addProduct")}
+            onSaved={(product) => {
+              say(t("productAdded", { name: product.name }));
+              void products.reload();
+            }}
+          />
+          <Link href="/start?step=list" className="link">{t("useList")}</Link>
+        </section>
+      ) : (
+        count !== undefined && <p className="text-xl font-bold">{t("productCount", { count })}</p>
+      )}
+
+      <section className="flex flex-col gap-3 border-t border-(--line) pt-5">
+        <h2 className="text-xl font-bold">{t("pay")}</h2>
+        {platform.demo_payments ? (
+          <p>{t("cardsDemo")}</p>
+        ) : canTakeCards(shop, platform) ? (
+          <p>{t("cardsYes")}</p>
+        ) : (
+          <>
+            <p>{t("cardsNo")}</p>
+            <StripeConnect />
+          </>
+        )}
+        <CheckField
+          label={t("delivery")}
+          hint={t("deliveryHint")}
+          checked={shop.accepts_pay_on_delivery}
+          onChange={(value) => void setDelivery(value)}
+        />
+      </section>
+
+      <section className="border-t border-(--line) pt-5">
+        <h2 className="text-xl font-bold">{t("shipping")}</h2>
+        <p className="mt-1">
+          {Number(shop.shipping_fee) ? t("shippingFee", { fee: money(shop.shipping_fee, shop.currency) }) : t("shippingFree")}{" "}
+          {t("shippingLater")}
+        </p>
+      </section>
+
+      {!canPay && <Notice tone="warning" title={t("nobody")}>{t("nobodyText")}</Notice>}
       {form.error && <Notice tone="error">{form.error}</Notice>}
       <div className="flex flex-wrap gap-3">
         <Button className="min-h-13 px-6 text-lg" disabled={!count} busy={form.busy} onClick={() => publish()}>
-          Publish your shop
+          {canPay ? t("publish") : t("publishNoPay")}
         </Button>
         <Button variant="secondary" className="min-h-13" onClick={() => openPreview().catch(sayError)}>
-          Look around first
+          {t("lookAround")}
         </Button>
       </div>
       {shop.plan === "trialing" && (
-        <p className="text-(--muted-ink)">
-          Your free trial runs until {formatDate(shop.trial_ends_at)}. After that it&apos;s {platform.price}.
-        </p>
+        <p className="text-(--muted-ink)">{t("trial", { date: date(shop.trial_ends_at), price: planPrice(platform) })}</p>
       )}
     </div>
   );
 };
-
-interface ItemProps {
-  done: boolean;
-  label: string;
-  step: string;
-  children?: ReactNode;
-}
-
-const Item = ({ done, label, step, children }: ItemProps) => (
-  <li className="flex items-start gap-3 py-3">
-    {done ? (
-      <Check aria-label="Done" className="mt-0.5 size-5 flex-none text-(--leaf)" />
-    ) : (
-      <CircleAlert aria-label="Not done" className="mt-0.5 size-5 flex-none text-(--muted-ink)" />
-    )}
-    <div className="min-w-0 flex-1">
-      <p className="font-semibold [overflow-wrap:anywhere]">{label}</p>
-      {children && <p className="text-[0.9375rem] text-(--muted-ink) [overflow-wrap:anywhere]">{children}</p>}
-    </div>
-    <Link href={`/start?step=${step}`} className="link">Change</Link>
-  </li>
-);
 
 export default OpenStep;

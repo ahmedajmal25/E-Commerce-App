@@ -4,32 +4,45 @@ import {
   type LucideIcon,
   Package,
   ReceiptText,
-  Settings,
   Star,
+  Store,
   Tag,
   WalletCards,
 } from "lucide-react";
+import type { Messages } from "next-intl";
 
 export interface NavItem {
   href: string;
-  label: string;
+  /** Its name is platform.nav.items.<id> in the messages. */
+  id: keyof Messages["platform"]["nav"]["items"];
   Icon: LucideIcon;
 }
 
-export const NAV: NavItem[] = [
-  { href: "/dashboard", label: "Overview", Icon: House },
-  { href: "/dashboard/orders", label: "Orders", Icon: ReceiptText },
-  { href: "/dashboard/products", label: "Products", Icon: Package },
-  { href: "/dashboard/discounts", label: "Discounts", Icon: Tag },
-  { href: "/dashboard/reviews", label: "Reviews", Icon: Star },
-  { href: "/dashboard/settings", label: "Settings", Icon: Settings },
-  { href: "/dashboard/payments", label: "Payments", Icon: CreditCard },
-  { href: "/dashboard/billing", label: "Billing", Icon: WalletCards },
+/** The three areas of the dashboard. */
+export const MAIN_NAV: NavItem[] = [
+  { href: "/dashboard/orders", id: "orders", Icon: ReceiptText },
+  { href: "/dashboard/products", id: "products", Icon: Package },
+  { href: "/dashboard/settings", id: "myShop", Icon: Store },
 ];
 
-/** The phone's bottom bar has room for these; the rest is under "More". */
-export const MAIN_NAV = NAV.slice(0, 3);
-export const MORE_NAV = NAV.slice(3);
+/** Everything else. A new page goes into one of these groups. */
+export const MORE_GROUPS: { id: keyof Messages["platform"]["nav"]["groups"]; items: NavItem[] }[] = [
+  { id: "shop", items: [{ href: "/dashboard", id: "overview", Icon: House }] },
+  {
+    id: "selling",
+    items: [
+      { href: "/dashboard/discounts", id: "discounts", Icon: Tag },
+      { href: "/dashboard/reviews", id: "reviews", Icon: Star },
+    ],
+  },
+  {
+    id: "money",
+    items: [
+      { href: "/dashboard/payments", id: "payments", Icon: CreditCard },
+      { href: "/dashboard/billing", id: "billing", Icon: WalletCards },
+    ],
+  },
+];
 
 export function isCurrent(href: string, pathname: string) {
   return href === "/dashboard" ? pathname === href : pathname.startsWith(href);
