@@ -128,5 +128,75 @@
     "alt": "Notice de l’UE : garantie légale d’au moins deux ans sur les biens. Si un bien est défectueux ou ne correspond pas à la description, le vendeur doit le réparer ou le remplacer gratuitement, ou dans certains cas réduire le prix ou rembourser. Signalez le problème au plus vite avec une preuve d’achat.",
     "fullSize": "Voir en grand",
     "yourEurope": "Vos droits sur L’Europe est à vous"
+  },
+  "operator": {
+    "common": {
+      "imprint": "Mentions légales",
+      "terms": "Conditions d’utilisation",
+      "privacy": "Politique de confidentialité",
+      "draft": "Ceci est un modèle. Les informations sur l’exploitant manquent encore. Faites vérifier le texte avant de vous y fier.",
+      "blankName": "[Nom de l’exploitant]",
+      "blankAddress": "[Rue, code postal, ville, pays]",
+      "blankEmail": "[E-mail de contact]",
+      "vatId": "N° de TVA"
+    },
+    "imprint": {
+      "who": {
+        "h": "Éditeur du service",
+        "p": "<name></name>\n<address></address>"
+      },
+      "contact": {
+        "h": "Contact",
+        "p": "E-mail : <email></email>"
+      }
+    },
+    "terms": {
+      "service": {
+        "h": "Le service",
+        "p": "{product} est un logiciel pour tenir une boutique en ligne. Il est fourni par <name></name>, <address></address>."
+      },
+      "price": {
+        "h": "Prix et résiliation",
+        "p": "Une boutique est gratuite pendant {days} jours, puis coûte {price} par mois. Vous pouvez résilier à tout moment ; la boutique reste ouverte jusqu’à la fin de la période payée."
+      },
+      "duties": {
+        "h": "Votre responsabilité",
+        "p": "Vous êtes le vendeur dans votre boutique. Vous répondez de vos produits, prix, taxes, textes légaux et clients. Les modèles du logiciel sont un point de départ, pas un conseil juridique ou fiscal."
+      },
+      "rules": {
+        "h": "Ce qui est interdit",
+        "p": "Pas de produits ou contenus illicites, pas de tromperie ni d’abus du service. Nous pouvons suspendre une boutique qui enfreint ces règles ; nous en donnons la raison au propriétaire, qui peut contester en répondant. Les clients gardent accès à leurs commandes."
+      },
+      "liability": {
+        "h": "Responsabilité et modifications",
+        "p": "Notre responsabilité est celle prévue par la loi. Nous annonçons par e-mail toute modification avant son entrée en vigueur. Le droit du pays du fournisseur s’applique, sans priver les consommateurs de leurs droits."
+      }
+    },
+    "privacy": {
+      "who": {
+        "h": "Responsable",
+        "p": "<name></name>, <address></address>, <email></email>."
+      },
+      "data": {
+        "h": "Données traitées et finalités",
+        "p": "Votre compte (nom, adresse e-mail, mot de passe chiffré) et les données de votre boutique, pour fournir le service (art. 6, § 1, b du RGPD). Des journaux techniques pour la sécurité (f). Les factures aussi longtemps que la loi fiscale l’exige."
+      },
+      "customers": {
+        "h": "Clients des boutiques",
+        "p": "Nous traitons leurs commandes pour le compte de la boutique, qui en est responsable. Consultez sa politique de confidentialité."
+      },
+      "cookies": {
+        "h": "Cookies",
+        "p": "Uniquement les cookies nécessaires : connexion, protection contre les requêtes falsifiées, langue choisie et aperçu de boutique. Ni publicité ni suivi."
+      },
+      "others": {
+        "h": "Destinataires",
+        "p": "Nos prestataires d’hébergement et d’e-mail, et Stripe pour les paiements et abonnements. Hors de l’UE, les données sont protégées par les garanties exigées par le RGPD."
+      },
+      "rights": {
+        "h": "Vos droits",
+        "p": "Vous pouvez demander l’accès, la rectification, l’effacement, la limitation ou une copie de vos données, vous opposer et saisir une autorité de contrôle. Écrivez à <email></email>."
+      }
+    }
   }
 }

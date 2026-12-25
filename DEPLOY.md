@@ -145,6 +145,8 @@ Try this once before you need it.
   with a suspension and the log are a starting point, not legal advice, and their
   wording has not been checked against the official text.
 - Name a contact address for authorities and users.
+- Set `OPERATOR_NAME`, `OPERATOR_ADDRESS` and `OPERATOR_EMAIL` in `.env`, and have
+  ShopMind's imprint, terms and privacy page checked.
 - Sign data processing agreements with your hosting and email providers.
 
 ## Not tested

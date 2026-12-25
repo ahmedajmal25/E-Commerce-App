@@ -128,5 +128,75 @@
     "alt": "EU-Mitteilung: mindestens zwei Jahre gesetzliche Gewährleistung für Waren. Ist etwas mangelhaft oder nicht wie beschrieben, muss der Verkäufer kostenlos nachbessern oder Ersatz liefern, in bestimmten Fällen den Preis mindern oder erstatten. Melden Sie das Problem so bald wie möglich und legen Sie einen Kaufnachweis vor.",
     "fullSize": "In voller Größe ansehen",
     "yourEurope": "Ihre Rechte auf Your Europe"
+  },
+  "operator": {
+    "common": {
+      "imprint": "Impressum",
+      "terms": "Nutzungsbedingungen",
+      "privacy": "Datenschutzerklärung",
+      "draft": "Dies ist eine Vorlage. Angaben zum Betreiber fehlen noch. Lassen Sie den Text prüfen, bevor Sie sich darauf verlassen.",
+      "blankName": "[Name des Betreibers]",
+      "blankAddress": "[Straße, PLZ, Ort, Land]",
+      "blankEmail": "[Kontakt-E-Mail]",
+      "vatId": "USt-IdNr."
+    },
+    "imprint": {
+      "who": {
+        "h": "Anbieter",
+        "p": "<name></name>\n<address></address>"
+      },
+      "contact": {
+        "h": "Kontakt",
+        "p": "E-Mail: <email></email>"
+      }
+    },
+    "terms": {
+      "service": {
+        "h": "Die Leistung",
+        "p": "{product} ist eine Software zum Betrieb eines Online-Shops. Anbieter ist <name></name>, <address></address>."
+      },
+      "price": {
+        "h": "Preis und Kündigung",
+        "p": "Ein Shop ist {days} Tage kostenlos und kostet danach {price} im Monat. Sie können jederzeit kündigen; der Shop bleibt bis zum Ende des bezahlten Zeitraums offen."
+      },
+      "duties": {
+        "h": "Ihre Verantwortung",
+        "p": "In Ihrem Shop sind Sie der Verkäufer. Sie sind für Waren, Preise, Steuern, Rechtstexte und Kunden verantwortlich. Die Vorlagen in der Software sind ein Ausgangspunkt, keine Rechts- oder Steuerberatung."
+      },
+      "rules": {
+        "h": "Was nicht erlaubt ist",
+        "p": "Keine rechtswidrigen Waren oder Inhalte, keine Täuschung, kein Missbrauch des Dienstes. Wir können einen Shop sperren, der gegen diese Regeln verstößt; wir nennen dem Inhaber den Grund, und er kann per Antwort widersprechen. Kunden behalten Zugang zu ihren Bestellungen."
+      },
+      "liability": {
+        "h": "Haftung und Änderungen",
+        "p": "Wir haften nach den gesetzlichen Vorschriften. Änderungen dieser Bedingungen kündigen wir vorab per E-Mail an. Es gilt das Recht des Landes, in dem der Anbieter sitzt; Verbraucherrechte bleiben unberührt."
+      }
+    },
+    "privacy": {
+      "who": {
+        "h": "Verantwortlicher",
+        "p": "<name></name>, <address></address>, <email></email>."
+      },
+      "data": {
+        "h": "Was wir verarbeiten und wozu",
+        "p": "Ihr Konto (Name, E-Mail-Adresse, verschlüsseltes Passwort) und die Daten Ihres Shops, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b DSGVO). Technische Protokolle der Anfragen zur Sicherheit (lit. f). Rechnungen so lange, wie das Steuerrecht es verlangt."
+      },
+      "customers": {
+        "h": "Kunden der Shops",
+        "p": "Ihre Bestellungen verarbeiten wir im Auftrag des Shops, der dafür verantwortlich ist. Bitte lesen Sie dessen Datenschutzerklärung."
+      },
+      "cookies": {
+        "h": "Cookies",
+        "p": "Nur notwendige Cookies: Anmeldung, Schutz vor gefälschten Anfragen, gewählte Sprache und Shop-Vorschau. Keine Werbung, kein Tracking."
+      },
+      "others": {
+        "h": "Empfänger",
+        "p": "Unsere Anbieter für Hosting und E-Mail sowie Stripe für Kartenzahlungen und Abonnements. Verlassen Daten die EU, sind sie durch die von der DSGVO verlangten Garantien geschützt."
+      },
+      "rights": {
+        "h": "Ihre Rechte",
+        "p": "Sie können Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragung verlangen, widersprechen und sich bei einer Aufsichtsbehörde beschweren. Schreiben Sie an <email></email>."
+      }
+    }
   }
 }

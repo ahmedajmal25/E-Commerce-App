@@ -128,5 +128,75 @@
     "alt": "EU notice: at least two years of legal guarantee on goods. If something is faulty or not as described, the seller must repair or replace it free of charge, or in some cases reduce the price or refund you. Tell the seller as soon as possible and show proof of purchase.",
     "fullSize": "View full size",
     "yourEurope": "Your rights on Your Europe"
+  },
+  "operator": {
+    "common": {
+      "imprint": "Legal notice",
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "draft": "This is a template. The operator’s details are still missing. Have the text checked before relying on it.",
+      "blankName": "[Owner’s name]",
+      "blankAddress": "[Street, postcode, town, country]",
+      "blankEmail": "[Contact email]",
+      "vatId": "VAT ID"
+    },
+    "imprint": {
+      "who": {
+        "h": "Who runs this service",
+        "p": "<name></name>\n<address></address>"
+      },
+      "contact": {
+        "h": "Contact",
+        "p": "Email: <email></email>"
+      }
+    },
+    "terms": {
+      "service": {
+        "h": "The service",
+        "p": "{product} is software for running an online shop. It is provided by <name></name>, <address></address>."
+      },
+      "price": {
+        "h": "Price and cancelling",
+        "p": "A shop is free for {days} days, then costs {price} a month. You can cancel at any time; the shop stays open until the paid period ends."
+      },
+      "duties": {
+        "h": "Your responsibility",
+        "p": "You are the seller in your shop. You are responsible for your goods, prices, taxes, legal texts and customers. The templates in the software are a starting point, not legal or tax advice."
+      },
+      "rules": {
+        "h": "What isn’t allowed",
+        "p": "No unlawful goods or content, no deception and no misuse of the service. We may suspend a shop that breaks these rules; we tell the owner why, and they can object by replying. Customers keep access to their orders."
+      },
+      "liability": {
+        "h": "Liability and changes",
+        "p": "We are liable as the law provides. We tell you by email before changes to these terms take effect. The law of the country where the provider is based applies, without taking away rights you have as a consumer."
+      }
+    },
+    "privacy": {
+      "who": {
+        "h": "Who is responsible",
+        "p": "<name></name>, <address></address>, <email></email>."
+      },
+      "data": {
+        "h": "What we process and why",
+        "p": "Your account (name, email address, encrypted password) and your shop’s data, to provide the service (Art. 6(1)(b) GDPR). Technical records of requests, to keep it secure (Art. 6(1)(f) GDPR). Invoices as long as tax law requires."
+      },
+      "customers": {
+        "h": "Customers of the shops",
+        "p": "We process their orders on behalf of the shop, which is responsible for them. Please see that shop’s privacy policy."
+      },
+      "cookies": {
+        "h": "Cookies",
+        "p": "Only cookies the service needs: signing in, protection against forged requests, the chosen language and shop previews. No advertising or tracking."
+      },
+      "others": {
+        "h": "Who else receives data",
+        "p": "Our hosting and email providers, and Stripe for card payments and subscriptions. Where data leaves the EU, it is protected by the safeguards the GDPR requires."
+      },
+      "rights": {
+        "h": "Your rights",
+        "p": "You may ask for access, correction, deletion, restriction or a copy of your data, object to processing, and complain to a data protection authority. Write to <email></email>."
+      }
+    }
   }
 }

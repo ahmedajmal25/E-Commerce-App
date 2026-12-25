@@ -2,6 +2,7 @@ import type { ShopSettings } from "@/lib/manage-types";
 import type { Platform, User } from "@/lib/types";
 import { useFormat } from "@/lib/platform/useFormat";
 import { useTranslations } from "next-intl";
+import OperatorLinks from "../legal/OperatorLinks";
 import Link from "next/link";
 import Logo from "../Logo";
 import Shopfront from "../Shopfront";
@@ -146,6 +147,7 @@ const Landing = ({ platform, visitor, shop, host }: Props) => {
               <Link href="/register" className="py-2 underline underline-offset-4">{t("create")}</Link>
             )}
           </nav>
+          <OperatorLinks className="w-full" />
         </div>
       </footer>
     </>
