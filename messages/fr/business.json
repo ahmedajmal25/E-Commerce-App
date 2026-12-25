@@ -101,7 +101,9 @@
     "none": "Aucun produit ne correspond.",
     "stock": "{stock} en stock",
     "remove": "Retirer {name}",
-    "number": "Nombre pour {name}"
+    "number": "Nombre pour {name}",
+    "fewer": "Un de moins : {name}",
+    "more": "Un de plus : {name}"
   },
   "sale": {
     "title": "Nouvelle vente",
@@ -131,7 +133,12 @@
     "includesTax": "dont {amount} de TVA",
     "save": "Enregistrer la vente",
     "saved": "Vente enregistrée.",
-    "addFirst": "Ajoutez au moins un produit."
+    "addFirst": "Ajoutez au moins un produit.",
+    "customer": "Client",
+    "addDetails": "Ajouter un client, un code de réduction ou une note",
+    "subtotal": "Sous-total",
+    "discountAmount": "Réduction",
+    "shipping": "Livraison"
   },
   "orders": {
     "newSale": "Nouvelle vente",

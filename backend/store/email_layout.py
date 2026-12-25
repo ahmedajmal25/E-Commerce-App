@@ -1,11 +1,14 @@
 """The HTML version of our emails. A paragraph is a string; the kinds below are
 strings too, so the plain text stays what it says, but they look different in HTML."""
 
+from email.mime.image import MIMEImage
+from io import BytesIO
 from urllib.parse import urljoin
 
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils.translation import get_language
+from PIL import Image, ImageOps
 
 PLATFORM_LOOK = {"strip": "#ffdc2e", "button": "#ffdc2e", "on_button": "#2e1538",
                  "edge": "#2e1538"}  # fmt: skip
@@ -68,9 +71,37 @@ def absolute(shop, url):
     return urljoin(f"{shop.url}/", url) if url else ""
 
 
-def render(subject, blocks, shop=None):
+class Logo:
+    """A shop's logo, sent along with the email, because many mail programs block
+    pictures from the web. As a PNG, because Outlook can't show every kind."""
+
+    MAX_SIZE = (220, 44)
+    WORDMARK = 2  # A logo this much wider than it's high has the name written in it.
+
+    def __init__(self, file):
+        with file.open("rb") as source, Image.open(source) as image:
+            image = ImageOps.exif_transpose(image)  # Phones store photos on their side.
+            self.says_name = image.width >= image.height * self.WORDMARK
+            image = image.convert("RGBA")
+        scale = min(most / size for most, size in zip(self.MAX_SIZE, image.size))
+        self.width, self.height = (max(1, round(size * scale)) for size in image.size)
+        image.thumbnail((self.width * 2, self.height * 2))  # Twice as fine, for sharp screens.
+        content = BytesIO()
+        image.save(content, "PNG", optimize=True)
+        self.attachment = MIMEImage(content.getvalue(), "png")
+        self.attachment.add_header("Content-ID", "<logo>")
+        self.attachment.add_header("Content-Disposition", "inline", filename="logo.png")
+
+
+def find_logo(shop):
+    try:
+        return Logo(shop.logo) if shop and shop.logo else None
+    except (OSError, ValueError):  # Missing or broken: the name will do.
+        return None
+
+
+def render(subject, blocks, shop=None, logo=None):
     button = next((block for block in blocks if isinstance(block, Link)), None)
-    logo = shop.logo.url if shop and shop.logo else ""
     return render_to_string(
         "store/email.html",
         {
@@ -82,7 +113,7 @@ def render(subject, blocks, shop=None):
             "button": button,
             "shop": shop,
             "name": shop.name if shop else settings.PLATFORM_NAME,
-            "logo": absolute(shop, logo) if logo else "",
+            "logo": logo,
             "look": shop_look(shop.accent) if shop else PLATFORM_LOOK,
         },
     )

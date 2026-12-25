@@ -1,10 +1,15 @@
 import re
+import tempfile
 from datetime import datetime, timedelta
+from io import BytesIO
 from unittest.mock import patch
 
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core import mail
+from django.core.files.base import ContentFile
 from django.test import override_settings
+
+from PIL import Image
 
 from accounts.models import User
 from store.email_layout import shop_look
@@ -249,11 +254,37 @@ class HtmlEmailTests(StoreTestCase):
                 self.assertIn(f'<html lang="{language}"', page)
                 self.assertIn(f">{label}</span></a>", page)
 
+    def test_the_logo_travels_with_the_email(self):
+        def email_with(name, size=None):
+            picture = BytesIO()
+            if size:
+                Image.new("RGB", size, "red").save(picture, "WEBP")
+            self.shop.logo.save(name, ContentFile(picture.getvalue() or b"broken"))
+            send("ada@example.test", "Hello", ["Hi."], self.shop, [("a.pdf", b"%PDF", "application/pdf")])
+            return mail.outbox[-1]
+
+        with tempfile.TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+            message = email_with("square.webp", (500, 400))
+            page = html(message)
+            self.assertIn('src="cid:logo" alt="" width="55" height="44"', page)
+            self.assertIn(">test shop</span>", page.partition("<h1")[0])  # Beside the logo.
+            parts = [(part.get_content_type(), part["Content-ID"]) for part in message.message().walk()]
+            self.assertIn(("image/png", "<logo>"), parts)
+            self.assertIn(("application/pdf", None), parts)
+
+            page = html(email_with("wide.webp", (800, 100)))
+            self.assertIn('alt="test shop" width="220" height="28"', page)
+            self.assertNotIn(">test shop</span>", page.partition("<h1")[0])
+
+            self.assertNotIn("cid:", html(email_with("broken.webp")))
+            self.shop.logo.storage.delete(self.shop.logo.name)
+            send("ada@example.test", "Hello", ["Hi."], self.shop)  # Still goes out.
+            self.assertIn(">test shop</span>", html(mail.outbox[-1]))
+
     def test_shop_and_platform_look(self):
-        self.set_shop(accent="#ffffff", logo="logos/mark.png")
+        self.set_shop(accent="#ffffff")
         self.client.post("/api/auth/password-reset", {"email": self.user.email}, format="json")
         page = html(mail.outbox[0])
-        self.assertIn(f'src="{self.shop.url}/media/logos/mark.png" alt="test shop"', page)
         self.assertIn("color:#000000", page)  # Readable on a white button.
         send(self.user.email, "Hello", ["From the platform."])
         self.assertIn("#2e1538", html(mail.outbox[1]))
