@@ -66,10 +66,11 @@ class OpeningTests(PlatformTestCase):
 
         self.assertEqual(self.post("shop/publish", {"published": True}).status_code, 400)
         file = SimpleUploadedFile("p.csv", b"sku,name,category,price\nA,Beans,Coffee,9\nB,Bad,Coffee,?")
-        preview = self.owner.post("/api/manage/import", {"file": file}).json()
+        preview = self.owner.post("/api/list", {"file": file}).json()
         self.assertEqual((preview["to_add"], preview["problem_count"]), (1, 1))
         self.assertEqual(self.get("products").json()["count"], 0)
-        self.assertEqual(self.post("import/confirm").json(), {"added": 1, "updated": 0})
+        added = self.post("import/confirm").json()
+        self.assertEqual(added, {"added": 1, "updated": 0, "hidden": 0})
         self.assertEqual(self.post("import/confirm").status_code, 400)
 
         visitor = self.new_client("bean-bar")
@@ -98,6 +99,11 @@ class OpeningTests(PlatformTestCase):
 
 
 class RunningTests(PlatformTestCase):
+    def test_theme(self):
+        self.assertEqual(self.patch("shop", {"theme": "showcase"}).json()["theme"], "showcase")
+        self.assertEqual(self.client.get("/api/shop").json()["theme"], "showcase")
+        self.assertEqual(self.patch("shop", {"theme": "neon"}).status_code, 400)
+
     def buy(self, **extra):
         self.add(quantity=2)
         return self.client.post("/api/checkout", {**ADDRESS, **extra}, format="json").json()["number"]

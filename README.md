@@ -1,7 +1,7 @@
 # ShopMind
 
-Open an online shop in a few minutes: pick a name, upload a logo and a CSV of
-products, and publish. Owners pay a monthly subscription after a free trial.
+Open an online shop in a few minutes: upload the product list you
+already have, pick a name, and publish. Owners pay a monthly subscription after a free trial.
 Next.js serves the pages; Django runs the API.
 
 - The main address is the platform: landing page, sign-up and owner dashboard.
@@ -43,27 +43,26 @@ npm run dev
 
 `*.localhost` addresses work without any setup in current browsers.
 
-## Import products
+## Product lists
 
-Owners import products from their dashboard. They get a preview, with any
-problems listed by line, before anything is saved. There is a sample file too.
+A shop starts from the owner's own spreadsheet, Excel (`.xlsx`) or CSV, with
+whatever column names it has. Visitors can upload one and see the result before
+they sign up. Nothing is saved to a shop until they confirm.
 
-| Column | | Notes |
-| --- | --- | --- |
-| `sku` | required | Your own product code. An existing SKU is updated, a new one is added. |
-| `name` | required | |
-| `category` | required | Created if it doesn't exist. |
-| `price` | required | A plain number, such as `19.99`. |
-| `description` | optional | |
-| `stock` | optional | New products start at 0. |
-| `image_url` | optional | A full `https://` address. Photos can also be uploaded one by one. |
-| `featured` | optional | `yes` shows the product on the home page. |
-| `compare_at_price` | optional | The price before a sale. Must be higher than `price`. |
-| `group` | optional | Products with the same group are shown as one, with options. |
-| `option` | with `group` | The name of this option, such as `Large`. |
+- Only a name and a price are needed. Columns are matched by their names, in
+  English and German, and the owner can correct the match. It is remembered for
+  the next upload.
+- Uploading a new list updates the shop. Products are recognised by their code,
+  or by name if the list has no codes. Products missing from the list can be
+  hidden, and come back when a later list has them again.
+- Title rows, category headings, totals, currency signs and prices such as
+  `1.299,00` are understood. Rows with the same name and different sizes become
+  one product with options.
+- Columns that look like cost or trade prices are never used by a guess.
+- Rows with problems are listed by line and left out.
 
-Blank optional cells leave an existing product's value unchanged. From the
-command line: `manage.py import_products demo products.csv --check`.
+The matching rules are in `FIELDS` in `backend/store/product_list.py`. From the
+command line: `manage.py import_products demo list.xlsx --check`.
 
 ## Payments
 
@@ -127,8 +126,8 @@ npm run lint && npm run build
   `gunicorn config.wsgi`.
 - Django doesn't serve uploaded photos and logos in production. Have your web
   server or a storage service serve `/media/`.
-- Run `manage.py run_jobs` every few minutes. It releases abandoned checkouts and
-  sends back-in-stock emails and trial reminders.
+- Run `manage.py run_jobs` every few minutes. It releases abandoned checkouts,
+  sends back-in-stock emails and trial reminders, and clears old uploads.
 - Make sure your proxy or host overwrites the `X-Forwarded-For` header. Sign-in
   limits by address rely on it; the limit per account doesn't.
 - Sign-in limits are counted per API process. Configure a shared Django cache if
@@ -148,7 +147,8 @@ npm run lint && npm run build
 | `backend/store/checkout.py` | Orders, stock, card payments and refunds |
 | `backend/store/billing.py` | Owners' plans and their Stripe accounts |
 | `backend/store/manage_views.py` | The API behind the owner dashboard |
-| `backend/store/csv_import.py` | CSV checking and saving |
+| `backend/store/tables.py` | Reads Excel and CSV files |
+| `backend/store/product_list.py` | Works out what the columns mean, checks and saves |
 | `backend/store/shop.py` | Decides which shop a request is for |
 
 The browser only talks to Next.js, which passes `/api` and `/media` on to Django.

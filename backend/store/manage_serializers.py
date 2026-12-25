@@ -4,6 +4,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from .models import Category, DiscountCode, Order, Product, Review, Shop, validate_shop_slug
+from .product_list import FIELD_NAMES
 from .serializers import OrderSerializer
 
 
@@ -20,7 +21,7 @@ class ShopSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Shop
         fields = [
-            "name", "slug", "url", "is_published", "tagline", "description", "logo", "accent",
+            "name", "slug", "url", "is_published", "tagline", "description", "logo", "accent", "theme",
             "announcement", "contact_email", "returns_policy", "currency", "tax_rate",
             "prices_include_tax", "shipping_fee", "free_shipping_over", "accepts_pay_on_delivery",
             "payment_methods", "stripe_account_id", "stripe_ready", "plan", "plan_label",
@@ -103,7 +104,27 @@ class ProductSettingsSerializer(serializers.ModelSerializer):
             )
         if value("group") and not value("option"):
             raise serializers.ValidationError({"option": "Name this option, such as “Large”."})
+        if "is_active" in data:
+            data["hidden_by_list"] = False  # The owner decided, so lists leave it alone.
         return data
+
+
+class ListChangesSerializer(serializers.Serializer):
+    mapping = serializers.DictField(
+        child=serializers.IntegerField(min_value=0, allow_null=True), required=False
+    )
+    default_stock = serializers.IntegerField(min_value=0, max_value=100000, required=False)
+
+    def validate_mapping(self, mapping):
+        products = self.context["products"]
+        if not mapping.keys() <= FIELD_NAMES or any(
+            index is not None and index >= len(products.headers) for index in mapping.values()
+        ):
+            raise serializers.ValidationError("Choose one of the columns in your list.")
+        used = [i for i in (products.mapping | mapping).values() if i is not None]
+        if len(set(used)) != len(used):
+            raise serializers.ValidationError("Each column can only be used once.")
+        return mapping
 
 
 class ManageOrderSerializer(OrderSerializer):

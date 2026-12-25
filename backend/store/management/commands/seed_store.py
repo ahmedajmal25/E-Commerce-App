@@ -1,8 +1,8 @@
 from django.core.management.base import BaseCommand
 
-from store.csv_import import read_products, save_products
 from store.manage_views import SAMPLE_CSV
 from store.models import Shop
+from store.product_list import ProductList, save_products
 
 
 class Command(BaseCommand):
@@ -27,5 +27,6 @@ class Command(BaseCommand):
             accepts_pay_on_delivery=True,
             tax_rate=5,
         )
-        created, _ = save_products(shop, read_products(shop, SAMPLE_CSV.read_text()))
+        products = ProductList.read(SAMPLE_CSV.read_bytes())
+        created, *_ = save_products(shop, products.check(shop))
         self.stdout.write(self.style.SUCCESS(f"Created {shop} with {created} products."))

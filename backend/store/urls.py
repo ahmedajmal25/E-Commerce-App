@@ -26,6 +26,7 @@ urlpatterns = [
     path("orders/<str:number>/demo-payment", views.DemoPaymentView.as_view()),
     path("stripe/webhook", views.stripe_webhook),
     # For shop owners. These use the signed-in owner's shop, whatever the subdomain.
+    path("list", manage_views.ListView.as_view()),
     path("platform", manage_views.PlatformView.as_view()),
     path("manage/shop", manage_views.ManageShopView.as_view()),
     path("manage/shop/address", manage_views.AddressCheckView.as_view()),
@@ -36,7 +37,6 @@ urlpatterns = [
     path("manage/products/<int:pk>", manage_views.ProductView.as_view()),
     path("manage/categories", manage_views.CategoriesView.as_view()),
     path("manage/categories/<int:pk>", manage_views.CategoryView.as_view()),
-    path("manage/import", manage_views.ImportView.as_view()),
     path("manage/import/confirm", manage_views.ImportConfirmView.as_view()),
     path("manage/import/sample", manage_views.ImportSampleView.as_view()),
     path("manage/export/products", manage_views.ProductExportView.as_view()),

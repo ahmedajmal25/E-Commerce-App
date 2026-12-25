@@ -11,6 +11,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 const ROOT_DOMAIN = process.env.ROOT_DOMAIN ?? "localhost";
 const PREVIEW_COOKIE = "shop_preview";
+const THEMES = ["catalogue", "shelf", "showcase"];
 
 export function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
@@ -22,6 +23,8 @@ export function middleware(request: NextRequest) {
   const preview = searchParams.get("preview");
   if (shop && preview) {
     const url = new URL(pathname, `${request.nextUrl.protocol}//${request.headers.get("host")}`);
+    const theme = searchParams.get("theme");
+    if (theme) url.searchParams.set("theme", theme);
     const response = NextResponse.redirect(url);
     response.cookies.set(PREVIEW_COOKIE, preview, {
       httpOnly: true,
@@ -35,6 +38,10 @@ export function middleware(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set("x-shop", shop);
   headers.set("x-shop-preview", request.cookies.get(PREVIEW_COOKIE)?.value ?? "");
+
+  // ?theme=showcase lets an owner try a theme. Only the person with that link sees it.
+  const theme = searchParams.get("theme") ?? "";
+  headers.set("x-shop-theme", shop && THEMES.includes(theme) ? theme : "");
 
   // next.config.ts sends /api and /media to Django. The last two are for search engines.
   if (/^\/(api\/|media\/|sitemap\.xml$|robots\.txt$)/.test(pathname)) {

@@ -1,6 +1,11 @@
 from rest_framework import serializers
 
-from .models import Category, Order, OrderItem, Product, Review, Shop, StockAlert
+from .models import AUTO_SKU, Category, Order, OrderItem, Product, Review, Shop, StockAlert
+
+
+def shown_sku(sku):
+    """Hides codes we made up."""
+    return "" if sku.startswith(AUTO_SKU) else sku
 
 
 class ShopSerializer(serializers.ModelSerializer):
@@ -9,7 +14,7 @@ class ShopSerializer(serializers.ModelSerializer):
     class Meta:
         model = Shop
         fields = [
-            "name", "slug", "is_published", "tagline", "description", "logo", "accent",
+            "name", "slug", "is_published", "tagline", "description", "logo", "accent", "theme",
             "announcement", "contact_email", "returns_policy", "currency", "tax_rate",
             "prices_include_tax", "shipping_fee", "free_shipping_over", "payment_methods",
         ]
@@ -43,8 +48,13 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class ProductDetailSerializer(ProductSerializer):
+    sku = serializers.SerializerMethodField()
+
     class Meta(ProductSerializer.Meta):
         fields = [*ProductSerializer.Meta.fields, "sku", "description"]
+
+    def get_sku(self, product):
+        return shown_sku(product.sku)
 
 
 class ReviewSerializer(serializers.ModelSerializer):

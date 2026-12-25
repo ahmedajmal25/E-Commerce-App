@@ -19,7 +19,7 @@ from rest_framework.views import APIView
 
 from . import billing, checkout
 from .cart import add_to_cart, check_stock, find_cart, get_or_create_cart
-from .models import CartItem, Order, OrderItem, Product, Review, StockAlert, WishlistItem
+from .models import AUTO_SKU, CartItem, Order, OrderItem, Product, Review, StockAlert, WishlistItem
 from .pricing import calculate
 from .serializers import (
     AddToCartSerializer,
@@ -72,6 +72,7 @@ class ShopView(APIView):
             {
                 "name": shop.name,
                 "accent": shop.accent,
+                "theme": shop.theme,
                 "logo": shop.logo.url if shop.logo else "",
                 "is_open": False,
             }
@@ -109,6 +110,7 @@ class ProductListView(generics.ListAPIView):
             products = products.filter(
                 Q(name__icontains=word)
                 | Q(option__icontains=word)
+                | Q(sku__icontains=word) & ~Q(sku__startswith=AUTO_SKU)
                 | Q(description__icontains=word)
                 | Q(category__name__icontains=word)
             )
