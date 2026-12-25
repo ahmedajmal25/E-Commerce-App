@@ -4,6 +4,7 @@ import LanguagePicker from "../LanguagePicker";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Logo from "../Logo";
+import OperatorLinks from "../legal/OperatorLinks";
 
 /** The frame around signing in, signing up and resetting a password. */
 const AccountShell = async ({ title, children }: { title: string; children: ReactNode }) => {
@@ -23,6 +24,7 @@ const AccountShell = async ({ title, children }: { title: string; children: Reac
           {children}
         </div>
       </main>
+      <OperatorLinks className="justify-center px-5 pb-4" />
     </div>
   );
 };

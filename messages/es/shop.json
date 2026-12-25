@@ -58,7 +58,7 @@
     "openingSoonText": "Todavía estamos llenando las estanterías. Vuelva dentro de poco para echar un vistazo.",
     "report": "Denunciar esta tienda",
     "closed": "Cerrada por ahora",
-    "closedText": "Esta tienda no está abierta en este momento. Si está esperando un pedido, responda al correo del pedido para contactar con la tienda."
+    "closedText": "Esta tienda no está abierta en este momento. Si está esperando un pedido, el enlace del correo de su pedido sigue funcionando."
   },
   "states": {
     "missingTitle": "No encontramos esa página",

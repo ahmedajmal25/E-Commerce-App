@@ -9,6 +9,7 @@ import { buttonStyles } from "@/components/form/buttonStyles";
 import FormError from "@/components/form/FormError";
 import { useSubmit } from "@/components/form/useSubmit";
 import { DeliveryEstimate } from "@/components/store/DeliveryCost";
+import GuaranteeNotice from "@/components/store/GuaranteeNotice";
 import Message, { Loading } from "@/components/store/Message";
 import Price from "@/components/store/Price";
 import { useStore } from "@/components/store/StoreProvider";
@@ -130,6 +131,8 @@ const Checkout = ({ cart }: { cart: Cart }) => {
             onCountryChange={setCountry}
           />
           <PaymentChoice methods={shop.payment_methods} value={method} pickup={pickup} onChange={setMethod} />
+          {/* Has to be in plain sight before the order button, not behind a link. */}
+          {shop.eu_guarantee && <GuaranteeNotice />}
         </form>
 
         <aside aria-label={t("titles.order")} className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">

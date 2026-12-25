@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 interface Store {
   shop: Shop;
+  closed: boolean;
   /** undefined while we're still finding out. */
   user: User | null | undefined;
   cart: Cart | undefined;
@@ -32,7 +33,14 @@ export function useStore() {
   return store;
 }
 
-const StoreProvider = ({ shop, children }: { shop: Shop; children: React.ReactNode }) => {
+interface Props {
+  shop: Shop;
+  /** Suspended or unpublished: only past orders are shown. */
+  closed?: boolean;
+  children: React.ReactNode;
+}
+
+const StoreProvider = ({ shop, closed = false, children }: Props) => {
   const [user, setUser] = useState<User | null>();
   const [cart, setCart] = useState<Cart>();
   const [wishlist, setWishlist] = useState<Product[]>();
@@ -44,8 +52,9 @@ const StoreProvider = ({ shop, children }: { shop: Shop; children: React.ReactNo
       // First on its own: it hands us the cookie that every other request needs.
       const { user } = await api<{ user: User | null }>("auth/me");
       const [cart, wishlist] = await Promise.all([
-        api<Cart>("cart"),
-        user ? api<Product[]>("wishlist") : [],
+        // A closed shop has neither.
+        closed ? undefined : api<Cart>("cart"),
+        user && !closed ? api<Product[]>("wishlist") : [],
       ]);
       setUser(user);
       setCart(cart);
@@ -54,7 +63,7 @@ const StoreProvider = ({ shop, children }: { shop: Shop; children: React.ReactNo
     } catch {
       setLoadError(true);
     }
-  }, []);
+  }, [closed]);
 
   useEffect(() => {
     reload();
@@ -63,6 +72,7 @@ const StoreProvider = ({ shop, children }: { shop: Shop; children: React.ReactNo
   const store = useMemo<Store>(
     () => ({
       shop,
+      closed,
       user,
       cart,
       wishlist,
@@ -90,7 +100,7 @@ const StoreProvider = ({ shop, children }: { shop: Shop; children: React.ReactNo
         await reload();
       },
     }),
-    [shop, user, cart, wishlist, loadError, cartOpen, reload]
+    [shop, closed, user, cart, wishlist, loadError, cartOpen, reload]
   );
 
   return <StoreContext value={store}>{children}</StoreContext>;

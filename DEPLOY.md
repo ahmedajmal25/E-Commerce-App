@@ -145,13 +145,9 @@ Try this once before you need it.
   with a suspension and the log are a starting point, not legal advice, and their
   wording has not been checked against the official text.
 - Name a contact address for authorities and users.
+- Set `OPERATOR_NAME`, `OPERATOR_ADDRESS` and `OPERATOR_EMAIL` in `.env`, and have
+  ShopMind's imprint, terms and privacy page checked.
 - Sign data processing agreements with your hosting and email providers.
-
-## Known gap
-
-While a shop is suspended, all its pages show "Closed for now", including
-customers' order pages and the withdrawal form. The data is kept; the pages
-need to stay reachable before you rely on suspensions with real orders.
 
 ## Not tested
 

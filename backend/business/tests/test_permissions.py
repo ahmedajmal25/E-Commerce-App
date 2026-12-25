@@ -55,6 +55,7 @@ ALLOWED = {
     "manage/stock/settings": {"get": HELPER, "patch": MANAGER},
     "manage/reports": {"get": MANAGER},
     "manage/reports/<str:section>/csv": {"get": MANAGER},
+    "manage/cross-border": {"get": MANAGER},
     "manage/seller": {"get": MANAGER, "patch": MANAGER},
     "manage/orders/<str:number>/aftersales": {"get": HELPER},
     "manage/orders/<str:number>/refund": {"post": MANAGER},

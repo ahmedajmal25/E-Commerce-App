@@ -2,6 +2,7 @@ from django.utils.translation import gettext as _
 
 from rest_framework import serializers
 
+from aftersales.seller import sells_in_eu
 from .models import AUTO_SKU, Category, Order, OrderItem, Product, Review, Shop, StockAlert
 from .unit_price import content_text
 
@@ -13,6 +14,7 @@ def shown_sku(sku):
 
 class ShopSerializer(serializers.ModelSerializer):
     logo = serializers.SerializerMethodField()
+    eu_guarantee = serializers.SerializerMethodField()
 
     class Meta:
         model = Shop
@@ -22,8 +24,11 @@ class ShopSerializer(serializers.ModelSerializer):
             "reduced_tax_rate", "small_business",
             "prices_include_tax", "shipping_fee", "free_shipping_over", "payment_methods",
             "language", "country", "ships_to", "shipping_fee_abroad", "offers_pickup",
-            "pickup_address", "delivery_days_min", "delivery_days_max",
+            "pickup_address", "delivery_days_min", "delivery_days_max", "eu_guarantee",
         ]
+
+    def get_eu_guarantee(self, shop):
+        return sells_in_eu(shop)
 
     def get_logo(self, shop):
         return shop.logo.url if shop.logo else ""

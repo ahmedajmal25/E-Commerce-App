@@ -59,3 +59,8 @@ def seller_warnings(shop):
             message = _("Prices for consumers in the EU have to include VAT. Yours don't yet.")
             found.append({"code": "prices_without_vat", "message": message})
     return found
+
+
+def sells_in_eu(shop):
+    """Then the EU notice on the legal guarantee has to be shown."""
+    return bool(EU & set(shop.ships_to))

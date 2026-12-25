@@ -19,7 +19,8 @@
       "terms": "Condiciones generales",
       "privacy": "Privacidad",
       "withdrawal": "Derecho de desistimiento",
-      "delivery": "Envío y pago"
+      "delivery": "Envío y pago",
+      "guarantee": "Garantía legal"
     }
   },
   "order": {
@@ -122,5 +123,86 @@
     "exportText": "Un ZIP con las facturas y rectificativas de un mes y una tabla del IVA.",
     "month": "Mes",
     "download": "Descargar"
+  },
+  "guarantee": {
+    "alt": "Aviso de la UE: garantía legal mínima de dos años para los bienes. Si algo está defectuoso o no es como se describe, el vendedor debe repararlo o sustituirlo gratis, o en algunos casos rebajar el precio o reembolsar. Avise cuanto antes y aporte el justificante de compra.",
+    "fullSize": "Ver a tamaño completo",
+    "yourEurope": "Sus derechos en Your Europe"
+  },
+  "operator": {
+    "common": {
+      "imprint": "Aviso legal",
+      "terms": "Condiciones de uso",
+      "privacy": "Política de privacidad",
+      "draft": "Esto es una plantilla. Aún faltan los datos del titular. Haga revisar el texto antes de fiarse de él.",
+      "blankName": "[Nombre del titular]",
+      "blankAddress": "[Calle, código postal, localidad, país]",
+      "blankEmail": "[Correo de contacto]",
+      "vatId": "NIF-IVA"
+    },
+    "imprint": {
+      "who": {
+        "h": "Titular del servicio",
+        "p": "<name></name>\n<address></address>"
+      },
+      "contact": {
+        "h": "Contacto",
+        "p": "Correo: <email></email>"
+      }
+    },
+    "terms": {
+      "service": {
+        "h": "El servicio",
+        "p": "{product} es un programa para llevar una tienda en línea. Lo ofrece <name></name>, <address></address>."
+      },
+      "price": {
+        "h": "Precio y cancelación",
+        "p": "La tienda es gratis durante {days} días y después cuesta {price} al mes. Puede cancelar cuando quiera; la tienda sigue abierta hasta el final del periodo pagado."
+      },
+      "duties": {
+        "h": "Su responsabilidad",
+        "p": "Usted es el vendedor en su tienda. Responde de sus productos, precios, impuestos, textos legales y clientes. Las plantillas del programa son un punto de partida, no asesoramiento legal ni fiscal."
+      },
+      "rules": {
+        "h": "Lo que no está permitido",
+        "p": "No se admiten productos o contenidos ilícitos, engaños ni abusos del servicio. Podemos suspender una tienda que incumpla estas normas; explicamos el motivo al propietario, que puede oponerse respondiendo. Los clientes conservan el acceso a sus pedidos."
+      },
+      "liability": {
+        "h": "Responsabilidad y cambios",
+        "p": "Respondemos según la ley. Avisamos por correo antes de que cambien estas condiciones. Se aplica el derecho del país del proveedor, sin privar a los consumidores de sus derechos."
+      }
+    },
+    "privacy": {
+      "who": {
+        "h": "Responsable",
+        "p": "<name></name>, <address></address>, <email></email>."
+      },
+      "data": {
+        "h": "Qué datos tratamos y para qué",
+        "p": "Su cuenta (nombre, correo, contraseña cifrada) y los datos de su tienda, para prestar el servicio (art. 6.1.b del RGPD). Registros técnicos por seguridad (f). Las facturas durante el plazo que exige la ley fiscal."
+      },
+      "customers": {
+        "h": "Clientes de las tiendas",
+        "p": "Tratamos sus pedidos por cuenta de la tienda, que es la responsable. Consulte su política de privacidad."
+      },
+      "cookies": {
+        "h": "Cookies",
+        "p": "Solo las cookies necesarias: inicio de sesión, protección contra peticiones falsificadas, idioma elegido y vista previa de la tienda. Sin publicidad ni seguimiento."
+      },
+      "others": {
+        "h": "Destinatarios",
+        "p": "Nuestros proveedores de alojamiento y correo, y Stripe para pagos y suscripciones. Si los datos salen de la UE, se protegen con las garantías que exige el RGPD."
+      },
+      "rights": {
+        "h": "Sus derechos",
+        "p": "Puede pedir acceso, rectificación, supresión, limitación o una copia de sus datos, oponerse y reclamar ante una autoridad de control. Escriba a <email></email>."
+      }
+    }
+  },
+  "crossBorder": {
+    "nearTitle": "Las ventas a otros países de la UE se acercan a {limit}",
+    "overTitle": "Las ventas a otros países de la UE han superado {limit}",
+    "near": "En {year} ha vendido {amount} (sin IVA) a consumidores de otros países de la UE. Por encima de {limit} al año se aplica el IVA del país del cliente, no el suyo. Consulte ya a un asesor fiscal, también sobre la «ventanilla única» (OSS).",
+    "over": "En {year} vendió {amount} (sin IVA) a consumidores de otros países de la UE. Ahora se aplica el IVA del país del cliente, pero su tienda sigue cobrando el suyo. Consulte a un asesor fiscal, también sobre la «ventanilla única» (OSS)."
   }
 }

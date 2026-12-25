@@ -64,6 +64,11 @@ services:
       args:
         ROOT_DOMAIN: ${DOMAIN}
     restart: unless-stopped
+    environment:
+      OPERATOR_NAME: ${OPERATOR_NAME:-}
+      OPERATOR_ADDRESS: ${OPERATOR_ADDRESS:-}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:-}
+      OPERATOR_VAT_ID: ${OPERATOR_VAT_ID:-}
     depends_on:
       - api
 

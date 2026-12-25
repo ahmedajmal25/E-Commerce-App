@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from business.access import Role, require
 from store.manage_views import OwnerView
 
-from . import documents, export, legal, refunds, returns
+from . import cross_border, documents, export, legal, refunds, returns
 from .models import LegalPage, ReturnRequest, Seller
 from .seller import missing_details, seller_of, seller_warnings
 from .serializers import (
@@ -23,6 +23,13 @@ from .serializers import (
     order_summary,
 )
 from .views import pdf_response
+
+
+class CrossBorderView(OwnerView):
+    open_to = Role.MANAGER
+
+    def get(self, request):
+        return Response({"warning": cross_border.warning(self.shop)})
 
 
 class SellerView(OwnerView):

@@ -38,6 +38,8 @@ export interface Shop {
   currency: string;
   tax_rate: string;
   reduced_tax_rate: string;
+  /** Delivers to the EU, so shows its notice on the legal guarantee. */
+  eu_guarantee: boolean;
   /** Charges no VAT, as small businesses may. */
   small_business: boolean;
   prices_include_tax: boolean;
@@ -69,6 +71,8 @@ export interface ClosedShop {
   accent: string;
   theme: Theme;
   language: Language;
+  /** Set once someone has ordered, who must still reach that order. */
+  service: Shop | null;
 }
 
 export interface Category {
