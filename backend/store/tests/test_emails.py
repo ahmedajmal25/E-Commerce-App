@@ -6,6 +6,7 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core import mail
 from django.test import override_settings
 
+from accounts.models import User
 from store.models import Order
 
 from .base import ADDRESS, StoreTestCase
@@ -107,3 +108,80 @@ class OrderEmailTests(StoreTestCase):
         ):
             _, response = self.buy()
         self.assertEqual((response.status_code, Order.objects.get().status), (200, "paid"))
+
+
+class ConfirmEmailTests(StoreTestCase):
+    def register(self, client):
+        data = {"email": "new@example.test", "password": "long-enough-42", "first_name": "New"}
+        return client.post("/api/auth/register", data, format="json")
+
+    def token(self):
+        return re.search(r"/confirm-email#(\S+)", mail.outbox[-1].body)[1]
+
+    def confirm(self, token):
+        # Another browser: the link is often opened on a phone.
+        return self.new_client().post("/api/auth/email/confirm", {"token": token}, format="json")
+
+    def confirmed(self, client):
+        return client.get("/api/auth/me").json()["user"]["email_confirmed"]
+
+    def test_link_confirms_even_twice(self):
+        self.assertFalse(self.register(self.client).json()["user"]["email_confirmed"])
+        self.assertEqual(mail.outbox[-1].to, ["new@example.test"])
+        self.assertIn("http://test.localhost", mail.outbox[-1].body)
+        for _ in range(2):
+            self.assertEqual(self.confirm(self.token()).status_code, 200)
+        self.assertTrue(self.confirmed(self.client))
+
+    def test_expired_forged_and_outdated_links_do_nothing(self):
+        self.register(self.client)
+        token = self.token()
+        self.assertEqual(self.confirm(token[:-2] + "xx").status_code, 400)
+        with patch("django.core.signing.time.time", return_value=datetime.now().timestamp() + 8 * 86400):
+            self.assertEqual(self.confirm(token).status_code, 400)
+        User.objects.filter(email="new@example.test").update(email="moved@example.test")
+        self.assertEqual(self.confirm(token).status_code, 400)
+        self.assertFalse(self.confirmed(self.client))
+
+    @override_settings(DEMO_EMAILS=False)
+    def test_sending_again(self):
+        self.assertEqual(self.client.post("/api/auth/email/send").status_code, 403)
+        self.register(self.client)
+        answer = self.client.post("/api/auth/email/send")
+        self.assertEqual((answer.json(), len(mail.outbox)), ({"sent": True}, 2))
+        self.confirm(self.token())
+        self.assertEqual(self.client.post("/api/auth/email/send").json(), {"sent": False})
+        self.assertEqual(len(mail.outbox), 2)
+
+    @override_settings(DEMO_EMAILS=True)
+    def test_only_development_shows_the_link(self):
+        self.register(self.client)
+        self.assertIn("/confirm-email#", self.client.post("/api/auth/email/send").json()["demo_link"])
+
+    def test_sign_up_survives_a_mail_failure(self):
+        with patch("store.emails.EmailMessage.send", side_effect=OSError):
+            self.assertEqual(self.register(self.client).status_code, 201)
+            self.assertEqual(self.client.post("/api/auth/email/send").status_code, 503)
+
+    def test_a_password_reset_confirms_too(self):
+        User.objects.filter(pk=self.user.pk).update(email_confirmed_at=None)
+        self.client.post("/api/auth/password-reset", {"email": self.user.email}, format="json")
+        uid, token = re.search(r"/reset-password#([^/\s]+)/(\S+)", mail.outbox[-1].body).groups()
+        data = {"uid": uid, "token": token, "password": NEW}
+        self.client.post("/api/auth/password-reset/confirm", data, format="json")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.email_confirmed_at)
+
+    def test_a_shop_opens_only_after_its_owner_confirmed(self):
+        self.set_shop(owner=self.user, is_published=False)
+        User.objects.filter(pk=self.user.pk).update(email_confirmed_at=None)
+        owner = self.new_client(shop="")
+        owner.force_login(User.objects.get(pk=self.user.pk))
+
+        def publish(value=True):
+            return owner.post("/api/manage/shop/publish", {"published": value}, format="json")
+
+        self.assertEqual(publish().status_code, 400)
+        self.assertEqual(publish(False).status_code, 200)
+        User.objects.get(pk=self.user.pk).confirm_email()
+        self.assertTrue(publish().json()["is_published"])

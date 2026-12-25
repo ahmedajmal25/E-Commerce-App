@@ -136,6 +136,7 @@ export interface User {
   last_name: string;
   display_name: string;
   has_shop: boolean;
+  email_confirmed: boolean;
 }
 
 export interface CartLine {

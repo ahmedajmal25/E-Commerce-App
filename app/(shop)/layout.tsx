@@ -13,7 +13,7 @@ import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 
-const KEPT = /^\/(orders|legal|withdraw|profile(\/details)?$|login|forgot-password|reset-password)(\/|$)/;
+const KEPT = /^\/(orders|legal|withdraw|profile(\/details)?$|login|forgot-password|reset-password|confirm-email)(\/|$)/;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [shop, incoming] = await Promise.all([getShop(), headers()]);

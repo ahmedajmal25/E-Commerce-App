@@ -65,5 +65,6 @@ def accept(token, user):
     member, _created = StaffMember.objects.update_or_create(
         shop=invitation.shop, user=user, defaults={"role": invitation.role}
     )
+    user.confirm_email()  # The invitation was sent there.
     invitation.delete()
     return member

@@ -9,6 +9,7 @@ import { useLoad } from "@/lib/platform/useLoad";
 import type { Page } from "@/lib/types";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import EmailReminder from "../account/EmailReminder";
 import ProductForm from "../products/ProductForm";
 import { useShop } from "../ShopContext";
 import StripeConnect from "../StripeConnect";
@@ -129,6 +130,7 @@ const OpenStep = () => {
       )}
 
       {!canPay && <Notice tone="warning" title={t("nobody")}>{t("nobodyText")}</Notice>}
+      <EmailReminder />
       {form.error && <Notice tone="error">{form.error}</Notice>}
       <div className="flex flex-wrap gap-3">
         <Button className="min-h-13 px-6 text-lg" disabled={!count} busy={form.busy} onClick={() => publish()}>

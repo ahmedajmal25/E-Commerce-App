@@ -216,5 +216,20 @@
     "text": "Se eliminan su cuenta, sus opiniones y sus artículos guardados. Las tiendas conservan sus pedidos, como exige la normativa fiscal.",
     "password": "Su contraseña",
     "delete": "Eliminar mi cuenta"
+  },
+  "confirmEmail": {
+    "title": "Confirme su correo electrónico",
+    "ownerText": "Hemos enviado un enlace a {email}. Su tienda podrá abrir cuando lo haya usado.",
+    "shopperText": "Hemos enviado un enlace a {email}. Ábralo para confirmar que esta dirección es suya.",
+    "send": "Enviar el enlace de nuevo",
+    "sent": "Enviado. Puede tardar unos minutos; mire también en la carpeta de spam.",
+    "demo": "Modo de prueba: no se envía ningún correo.",
+    "open": "Abrir el enlace",
+    "pageTitle": "Confirmar su correo",
+    "pageText": "Un clic y sabremos que esta dirección es suya.",
+    "confirm": "Confirmar correo",
+    "done": "Su correo electrónico está confirmado",
+    "incomplete": "Este enlace está incompleto. Ábralo de nuevo desde el correo.",
+    "continue": "Continuar a su tienda"
   }
 }

@@ -216,5 +216,20 @@
     "text": "Your account, reviews and saved items are removed. Shops keep the orders you placed, as tax law requires.",
     "password": "Your password",
     "delete": "Delete my account"
+  },
+  "confirmEmail": {
+    "title": "Confirm your email address",
+    "ownerText": "We sent a link to {email}. Your shop can open once you’ve used it.",
+    "shopperText": "We sent a link to {email}. Please open it, so that we know the address is yours.",
+    "send": "Send the link again",
+    "sent": "Sent. It can take a few minutes; look in the spam folder too.",
+    "demo": "Test mode: no email is sent.",
+    "open": "Open the link",
+    "pageTitle": "Confirm your email",
+    "pageText": "One click, and we know that this address is yours.",
+    "confirm": "Confirm email",
+    "done": "Your email is confirmed",
+    "incomplete": "This link is incomplete. Open it from the email again.",
+    "continue": "Continue to your shop"
   }
 }

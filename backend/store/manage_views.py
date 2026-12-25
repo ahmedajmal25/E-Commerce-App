@@ -169,6 +169,15 @@ class PublishView(OwnerView):
             require(self.role, Role.OWNER, texts.OWNER_ONLY_CLOSING)
         if publish and not self.shop.products.filter(is_active=True).exists():
             raise ValidationError({"detail": _("Add at least one product before you open.")})
+        owner = self.shop.owner
+        if publish and owner and not owner.email_confirmed_at:
+            raise ValidationError(
+                {
+                    "detail": _("Confirm your email address before you open.")
+                    if owner == request.user
+                    else _("The owner has to confirm their email address before the shop can open.")
+                }
+            )
         self.shop.is_published = publish
         self.shop.save(update_fields=["is_published"])
         warnings = seller_warnings(self.shop) if publish else []

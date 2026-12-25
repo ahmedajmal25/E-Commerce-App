@@ -1,6 +1,7 @@
 import hashlib
 import logging
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.utils.decorators import method_decorator
@@ -12,11 +13,12 @@ from rest_framework.throttling import ScopedRateThrottle, SimpleRateThrottle
 from rest_framework.views import APIView
 
 from store.cart import find_cart, merge_guest_cart
-from store.emails import send_password_reset
+from store.emails import quietly, send_confirmation, send_password_reset
 from store.shop import find_shop
 
 from .models import User
 from .serializers import (
+    ConfirmEmailSerializer,
     LoginSerializer,
     NewPasswordSerializer,
     PasswordResetSerializer,
@@ -83,6 +85,7 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         sign_in(request, user)
+        quietly(send_confirmation, find_shop(request), user)  # They can ask for it again.
         return Response({"user": UserSerializer(user).data}, status=status.HTTP_201_CREATED)
 
 
@@ -137,7 +140,44 @@ class NewPasswordView(APIView):
         user = serializer.validated_data["user"]
         user.set_password(serializer.validated_data["password"])
         user.save(update_fields=["password"])
+        user.confirm_email()  # The link was sent there.
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SendConfirmationView(APIView):
+    """Sends the link again."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "confirm_email"
+
+    def post(self, request):
+        if request.user.email_confirmed_at:
+            return Response({"sent": False})
+        try:
+            link = send_confirmation(find_shop(request), request.user)
+        except OSError:  # Includes every SMTP error.
+            logger.exception("Could not send a confirmation email")
+            return Response(
+                {"detail": _("We couldn't send the email. Please try again later.")},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        # In development the email is only printed, so the page offers the link.
+        return Response({"sent": True, **({"demo_link": link} if settings.DEMO_EMAILS else {})})
+
+
+class ConfirmEmailView(APIView):
+    """Works in any browser, signed in or not."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = ConfirmEmailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        user.confirm_email()
+        return Response({"email": user.email})
 
 
 class LogoutView(APIView):
