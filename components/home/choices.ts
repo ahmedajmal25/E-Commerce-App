@@ -12,13 +12,19 @@ export function pickDisplay(products: Product[], size: number) {
   ).slice(0, size);
 }
 
-/** Hands out products once each, so a small shop doesn't look like it repeats itself,
-    and only in whole rows. What's left over stays available for the next list. */
-export function onceEach(shown: Product[], row = 1) {
+/** How many of these fill whole rows of the grid: of six, or of four when there aren't six. */
+export function inWholeRows(count: number) {
+  const row = count < 6 ? 4 : 6;
+  return count - (count % row);
+}
+
+/** Hands out products once each, so a small shop doesn't look like it repeats itself.
+    With `whole`, only as many as it allows; what's left over stays available for the next list. */
+export function onceEach(shown: Product[], whole = (count: number) => count) {
   const ids = new Set(shown.map(({ id }) => id));
   return (products: Product[], limit: number) => {
     const rest = products.filter(({ id }, index) => !ids.has(id) && products.findIndex((other) => other.id === id) === index);
-    const count = Math.min(rest.length - (rest.length % row), limit);
+    const count = Math.min(whole(rest.length), limit);
     return rest.slice(0, count).map((product) => {
       ids.add(product.id);
       return product;

@@ -3,12 +3,12 @@ import ProductSection, { SectionTitle } from "@/components/catalogue/ProductSect
 import { getCategories, getProducts } from "@/lib/api";
 import type { Shop } from "@/lib/types";
 import { getTranslations } from "next-intl/server";
-import { onceEach, pickDisplay } from "./choices";
+import { inWholeRows, onceEach, pickDisplay } from "./choices";
 import Directory from "./Directory";
 import Hero, { HERO_SIZE } from "./Hero";
 import ShopFacts from "./ShopFacts";
 
-const ROW = 4;
+const ROW = 6;
 const CATEGORIES = 6;
 
 const ShelfHome = async ({ shop }: { shop: Shop }) => {
@@ -16,11 +16,11 @@ const ShelfHome = async ({ shop }: { shop: Shop }) => {
     getTranslations("shop"),
     getCategories(),
     getProducts({ featured: "true", page_size: HERO_SIZE + 2 * ROW }),
-    getProducts({ on_sale: "true", in_stock: "true", page_size: HERO_SIZE + 3 * ROW }),
+    getProducts({ on_sale: "true", in_stock: "true", page_size: HERO_SIZE + 2 * ROW }),
     getProducts({ page_size: 48 }), // Enough for a photo of most categories.
   ]);
   const inHero = pickDisplay([...featured.results, ...newest.results], HERO_SIZE);
-  const unseen = onceEach(inHero, ROW);
+  const unseen = onceEach(inHero, inWholeRows);
   const picks = unseen(featured.results, 2 * ROW);
   const onSale = unseen(sale.results, ROW);
   const others = unseen(newest.results, 2 * ROW);

@@ -1,5 +1,6 @@
 import { listingHref } from "@/components/catalogue/listing";
 import ProductSection from "@/components/catalogue/ProductSection";
+import { inWholeRows } from "@/components/home/choices";
 import { PRODUCT_LAYOUTS } from "@/components/product/layouts";
 import ProductData from "@/components/product/ProductData";
 import Reviews from "@/components/product/Reviews";
@@ -64,12 +65,12 @@ const ProductPage = async ({ params }: Props) => {
 const Related = async ({ title, category, exclude }: { title: string; category: string; exclude: string }) => {
   const [t, { results }] = await Promise.all([
     getTranslations("shop.product"),
-    getProducts({ category, exclude, page_size: 4 }),
+    getProducts({ category, exclude, page_size: 6 }),
   ]);
   return (
     <ProductSection
       title={title}
-      products={results}
+      products={results.slice(0, inWholeRows(results.length) || results.length)}
       more={{ href: listingHref({ category }), label: t("seeThemAll") }}
     />
   );

@@ -21,8 +21,9 @@ const ProductGrid = ({ products, className, eager = 0, section, action }: Props)
     className={cn(
       "gap-x-3 gap-y-8 sm:gap-x-4 lg:gap-x-5 lg:gap-y-10",
       section === "row" ? "scroller md:mx-0 md:grid md:px-0" : "grid grid-cols-2",
-      // Sections come in fours, so they skip the step in between.
-      section ? "md:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-4",
+      // Sections come in sixes or fours, and only get columns that those fill.
+      !section ? "sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+        : products.length % 6 ? "md:grid-cols-4" : "md:grid-cols-3 min-[70rem]:grid-cols-6",
       className
     )}
   >
