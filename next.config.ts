@@ -14,6 +14,8 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Dockerfile asks for a copy that runs without node_modules.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

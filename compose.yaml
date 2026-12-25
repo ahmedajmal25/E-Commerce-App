@@ -39,11 +39,13 @@ services:
       interval: 5s
       retries: 20
 
-  # Brings the database up to date, then exits.
+  # Brings the database up to date, then exits. Also hands the folder for photos to
+  # the app's user, because Docker may create it for root; only root can do that.
   migrate:
     <<: *api
     restart: "no"
-    command: sh -c "python manage.py migrate --noinput && python manage.py createcachetable"
+    user: root
+    command: sh -c "chown app media && python manage.py migrate --noinput && python manage.py createcachetable"
     depends_on:
       db:
         condition: service_healthy
@@ -56,6 +58,7 @@ services:
 
   jobs:
     <<: *api
+    init: true # Stops at once when asked to.
     command: sh -c "while true; do python manage.py run_jobs || true; sleep 300; done"
 
   web:
@@ -90,6 +93,8 @@ services:
 
   backup:
     image: postgres:17-alpine
+    init: true
+    stop_signal: SIGTERM # This image asks for another one, which the loop ignores.
     restart: unless-stopped
     environment:
       PGHOST: db
@@ -97,11 +102,11 @@ services:
       PGDATABASE: shopmind
       PGPASSWORD: ${POSTGRES_PASSWORD}
       BACKUP_DIR: /backups
-      MEDIA_DIR: /media
+      MEDIA_DIR: /srv/media
     volumes:
       - ./scripts:/scripts:ro
       - ./backups:/backups
-      - media:/media
+      - media:/srv/media
     command: sh -c "while true; do sh /scripts/backup.sh || echo 'Backup failed'; sleep 86400; done"
     depends_on:
       db:
