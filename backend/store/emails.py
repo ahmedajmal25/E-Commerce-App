@@ -1,11 +1,16 @@
 import logging
 from email.utils import formataddr, parseaddr
+from functools import wraps
 
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import EmailMessage
+from django.utils import translation
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from django.utils.translation import gettext as _
+
+from .formats import country_text, day_text, money_text
 
 logger = logging.getLogger(__name__)
 
@@ -19,16 +24,34 @@ def quietly(send, *args):
         logger.exception("Could not send an email (%s)", send.__name__)
 
 
-def send(to, subject, body, shop=None):
+def written_in(find_language):
+    """Write the email in its reader's language, whoever caused it to be sent."""
+
+    def decorate(function):
+        @wraps(function)
+        def wrapper(subject):
+            with translation.override(find_language(subject)):
+                return function(subject)
+
+        return wrapper
+
+    return decorate
+
+
+def send(to, subject, paragraphs, shop=None):
     """Send as the shop, or as the platform when there is no shop."""
     name = shop.name if shop else settings.PLATFORM_NAME
     EmailMessage(
         subject=" ".join(subject.split()),  # Names could contain line breaks.
-        body=f"{body.strip()}\n\n{name}\n",
+        body="\n\n".join([*filter(None, paragraphs), name]) + "\n",
         from_email=formataddr((" ".join(name.split()), parseaddr(settings.DEFAULT_FROM_EMAIL)[1])),
         to=[to],
         reply_to=[shop.contact_email] if shop and shop.contact_email else None,
     ).send()
+
+
+def greeting(name):
+    return _("Hi %(name)s,") % {"name": name}
 
 
 def send_password_reset(shop, user):
@@ -36,135 +59,160 @@ def send_password_reset(shop, user):
     token = default_token_generator.make_token(user)
     # After a "#", so the token never reaches server logs or other websites.
     link = f"{shop.url if shop else settings.FRONTEND_URL}/reset-password#{uid}/{token}"
+    name = shop.name if shop else settings.PLATFORM_NAME
     send(
         user.email,
-        f"Reset your {shop.name if shop else settings.PLATFORM_NAME} password",
-        f"""Hi {user.display_name},
-
-Use this link to choose a new password. It works once, for one hour:
-
-{link}
-
-If you didn't ask for this, you can ignore this email. Your password stays the same.""",
+        _("Reset your %(shop)s password") % {"shop": name},
+        [
+            greeting(user.display_name),
+            _("Use this link to choose a new password. It works once, for one hour:"),
+            link,
+            _("If you didn't ask for this, you can ignore this email. Your password stays the same."),
+        ],
         shop,
     )
 
 
 def summary(order):
     def line(label, amount):
-        return f"{label}: {amount} {order.currency}"
+        return f"{label}: {money_text(amount, order.currency)}"
 
     lines = [line(f"{item.quantity} x {item.name}", item.subtotal) for item in order.items.all()]
-    lines += ["", line("Subtotal", order.subtotal)]
+    lines += ["", line(_("Subtotal"), order.subtotal)]
     if order.discount:
-        lines.append(line("Discount", -order.discount))
-    lines.append(line("Shipping", order.shipping))
+        lines.append(line(_("Discount"), -order.discount))
+    if not order.pickup:
+        lines.append(line(_("Shipping"), order.shipping))
     if not order.tax_included:
-        lines.append(line("Tax", order.tax))
-    lines.append(line("Total", order.total))
+        lines.append(line(_("Tax"), order.tax))
+    lines.append(line(_("Total"), order.total))
     if order.tax_included and order.tax:
-        lines.append(line("Includes tax of", order.tax))
+        lines.append(line(_("Includes tax of"), order.tax))
     return "\n".join(lines)
 
 
-def address(order):
+def destination(order):
+    if order.pickup:
+        return "\n".join([_("Pickup at:"), order.shop.pickup_address])
+    town = f"{order.postal_code} {order.city}"
     return "\n".join(
-        [order.full_name, order.address, f"{order.postal_code} {order.city}", order.country]
+        [_("Delivery address:"), order.full_name, order.address, town, country_text(order.country)]
     )
 
 
 def order_link(order):
-    return f"{order.shop.url}/orders/{order.number}#{order.access_key}"
+    link = f"{order.shop.url}/orders/{order.number}#{order.access_key}"
+    return _("See your order: %(link)s") % {"link": link}
 
 
+@written_in(lambda order: order.language)
 def send_order_confirmation(order):
-    paid = order.payment_method == order.Payment.CARD
+    if order.payment_method == order.Payment.CARD:
+        payment = _("Thank you! We've received your payment.")
+    elif order.pickup:
+        payment = _("Thank you! You pay when you collect your order.")
+    else:
+        payment = _("Thank you! You pay when your order is delivered.")
     send(
         order.email,
-        f"Your {order.shop.name} order {order.number}",
-        f"""Hi {order.full_name},
-
-Thank you! {"We've received your payment." if paid else "You pay when your order is delivered."}
-
-{summary(order)}
-
-Delivery address:
-{address(order)}
-
-See your order: {order_link(order)}""",
+        _("Your %(shop)s order %(number)s") % {"shop": order.shop.name, "number": order.number},
+        [
+            greeting(order.full_name),
+            payment,
+            summary(order),
+            destination(order),
+            order.pickup and _("We'll email you when it's ready to collect."),
+            order_link(order),
+        ],
         order.shop,
     )
 
 
+@written_in(lambda order: order.shop.language)
 def send_new_order(order):
     shop = order.shop
     to = shop.contact_email or (shop.owner.email if shop.owner else "")
     if to:
+        link = f"{settings.FRONTEND_URL}/dashboard/orders/{order.number}"
+        placed = _("%(name)s placed an order. Payment: %(method)s.") % {
+            "name": order.full_name,
+            "method": order.payment_label,
+        }
         send(
             to,
-            f"New order {order.number}: {order.total} {order.currency}",
-            f"""{order.full_name} placed an order ({order.get_payment_method_display().lower()}).
-
-{summary(order)}
-
-Ship to:
-{address(order)}
-{f"{chr(10)}Note: {order.note}{chr(10)}" if order.note else ""}
-Open it: {settings.FRONTEND_URL}/dashboard/orders/{order.number}""",
+            _("New order %(number)s: %(total)s")
+            % {"number": order.number, "total": money_text(order.total, order.currency)},
+            [
+                placed,
+                summary(order),
+                destination(order),
+                order.note and _("Note: %(note)s") % {"note": order.note},
+                _("Open it: %(link)s") % {"link": link},
+            ],
         )
 
 
+@written_in(lambda order: order.language)
 def send_shipped(order):
-    tracking = "\n".join(
-        filter(None, [order.tracking_number and f"Tracking: {order.tracking_number}", order.tracking_url])
-    )
-    send(
-        order.email,
-        f"Your {order.shop.name} order is on its way",
-        f"""Hi {order.full_name},
+    names = {"shop": order.shop.name, "number": order.number}
+    if order.pickup:
+        subject = _("Your %(shop)s order is ready to collect") % names
+        news = [_("Order %(number)s is ready for you.") % names, destination(order)]
+    else:
+        tracking = [
+            order.carrier_name and _("Carrier: %(name)s") % {"name": order.carrier_name},
+            order.tracking_number
+            and _("Tracking number: %(number)s") % {"number": order.tracking_number},
+            order.tracking_link and _("Follow your parcel: %(link)s") % {"link": order.tracking_link},
+        ]
+        subject = _("Your %(shop)s order is on its way") % names
+        news = [_("We've shipped order %(number)s.") % names, "\n".join(filter(None, tracking))]
+    send(order.email, subject, [greeting(order.full_name), *news, order_link(order)], order.shop)
 
-We've shipped order {order.number}.
 
-{tracking}
-
-See your order: {order_link(order)}""",
-        order.shop,
-    )
-
-
+@written_in(lambda order: order.language)
 def send_cancelled(order):
-    refund = (
-        f"We've refunded {order.total} {order.currency}. It can take a few days to arrive."
-        if order.refunded_at
-        else "You haven't been charged."
-    )
+    if order.refunded_at:
+        refund = _("We've refunded %(total)s. It can take a few days to arrive.") % {
+            "total": money_text(order.total, order.currency)
+        }
+    else:
+        refund = _("You haven't been charged.")
     send(
         order.email,
-        f"Your {order.shop.name} order was cancelled",
-        f"Hi {order.full_name},\n\nOrder {order.number} was cancelled. {refund}",
+        _("Your %(shop)s order was cancelled") % {"shop": order.shop.name},
+        [
+            greeting(order.full_name),
+            _("Order %(number)s was cancelled.") % {"number": order.number} + " " + refund,
+        ],
         order.shop,
     )
 
 
+@written_in(lambda alert: alert.language)
 def send_back_in_stock(alert):
     product = alert.product
+    names = {"product": str(product)}
     send(
         alert.email,
-        f"{product} is back in stock",
-        f"""You asked us to tell you when {product} is available again. It is:
-
-{product.shop.url}/products/{product.slug}
-
-This is the only email we'll send about it.""",
+        _("%(product)s is back in stock") % names,
+        [
+            _("You asked us to tell you when %(product)s is available again. It is:") % names,
+            f"{product.shop.url}/products/{product.slug}",
+            _("This is the only email we'll send about it."),
+        ],
         product.shop,
     )
 
 
+@written_in(lambda shop: shop.language)
 def send_trial_ending(shop):
+    link = f"{settings.FRONTEND_URL}/dashboard/billing"
     send(
         shop.owner.email,
-        f"Your free trial ends on {shop.trial_ends_at:%d %B}",
-        f"""After that, {shop.name} stays visible but can't take orders.
-
-Subscribe to keep selling: {settings.FRONTEND_URL}/dashboard/billing""",
+        _("Your free trial ends on %(day)s") % {"day": day_text(shop.trial_ends_at)},
+        [
+            _("After that, %(shop)s stays visible but can't take orders.") % {"shop": shop.name},
+            _("Subscribe to keep selling: %(link)s") % {"link": link},
+        ],
     )

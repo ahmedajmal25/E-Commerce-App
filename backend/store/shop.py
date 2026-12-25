@@ -2,6 +2,7 @@
 
 from django.core import signing
 from django.http import Http404
+from django.utils.translation import gettext as _
 
 from .models import Shop
 
@@ -35,5 +36,5 @@ def find_shop(request):
 def get_current_shop(request):
     shop = find_shop(request)
     if shop is None or not (shop.is_published or is_previewing(request, shop)):
-        raise Http404("There is no shop at this address.")
+        raise Http404(_("There is no shop at this address."))
     return shop

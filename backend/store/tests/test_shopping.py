@@ -161,7 +161,7 @@ class ShoppingTests(StoreTestCase):
         self.product.save()
         old = self.checkout(expected_total="10.50")
         self.assertEqual((old.status_code, self.stock()), (400, 5))
-        self.assertIn("12.60 USD", old.json()["detail"])
+        self.assertIn("€12.60", old.json()["detail"])
         self.assertEqual(self.checkout(expected_total="12.60").status_code, 201)
 
     def test_enormous_orders_are_refused(self):

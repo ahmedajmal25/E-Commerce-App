@@ -14,10 +14,12 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+from django.utils.translation import gettext as _, gettext_lazy
 from rest_framework.exceptions import APIException, ValidationError
 
 from . import emails
 from .cart import check_stock
+from .formats import language, money_text
 from .models import Cart, CartItem, DiscountCode, Order, OrderItem, Product, return_stock
 from .pricing import calculate
 
@@ -33,7 +35,7 @@ Status, Payment = Order.Status, Order.Payment
 
 class PaymentUnavailable(APIException):
     status_code = 502
-    default_detail = "We couldn't reach the payment provider. Please try again."
+    default_detail = gettext_lazy("We couldn't reach the payment provider. Please try again.")
 
 
 def stripe_client():
@@ -52,12 +54,12 @@ def start_checkout(cart, user, details, method, previous_orders, expected_total=
     get to look again instead of paying something they didn't agree to.
     """
     if cart is None:
-        raise ValidationError({"detail": "Your cart is empty."})
+        raise ValidationError({"detail": _("Your cart is empty.")})
     shop = cart.shop
     if not shop.payment_methods:
-        raise ValidationError({"detail": "This shop isn't taking orders right now."})
+        raise ValidationError({"detail": _("This shop isn't taking orders right now.")})
     if method not in shop.payment_methods:
-        raise ValidationError({"detail": "This way of paying isn't available."})
+        raise ValidationError({"detail": _("This way of paying isn't available.")})
 
     for old in previous_orders.filter(shop=shop, status=Status.PENDING):
         refresh_payment(old, abandon=True)
@@ -87,7 +89,7 @@ def start_checkout(cart, user, details, method, previous_orders, expected_total=
         stripe_client().v1.checkout.sessions.expire(
             session.id, options=for_account(order.stripe_account_id)
         )
-        raise ValidationError({"detail": "This checkout was replaced by a newer one."})
+        raise ValidationError({"detail": _("This checkout was replaced by a newer one.")})
     return order, session.url
 
 
@@ -97,7 +99,7 @@ def create_order(cart, user, details, method, expected_total=None):
     shop = cart.shop
     items = list(cart.items.all())
     if not items:
-        raise ValidationError({"detail": "Your cart is empty."})
+        raise ValidationError({"detail": _("Your cart is empty.")})
 
     # Always lock in the same order, so two checkouts can't block each other.
     locked = Product.objects.select_for_update().filter(pk__in=[i.product_id for i in items])
@@ -124,19 +126,22 @@ def create_order(cart, user, details, method, expected_total=None):
         discount.used += 1
         discount.save(update_fields=["used"])
 
-    totals = calculate(shop, subtotal, discount)
+    totals = calculate(shop, subtotal, discount, details.get("country"), details.get("pickup"))
     if expected_total is not None and totals.total != expected_total:
         raise ValidationError(
             {
-                "detail": f"The total is now {totals.total} {shop.currency}. "
-                "Please check your order and try again."
+                "detail": _("The total is now %(total)s. Please check your order and try again.")
+                % {"total": money_text(totals.total, shop.currency)}
             }
         )
     if totals.total > LARGEST_ORDER:
-        raise ValidationError({"detail": "This order is too large to place online."})
+        raise ValidationError({"detail": _("This order is too large to place online.")})
     if method == Payment.CARD and 0 < totals.total < STRIPE_MINIMUM:
         raise ValidationError(
-            {"detail": f"Card payments start at {STRIPE_MINIMUM} {shop.currency}."}
+            {
+                "detail": _("Card payments start at %(amount)s.")
+                % {"amount": money_text(STRIPE_MINIMUM, shop.currency)}
+            }
         )
 
     order = Order.objects.create(
@@ -144,6 +149,7 @@ def create_order(cart, user, details, method, expected_total=None):
         user=user,
         cart=cart,
         currency=shop.currency,
+        language=language(),
         payment_method=method,
         status=Status.CONFIRMED if method == Payment.DELIVERY else Status.PENDING,
         discount_code=discount,
@@ -175,12 +181,13 @@ def create_stripe_session(order):
 
     lines = [line(item.name, item.price, item.quantity) for item in order.items.all()]
     if order.shipping:
-        lines.append(line("Shipping", order.shipping))
+        lines.append(line(_("Shipping"), order.shipping))
     if order.tax and not order.tax_included:
-        lines.append(line("Tax", order.tax))
+        lines.append(line(_("Tax"), order.tax))
 
     params = {
         "mode": "payment",
+        "locale": order.language,
         # Cards settle at once, so "completed" always means "paid".
         "payment_method_types": ["card"],
         "line_items": lines,
@@ -298,13 +305,15 @@ def cancel_unpaid(order):
 
 
 @transaction.atomic
-def ship(order, tracking_number="", tracking_url=""):
+def ship(order, carrier="", tracking_number="", tracking_url=""):
+    """Send it, or for a pickup order: have it ready to collect."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status not in {Status.PAID, Status.CONFIRMED}:
-        raise ValidationError({"detail": "Only paid or confirmed orders can be shipped."})
+        raise ValidationError({"detail": _("Only paid or confirmed orders can be shipped.")})
     order.status, order.shipped_at = Status.SHIPPED, timezone.now()
+    order.carrier = carrier
     order.tracking_number, order.tracking_url = tracking_number, tracking_url
-    order.save(update_fields=["status", "shipped_at", "tracking_number", "tracking_url"])
+    order.save(update_fields=["status", "shipped_at", "carrier", "tracking_number", "tracking_url"])
     transaction.on_commit(lambda: emails.quietly(emails.send_shipped, order))
 
 
@@ -312,7 +321,7 @@ def ship(order, tracking_number="", tracking_url=""):
 def deliver(order):
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status != Status.SHIPPED:
-        raise ValidationError({"detail": "Mark the order as shipped first."})
+        raise ValidationError({"detail": _("Mark the order as shipped first.")})
     order.status = Status.DELIVERED
     if order.payment_method == Payment.DELIVERY:
         order.paid_at = timezone.now()  # The customer paid at the door.
@@ -324,7 +333,7 @@ def cancel(order):
     """Cancel an order that hasn't shipped: refund the card and return the stock."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status not in {Status.PAID, Status.CONFIRMED}:
-        raise ValidationError({"detail": "Only orders that haven't shipped can be cancelled."})
+        raise ValidationError({"detail": _("Only orders that haven't shipped can be cancelled.")})
     if order.stripe_payment_id and not order.refunded_at:
         try:
             stripe_client().v1.refunds.create(
@@ -337,7 +346,7 @@ def cancel(order):
             if error.code != "charge_already_refunded":
                 logger.exception("Could not refund %s", order.number)
                 raise PaymentUnavailable(
-                    "Stripe couldn't refund this order, so it wasn't cancelled."
+                    _("Stripe couldn't refund this order, so it wasn't cancelled.")
                 ) from error
     if order.paid_at and not order.refunded_at:
         order.refunded_at = timezone.now()
