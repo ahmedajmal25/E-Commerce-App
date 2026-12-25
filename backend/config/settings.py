@@ -147,7 +147,8 @@ EMAIL_USE_SSL = EMAIL_PORT == 465
 EMAIL_USE_TLS = not EMAIL_USE_SSL
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "store@localhost")
-if DEBUG and not EMAIL_HOST:
+# "console" prints them too, to try a production set-up without an email provider.
+if (DEBUG and not EMAIL_HOST) or EMAIL_HOST == "console":
     # Print emails in the API's terminal instead of sending them.
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # Gets questions from shops and reports about them, and the answers to our emails.

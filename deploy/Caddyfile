@@ -1,0 +1,49 @@
+# HTTPS for the platform and every shop. A certificate is only fetched for an
+# address that exists, which Django decides.
+{
+	on_demand_tls {
+		ask http://api:8000/api/domain-check
+	}
+}
+
+(site) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+# Django's own admin and the Stripe webhook.
+https://api.{$DOMAIN} {
+	tls {
+		on_demand
+	}
+	import site
+	reverse_proxy api:8000
+}
+
+https://www.{$DOMAIN} {
+	tls {
+		on_demand
+	}
+	redir https://{$DOMAIN}{uri}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	import site
+
+	# Uploaded photos and logos.
+	handle_path /media/* {
+		root * /srv/media
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
