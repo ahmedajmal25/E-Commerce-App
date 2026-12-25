@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ManagedProduct } from "@/lib/manage-types";
 import { fullName } from "@/lib/platform/format";
 import { request } from "@/lib/platform/request";
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const DeleteProductDialog = ({ product, onClose, onDeleted }: Props) => {
+  const t = useTranslations("platform.products");
   const { say } = useToaster();
   const name = product && fullName(product);
   return (
@@ -20,12 +22,12 @@ const DeleteProductDialog = ({ product, onClose, onDeleted }: Props) => {
       open={product !== null}
       onClose={onClose}
       danger
-      title="Delete this product?"
-      description={`${name} and its reviews are gone for good. Past orders keep their details. To take it off sale for a while, hide it instead.`}
-      confirmLabel="Delete product"
+      title={t("deleteTitle")}
+      description={t("deleteText", { name: name ?? "" })}
+      confirmLabel={t("deleteConfirm")}
       onConfirm={async () => {
         await request(`manage/products/${product?.id}`, "DELETE");
-        say(`${name} deleted`);
+        say(t("deleted", { name: name ?? "" }));
         onDeleted();
       }}
     />

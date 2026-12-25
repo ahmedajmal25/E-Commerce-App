@@ -1,8 +1,9 @@
 "use client";
 
+import { useFormat } from "@/lib/platform/useFormat";
 import { useTranslations } from "next-intl";
 import type { ManagedCategory, ManagedProduct } from "@/lib/manage-types";
-import { fullName, money } from "@/lib/platform/format";
+import { fullName } from "@/lib/platform/format";
 import { download, request } from "@/lib/platform/request";
 import { useFilters } from "@/lib/platform/useFilters";
 import { useLoad } from "@/lib/platform/useLoad";
@@ -24,7 +25,8 @@ import DeleteProductDialog from "./DeleteProductDialog";
 import StockInput from "./StockInput";
 
 const ProductsPage = () => {
-  const t = useTranslations("platform.import");
+  const t = useTranslations("platform.products");
+  const ti = useTranslations("platform.import");
   const { shop } = useShop();
   const { say, sayError } = useToaster();
   const { query, status, category, page, setFilters } = useFilters();
@@ -42,7 +44,7 @@ const ProductsPage = () => {
       replace(
         await request<ManagedProduct>(`manage/products/${product.id}`, "PATCH", { is_active: !product.is_active })
       );
-      say(product.is_active ? `${fullName(product)} is hidden` : `${fullName(product)} is back in the shop`);
+      say(t(product.is_active ? "isHidden" : "isBack", { name: fullName(product) }));
     } catch (error) {
       sayError(error);
     }
@@ -52,35 +54,35 @@ const ProductsPage = () => {
 
   return (
     <>
-      <PageHeader title="Products">
-        <Link href="/dashboard/products/import" className="btn btn-primary">{t("fromList")}</Link>
-        <Link href="/dashboard/products/new" className="btn btn-secondary">Add product</Link>
+      <PageHeader title={t("title")}>
+        <Link href="/dashboard/products/import" className="btn btn-primary">{ti("fromList")}</Link>
+        <Link href="/dashboard/products/new" className="btn btn-secondary">{t("add")}</Link>
         <Button variant="secondary" onClick={() => download("manage/export/products").catch(sayError)}>
-          Download as CSV
+          {t("csv")}
         </Button>
-        <Link href="/dashboard/products/categories" className="btn btn-quiet">Categories</Link>
+        <Link href="/dashboard/products/categories" className="btn btn-quiet">{t("categories")}</Link>
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap gap-3">
-        <SearchBox label="Search by name, option or SKU" value={query} onSearch={search} />
+        <SearchBox label={t("search")} value={query} onSearch={search} />
         <select
-          aria-label="Category"
+          aria-label={t("category")}
           className="control w-auto! max-sm:min-w-0 max-sm:flex-1"
           value={category}
           onChange={(event) => setFilters({ category: event.target.value })}
         >
-          <option value="">All categories</option>
+          <option value="">{t("allCategories")}</option>
           {categories.data?.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </select>
         <select
-          aria-label="Show"
+          aria-label={t("show")}
           className="control w-auto! max-sm:min-w-0 max-sm:flex-1"
           value={status}
           onChange={(event) => setFilters({ status: event.target.value })}
         >
-          <option value="">All products</option>
-          <option value="low">Running low</option>
-          <option value="hidden">Hidden</option>
+          <option value="">{t("all")}</option>
+          <option value="low">{t("low")}</option>
+          <option value="hidden">{t("hidden")}</option>
         </select>
       </div>
 
@@ -93,39 +95,39 @@ const ProductsPage = () => {
           ) : !data.count ? (
             isFiltered ? (
               <Empty
-                title="No products match"
+                title={t("noMatch")}
                 action={
                   <Button variant="secondary" onClick={() => setFilters({ query: "", status: "", category: "" })}>
-                    Show all products
+                    {t("showAll")}
                   </Button>
                 }
               >
-                Try a different search or filter.
+                {t("noMatchText")}
               </Empty>
             ) : (
               <Empty
-                title="The shelves are empty"
+                title={t("empty")}
                 action={
                   <div className="flex flex-wrap gap-3">
-                    <Link href="/dashboard/products/import" className="btn btn-primary">{t("fromList")}</Link>
-                    <Link href="/dashboard/products/new" className="btn btn-secondary">Add one by hand</Link>
+                    <Link href="/dashboard/products/import" className="btn btn-primary">{ti("fromList")}</Link>
+                    <Link href="/dashboard/products/new" className="btn btn-secondary">{t("byHand")}</Link>
                   </div>
                 }
               >
-                Upload a spreadsheet to add many products at once, or start with one.
+                {t("emptyText")}
               </Empty>
             )
           ) : (
             <>
               <table className="table">
-                <caption className="sr-only">Products</caption>
+                <caption className="sr-only">{t("title")}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Product</th>
-                    <th scope="col" className="max-lg:hidden">Category</th>
-                    <th scope="col" className="num max-sm:hidden">Price</th>
-                    <th scope="col" className="num">Stock</th>
-                    <th scope="col" className="max-sm:hidden"><span className="sr-only">Actions</span></th>
+                    <th scope="col">{t("product")}</th>
+                    <th scope="col" className="max-lg:hidden">{t("category")}</th>
+                    <th scope="col" className="num max-sm:hidden">{t("price")}</th>
+                    <th scope="col" className="num">{t("stock")}</th>
+                    <th scope="col" className="max-sm:hidden"><span className="sr-only">{t("actions")}</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -140,7 +142,7 @@ const ProductsPage = () => {
                             </Link>
                             {product.option && <span className="block text-(--muted-ink)">{product.option}</span>}
                             <span className="block sm:hidden"><Price product={product} currency={shop.currency} /></span>
-                            {!product.is_active && <span className="mt-1 block"><Badge>Hidden</Badge></span>}
+                            {!product.is_active && <span className="mt-1 block"><Badge>{t("hidden")}</Badge></span>}
                           </div>
                         </div>
                       </td>
@@ -149,10 +151,10 @@ const ProductsPage = () => {
                       <td><div className="flex justify-end"><StockInput product={product} onSaved={replace} /></div></td>
                       <td className="max-sm:hidden">
                         <div className="flex justify-end">
-                          <IconButton label={product.is_active ? `Hide ${fullName(product)}` : `Show ${fullName(product)}`} onClick={() => toggle(product)}>
+                          <IconButton label={t(product.is_active ? "hideName" : "showName", { name: fullName(product) })} onClick={() => toggle(product)}>
                             {product.is_active ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
                           </IconButton>
-                          <IconButton label={`Delete ${fullName(product)}`} onClick={() => setDeleting(product)}>
+                          <IconButton label={t("deleteName", { name: fullName(product) })} onClick={() => setDeleting(product)}>
                             <Trash2 aria-hidden className="size-5" />
                           </IconButton>
                         </div>
@@ -179,17 +181,21 @@ const ProductsPage = () => {
   );
 };
 
-const Price = ({ product, currency }: { product: ManagedProduct; currency: string }) => (
+const Price = ({ product, currency }: { product: ManagedProduct; currency: string }) => {
+  const t = useTranslations("platform.products");
+  const { money } = useFormat();
+  return (
   <>
     {money(product.price, currency)}
     {product.compare_at_price && (
       <s className="block text-[0.9375rem] text-(--muted-ink)">
-        <span className="sr-only">Before the sale: </span>
+        <span className="sr-only">{t("before")}: </span>
         {money(product.compare_at_price, currency)}
       </s>
     )}
   </>
-);
+  );
+};
 
 const IconButton = ({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) => (
   <button type="button" aria-label={label} title={label} onClick={onClick} className="btn btn-quiet size-11 p-0!">

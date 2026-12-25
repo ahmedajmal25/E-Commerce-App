@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ManagedProduct } from "@/lib/manage-types";
-import { fullName, money } from "@/lib/platform/format";
+import { fullName } from "@/lib/platform/format";
+import { useFormat } from "@/lib/platform/useFormat";
 import { useLoad } from "@/lib/platform/useLoad";
 import type { Page } from "@/lib/types";
 import Link from "next/link";
@@ -15,10 +17,10 @@ import { useToaster } from "../ui/Toaster";
 import DeleteProductDialog from "./DeleteProductDialog";
 import ProductForm from "./ProductForm";
 
-const BACK = { href: "/dashboard/products", label: "Products" };
-
 const EditProductPage = ({ id }: { id: string }) => {
+  const t = useTranslations("platform.products");
   const router = useRouter();
+  const BACK = { href: "/dashboard/products", label: t("title") };
   const { shop } = useShop();
   const { say } = useToaster();
   const { data: product, setData, error, reload } = useLoad<ManagedProduct>(`manage/products/${id}`);
@@ -27,7 +29,7 @@ const EditProductPage = ({ id }: { id: string }) => {
   if (!product) {
     return (
       <>
-        <PageHeader title="Product" back={BACK} />
+        <PageHeader title={t("product")} back={BACK} />
         {error ? <LoadFailed error={error} onRetry={reload} /> : <div className="panel"><LoadingRows /></div>}
       </>
     );
@@ -38,7 +40,7 @@ const EditProductPage = ({ id }: { id: string }) => {
       <PageHeader title={fullName(product)} back={BACK}>
         {shop.is_published && product.is_active && (
           <a href={`${shop.url}/products/${product.slug}`} target="_blank" rel="noreferrer" className="btn btn-secondary">
-            See it in the shop
+            {t("seeInShop")}
           </a>
         )}
       </PageHeader>
@@ -46,17 +48,17 @@ const EditProductPage = ({ id }: { id: string }) => {
         <ProductForm
           currency={shop.currency}
           product={product}
-          submitLabel="Save changes"
+          submitLabel={t("saveChanges")}
           onSaved={(saved) => {
             setData(saved);
-            say("Changes saved");
+            say(t("changesSaved"));
           }}
         >
           <Options product={product} currency={shop.currency} />
         </ProductForm>
       </div>
       <Button variant="quiet" className="mt-4 text-(--tomato)" onClick={() => setDeleting(true)}>
-        Delete this product
+        {t("deleteThis")}
       </Button>
       <DeleteProductDialog
         product={deleting ? product : null}
@@ -68,6 +70,8 @@ const EditProductPage = ({ id }: { id: string }) => {
 };
 
 const Options = ({ product, currency }: { product: ManagedProduct; currency: string }) => {
+  const t = useTranslations("platform.products");
+  const { money } = useFormat();
   // The API can't list a group, but options almost always share their name.
   const params = new URLSearchParams({ query: product.name });
   const { data } = useLoad<Page<ManagedProduct>>(`manage/products?${params}`);
@@ -77,24 +81,22 @@ const Options = ({ product, currency }: { product: ManagedProduct; currency: str
 
   return (
     <section>
-      <h2 className="display text-3xl">Sizes, colors and other options</h2>
+      <h2 className="display text-3xl">{t("options")}</h2>
       <p className="mt-2 text-(--muted-ink)">
-        {product.group
-          ? "Customers see these as one product and choose between them."
-          : "If this comes in several sizes or colors, add each one as an option. Customers will see one product with a choice."}
+        {product.group ? t("grouped") : t("ungrouped")}
       </p>
       {others.length > 0 && (
         <ul className="mt-3 divide-y divide-(--line) border-y border-(--line)">
           {others.map((other) => (
             <li key={other.id} className="flex items-center justify-between gap-4 py-2.5">
               <Link href={`/dashboard/products/${other.id}`} className="link">{other.option}</Link>
-              <span className="tabular-nums">{money(other.price, currency)}, {other.stock} in stock</span>
+              <span className="tabular-nums">{t("priceStock", { price: money(other.price, currency), stock: other.stock })}</span>
             </li>
           ))}
         </ul>
       )}
       <Link href={`/dashboard/products/new?option_of=${product.id}`} className="btn btn-secondary mt-4">
-        Add another option
+        {t("addOption")}
       </Link>
     </section>
   );

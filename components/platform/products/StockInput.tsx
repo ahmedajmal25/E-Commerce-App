@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ManagedProduct } from "@/lib/manage-types";
 import { fullName } from "@/lib/platform/format";
 import { request } from "@/lib/platform/request";
@@ -14,6 +15,7 @@ interface Props {
 
 /** Change the number in the list; it's saved on Enter or when you move on. */
 const StockInput = ({ product, onSaved }: Props) => {
+  const t = useTranslations("platform.products");
   const { say, sayError } = useToaster();
   const [text, setText] = useState(String(product.stock));
   const [stored, setStored] = useState(product.stock);
@@ -31,14 +33,14 @@ const StockInput = ({ product, onSaved }: Props) => {
     if (stock === String(product.stock)) return setInvalid(false);
     if (!/^\d{1,9}$/.test(stock)) {
       setInvalid(true);
-      return sayError("Stock must be a whole number, such as 12.");
+      return sayError(t("stockInvalid"));
     }
     if (running.current) return;
     running.current = true;
     setInvalid(false);
     try {
       onSaved(await request<ManagedProduct>(`manage/products/${product.id}`, "PATCH", { stock: Number(stock) }));
-      say(`${label}: ${Number(stock)} in stock`);
+      say(t("stockSaved", { name: label, stock: Number(stock) }));
     } catch (error) {
       setInvalid(true);
       sayError(error);
@@ -50,7 +52,7 @@ const StockInput = ({ product, onSaved }: Props) => {
     <input
       type="text"
       inputMode="numeric"
-      aria-label={`Stock of ${label}`}
+      aria-label={t("stockOf", { name: label })}
       aria-invalid={invalid}
       value={text}
       onChange={(event) => setText(event.target.value)}

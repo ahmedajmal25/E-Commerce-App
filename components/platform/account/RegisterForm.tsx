@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { readDraft } from "@/lib/platform/draft";
 import { leaveFor, withNext } from "@/lib/platform/paths";
 import { request } from "@/lib/platform/request";
@@ -12,6 +13,7 @@ import Notice from "../ui/Notice";
 import { rememberEmail } from "./SignInFields";
 
 const RegisterForm = ({ next }: { next: string }) => {
+  const t = useTranslations("platform.register");
   const form = useForm({ first_name: "", last_name: "", email: "", password: "" });
   const { values, set, fields } = form;
   const [shopName, setShopName] = useState("");
@@ -22,20 +24,18 @@ const RegisterForm = ({ next }: { next: string }) => {
     await leaveFor(next || "/start");
   });
 
-  const hasAccount = fields.email?.startsWith("You already have an account");
+  const hasAccount = fields.email?.startsWith(t("hasAccountPrefix"));
   const signInPath = withNext("/login", next);
 
   return (
     <>
       <p className="mt-3 text-lg">
-        {shopName
-          ? `Then we'll carry on with ${shopName}. The next step is its web address.`
-          : "One account is all you need to run your shop."}
+        {shopName ? t("carryOn", { name: shopName }) : t("oneAccount")}
       </p>
       <form method="post" onSubmit={register} className="mt-7 flex flex-col gap-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField
-            label="First name"
+            label={t("firstName")}
             name="first_name"
             autoComplete="given-name"
             required
@@ -45,7 +45,7 @@ const RegisterForm = ({ next }: { next: string }) => {
             error={fields.first_name}
           />
           <TextField
-            label="Last name"
+            label={t("lastName")}
             name="last_name"
             autoComplete="family-name"
             optional
@@ -56,44 +56,44 @@ const RegisterForm = ({ next }: { next: string }) => {
           />
         </div>
         <TextField
-          label="Email"
+          label={t("email")}
           name="email"
           type="email"
           autoComplete="email"
           required
           value={values.email}
           onChange={(email) => set({ email })}
-          error={hasAccount ? "You already have an account with this email." : fields.email}
+          error={hasAccount ? t("exists") : fields.email}
         />
         {hasAccount && (
           <Notice
-            title="Use that account for your shop."
+            title={t("useIt")}
             action={
               <Link href={signInPath} className="btn btn-primary" onClick={() => rememberEmail(values.email)}>
-                Sign in with this email
+                {t("signInWith")}
               </Link>
             }
           >
-            One account works everywhere, including in shops you&apos;ve bought from.
+            {t("everywhere")}
           </Notice>
         )}
         <TextField
-          label="Password"
+          label={t("password")}
           name="password"
           type="password"
           autoComplete="new-password"
           required
           maxLength={128}
-          hint="At least 8 characters, and not one that's easy to guess."
+          hint={t("passwordHint")}
           value={values.password}
           onChange={(password) => set({ password })}
           error={fields.password}
         />
         {form.error && !hasAccount && <Notice tone="error">{form.error}</Notice>}
-        <Button type="submit" busy={form.busy} className="min-h-12 text-lg">Create account</Button>
+        <Button type="submit" busy={form.busy} className="min-h-12 text-lg">{t("create")}</Button>
       </form>
       <p className="mt-7 border-t border-(--line) pt-6">
-        Have an account already? <Link href={signInPath} className="link">Sign in</Link>
+        {t("have")} <Link href={signInPath} className="link">{t("signIn")}</Link>
       </p>
     </>
   );

@@ -1,7 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ManagedCategory } from "@/lib/manage-types";
-import { plural } from "@/lib/platform/format";
 import { request } from "@/lib/platform/request";
 import { useForm } from "@/lib/platform/useForm";
 import { useLoad } from "@/lib/platform/useLoad";
@@ -14,17 +14,18 @@ import PageHeader from "../ui/PageHeader";
 import { Empty, LoadFailed, LoadingRows } from "../ui/States";
 import { useToaster } from "../ui/Toaster";
 
-const ICONS: { value: ManagedCategory["icon"]; label: string }[] = [
-  { value: "other", label: "General" },
-  { value: "beauty", label: "Beauty" },
-  { value: "books", label: "Books" },
-  { value: "clothing", label: "Clothing" },
-  { value: "electronics", label: "Electronics" },
-  { value: "home", label: "Home" },
-  { value: "sports", label: "Sports" },
+const ICONS: ManagedCategory["icon"][] = [
+  "other",
+  "beauty",
+  "books",
+  "clothing",
+  "electronics",
+  "home",
+  "sports",
 ];
 
 const CategoriesPage = () => {
+  const t = useTranslations("platform.products");
   const { say } = useToaster();
   const { data, error, reload } = useLoad<ManagedCategory[]>("manage/categories");
   const [editing, setEditing] = useState<ManagedCategory | "new" | null>(null);
@@ -32,8 +33,8 @@ const CategoriesPage = () => {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Categories" back={{ href: "/dashboard/products", label: "Products" }}>
-        <Button onClick={() => setEditing("new")}>Add category</Button>
+      <PageHeader title={t("categories")} back={{ href: "/dashboard/products", label: t("title") }}>
+        <Button onClick={() => setEditing("new")}>{t("addCategory")}</Button>
       </PageHeader>
       {error ? (
         <LoadFailed error={error} onRetry={reload} />
@@ -42,21 +43,18 @@ const CategoriesPage = () => {
           {!data ? (
             <LoadingRows />
           ) : !data.length ? (
-            <Empty title="No categories yet">
-              Categories help customers find their way round. They&apos;re also made for you when you
-              add or upload products.
-            </Empty>
+            <Empty title={t("noCategories")}>{t("noCategoriesText")}</Empty>
           ) : (
             <ul className="divide-y divide-(--line)">
               {data.map((category) => (
                 <li key={category.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
                   <div className="min-w-0">
                     <p className="font-semibold [overflow-wrap:anywhere]">{category.name}</p>
-                    <p className="text-[0.9375rem] text-(--muted-ink)">{plural(category.product_count, "product")}</p>
+                    <p className="text-[0.9375rem] text-(--muted-ink)">{t("count", { count: category.product_count })}</p>
                   </div>
                   <div className="-mr-2 flex">
-                    <Button variant="quiet" aria-label={`Edit ${category.name}`} onClick={() => setEditing(category)}>Edit</Button>
-                    <Button variant="quiet" aria-label={`Delete ${category.name}`} onClick={() => setDeleting(category)}>Delete</Button>
+                    <Button variant="quiet" aria-label={t("editName", { name: category.name })} onClick={() => setEditing(category)}>{t("edit")}</Button>
+                    <Button variant="quiet" aria-label={t("deleteName", { name: category.name })} onClick={() => setDeleting(category)}>{t("delete")}</Button>
                   </div>
                 </li>
               ))}
@@ -67,7 +65,7 @@ const CategoriesPage = () => {
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing === "new" ? "Add a category" : "Edit category"}
+        title={editing === "new" ? t("addCategory") : t("editCategory")}
       >
         {editing && (
           <CategoryForm
@@ -84,20 +82,20 @@ const CategoriesPage = () => {
         <Dialog
           open
           onClose={() => setDeleting(null)}
-          title="This category isn't empty"
-          description={`${deleting.name} has ${plural(deleting.product_count, "product")}. Move ${deleting.product_count === 1 ? "it" : "them"} to another category or delete ${deleting.product_count === 1 ? "it" : "them"} first.`}
+          title={t("notEmpty")}
+          description={t("notEmptyText", { name: deleting.name, count: deleting.product_count })}
         />
       ) : (
         <ConfirmDialog
           open={deleting !== null}
           onClose={() => setDeleting(null)}
           danger
-          title="Delete this category?"
-          description={`${deleting?.name} has no products, so nothing else changes.`}
-          confirmLabel="Delete category"
+          title={t("deleteCategoryTitle")}
+          description={t("deleteCategoryText", { name: deleting?.name ?? "" })}
+          confirmLabel={t("deleteCategory")}
           onConfirm={async () => {
             await request(`manage/categories/${deleting?.id}`, "DELETE");
-            say("Category deleted");
+            say(t("categoryDeleted"));
             void reload();
           }}
         />
@@ -107,6 +105,7 @@ const CategoriesPage = () => {
 };
 
 const CategoryForm = ({ category, onSaved }: { category?: ManagedCategory; onSaved: (message: string) => void }) => {
+  const t = useTranslations("platform.products");
   const form = useForm({ name: category?.name ?? "", icon: category?.icon ?? "other" });
   const save = form.submit(async () => {
     await request(
@@ -114,27 +113,27 @@ const CategoryForm = ({ category, onSaved }: { category?: ManagedCategory; onSav
       category ? "PATCH" : "POST",
       form.values
     );
-    onSaved(category ? "Category saved" : "Category added");
+    onSaved(category ? t("categorySaved") : t("categoryAdded"));
   });
   return (
     <form method="post" onSubmit={save} noValidate className="flex flex-col gap-5">
       <TextField
-        label="Name"
+        label={t("name")}
         maxLength={100}
         value={form.values.name}
         onChange={(name) => form.set({ name })}
         error={form.fields.name}
       />
       <SelectField
-        label="Icon"
+        label={t("icon")}
         value={form.values.icon}
         onChange={(icon) => form.set({ icon: icon as ManagedCategory["icon"] })}
         error={form.fields.icon}
       >
-        {ICONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        {ICONS.map((value) => <option key={value} value={value}>{t(`icons.${value}`)}</option>)}
       </SelectField>
       {form.error && <Notice tone="error">{form.error}</Notice>}
-      <div><Button type="submit" busy={form.busy}>{category ? "Save category" : "Add category"}</Button></div>
+      <div><Button type="submit" busy={form.busy}>{category ? t("saveCategory") : t("addCategory")}</Button></div>
     </form>
   );
 };

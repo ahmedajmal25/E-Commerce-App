@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { request } from "@/lib/platform/request";
 import { useForm } from "@/lib/platform/useForm";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { TextField } from "../ui/Field";
 import Notice from "../ui/Notice";
 
 const ForgotPasswordForm = () => {
+  const t = useTranslations("platform.forgot");
   const form = useForm({ email: "" });
   const [sentTo, setSentTo] = useState("");
 
@@ -20,15 +22,14 @@ const ForgotPasswordForm = () => {
   return (
     <div className="mt-6">
       {sentTo ? (
-        <Notice tone="success" title="Check your email.">
-          If {sentTo} has an account, a link to choose a new password is on its way. It works once,
-          for one hour. Look in your spam folder if it doesn&apos;t turn up.
+        <Notice tone="success" title={t("check")}>
+          {t("sent", { email: sentTo })}
         </Notice>
       ) : (
         <form method="post" onSubmit={send} className="flex flex-col gap-5">
-          <p>Type your email and we&apos;ll send you a link to choose a new password.</p>
+          <p>{t("ask")}</p>
           <TextField
-            label="Email"
+            label={t("email")}
             name="email"
             type="email"
             autoComplete="email"
@@ -38,11 +39,11 @@ const ForgotPasswordForm = () => {
             error={form.fields.email}
           />
           {form.error && <Notice tone="error">{form.error}</Notice>}
-          <Button type="submit" busy={form.busy} className="min-h-12 text-lg">Send the link</Button>
+          <Button type="submit" busy={form.busy} className="min-h-12 text-lg">{t("send")}</Button>
         </form>
       )}
       <p className="mt-7 border-t border-(--line) pt-6">
-        <Link href="/login" className="link">Back to sign in</Link>
+        <Link href="/login" className="link">{t("back")}</Link>
       </p>
     </div>
   );

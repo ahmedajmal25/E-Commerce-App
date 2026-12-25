@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ManagedProduct } from "@/lib/manage-types";
 import { useLoad } from "@/lib/platform/useLoad";
 import { useRouter } from "next/navigation";
@@ -21,22 +22,23 @@ const NewOption = ({ id }: { id: string }) => {
 };
 
 const NewProduct = ({ source }: { source?: ManagedProduct }) => {
+  const t = useTranslations("platform.products");
   const router = useRouter();
   const { shop } = useShop();
   const { say } = useToaster();
   return (
     <div className="max-w-2xl">
       <PageHeader
-        title={source ? `Another option of ${source.name}` : "Add a product"}
-        back={source ? { href: `/dashboard/products/${source.id}`, label: source.name } : { href: "/dashboard/products", label: "Products" }}
+        title={source ? t("optionOf", { name: source.name }) : t("addTitle")}
+        back={source ? { href: `/dashboard/products/${source.id}`, label: source.name } : { href: "/dashboard/products", label: t("title") }}
       />
       <div className="panel p-5 sm:p-7">
         <ProductForm
           currency={shop.currency}
           optionOf={source}
-          submitLabel={source ? "Add option" : "Add product"}
+          submitLabel={source ? t("addOptionShort") : t("add")}
           onSaved={(product) => {
-            say(`${product.name} added`);
+            say(t("added", { name: product.name }));
             // Straight to its page, where more options can be added.
             router.push(`/dashboard/products/${product.id}`);
           }}

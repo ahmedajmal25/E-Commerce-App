@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ManagedCategory, ManagedProduct } from "@/lib/manage-types";
 import { ApiError } from "@/lib/client";
 import { decimal } from "@/lib/platform/format";
@@ -35,7 +36,8 @@ function startingValues(product?: ManagedProduct, optionOf?: ManagedProduct) {
     price: from?.price ?? "",
     compare_at_price: from?.compare_at_price ?? "",
     stock: String(product?.stock ?? 1),
-    sku: product?.sku ?? "",
+    // Codes the API made up for itself aren't shown.
+    sku: product?.sku.startsWith("auto-") ? "" : (product?.sku ?? ""),
     description: from?.description ?? "",
     // Any shared text makes a group; the first product's SKU is unique already.
     group: product ? product.group : optionOf ? optionOf.group || optionOf.sku : "",
@@ -54,6 +56,7 @@ function suggestSku(name: string) {
 }
 
 const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved, children }: Props) => {
+  const t = useTranslations("platform.products");
   const form = useForm(startingValues(product, optionOf));
   const { values, set, fields } = form;
   const categories = useLoad<ManagedCategory[]>("manage/categories");
@@ -70,15 +73,15 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
   const save = form.submit(async () => {
     // Checked here, so that a new category isn't made for a product that can't be saved.
     const missing: Record<string, string> = {
-      ...(!values.name.trim() && { name: "Give the product a name." }),
-      ...(!values.price.trim() && { price: "Type a price, such as 12.50." }),
-      ...(!typed && { category: "Type a category, such as “Kitchen”." }),
-      ...(optionOf && !values.option.trim() && { option: "Name this option, such as “Large”." }),
+      ...(!values.name.trim() && { name: t("needName") }),
+      ...(!values.price.trim() && { price: t("needPrice") }),
+      ...(!typed && { category: t("needCategory") }),
+      ...(optionOf && !values.option.trim() && { option: t("needOption") }),
       ...(mustNameFirst &&
-        !values.first_option.trim() && { first_option: `Say which one “${optionOf?.name}” is now.` }),
+        !values.first_option.trim() && { first_option: t("needFirst", { name: optionOf?.name ?? "" }) }),
     };
     if (Object.keys(missing).length) {
-      throw new ApiError("Please check the highlighted fields.", 400, missing);
+      throw new ApiError(t("check"), 400, missing);
     }
     let category = existing;
     if (!category) {
@@ -105,7 +108,7 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
       price: decimal(values.price),
       compare_at_price: decimal(values.compare_at_price) || null,
       stock: values.stock.trim() || "0",
-      sku: values.sku.trim() || suggestSku(values.name),
+      sku: values.sku.trim() || product?.sku || suggestSku(values.name),
       description: values.description,
       group: values.group.trim(),
       option: values.option.trim(),
@@ -126,15 +129,14 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
     <form method="post" onSubmit={save} className="flex flex-col gap-8" noValidate>
       {optionOf && (
         <fieldset className="panel flex flex-col gap-5 bg-(--lemon-soft)! p-5">
-          <legend className="sr-only">Which option this is</legend>
+          <legend className="sr-only">{t("which")}</legend>
           <p>
-            Customers will see one “{optionOf.name}” with a choice between its options. Each option has
-            its own price, stock and photo.
+            {t("oneWithChoice", { name: optionOf.name })}
           </p>
           {mustNameFirst && (
             <TextField
-              label="What should the one you already have be called?"
-              placeholder="Small"
+              label={t("firstOption")}
+              placeholder={t("small")}
               maxLength={60}
               value={values.first_option}
               onChange={(first_option) => set({ first_option })}
@@ -142,8 +144,8 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
             />
           )}
           <TextField
-            label="What is the new one called?"
-            placeholder="Large"
+            label={t("newOption")}
+            placeholder={t("large")}
             maxLength={60}
             value={values.option}
             onChange={(option) => set({ option })}
@@ -154,14 +156,14 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
 
       <div className="flex flex-col gap-5">
         <TextField
-          label="Name"
+          label={t("name")}
           maxLength={200}
           value={values.name}
           onChange={(name) => set({ name })}
           error={fields.name}
         />
         <ImageField
-          label="Photo"
+          label={t("photo")}
           current={product?.picture || optionOf?.image_url || null}
           change={values.image}
           // "Remove" also has to let go of a picture that came from a web address.
@@ -170,7 +172,7 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
         />
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField
-            label="Price"
+            label={t("price")}
             inputMode="decimal"
             prefix={symbol}
             value={values.price}
@@ -179,30 +181,30 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
           />
           {!simple && (
             <TextField
-              label="Price before the sale"
+              label={t("before")}
               optional
               inputMode="decimal"
               prefix={symbol}
-              hint="Fill this in to put the product on sale. It's shown crossed out."
+              hint={t("beforeHint")}
               value={values.compare_at_price}
               onChange={(compare_at_price) => set({ compare_at_price })}
               error={fields.compare_at_price}
             />
           )}
           <TextField
-            label="How many do you have?"
+            label={t("howMany")}
             inputMode="numeric"
-            hint="Goes down by itself with each sale."
+            hint={t("howManyHint")}
             value={values.stock}
             onChange={(stock) => set({ stock })}
             error={fields.stock}
           />
           <TextField
-            label="Category"
+            label={t("category")}
             list={listId}
             autoComplete="off"
             maxLength={100}
-            hint={typed && categories.data && !existing ? "This adds a new category." : "Pick one, or type a new one."}
+            hint={typed && categories.data && !existing ? t("newCategory") : t("pickCategory")}
             value={values.category}
             onChange={(category) => set({ category })}
             error={fields.category}
@@ -212,7 +214,7 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
           </datalist>
         </div>
         <TextArea
-          label="Description"
+          label={t("description")}
           optional
           rows={5}
           value={values.description}
@@ -221,10 +223,10 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
         />
         {!simple && (
           <TextField
-            label="Your code for it (SKU)"
+            label={t("sku")}
             optional
             maxLength={64}
-            hint="Each product needs its own. Leave it blank and we'll make one."
+            hint={t("skuHint")}
             value={values.sku}
             onChange={(sku) => set({ sku })}
             error={fields.sku}
@@ -234,21 +236,21 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
 
       {product && (product.group || product.option || values.group) && (
         <fieldset className="flex flex-col gap-5">
-          <legend className="display mb-4 text-3xl">Which option this is</legend>
+          <legend className="display mb-4 text-3xl">{t("which")}</legend>
           <div className="grid gap-5 sm:grid-cols-2">
             <TextField
-              label="Option"
-              placeholder="Large"
+              label={t("option")}
+              placeholder={t("large")}
               maxLength={60}
               value={values.option}
               onChange={(option) => set({ option })}
               error={fields.option}
             />
             <TextField
-              label="Group"
+              label={t("group")}
               optional
               maxLength={64}
-              hint="Products with the same group are shown as one, with a choice. Clear it to sell this one by itself."
+              hint={t("groupHint")}
               value={values.group}
               onChange={(group) => set({ group })}
               error={fields.group}
@@ -261,15 +263,15 @@ const ProductForm = ({ currency, product, optionOf, simple, submitLabel, onSaved
 
       {!simple && (
         <fieldset className="flex flex-col gap-4">
-          <legend className="display mb-4 text-3xl">Where it shows</legend>
+          <legend className="display mb-4 text-3xl">{t("where")}</legend>
           <CheckField
-            label="Show it in the shop"
-            hint="Turn this off to hide it. Nothing is deleted."
+            label={t("visible")}
+            hint={t("visibleHint")}
             checked={values.is_active}
             onChange={(is_active) => set({ is_active })}
           />
           <CheckField
-            label="Feature it on the front page"
+            label={t("featured")}
             checked={values.is_featured}
             onChange={(is_featured) => set({ is_featured })}
           />
