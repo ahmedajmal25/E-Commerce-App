@@ -72,6 +72,8 @@ export interface Category {
 
 export interface Product {
   id: number;
+  /** Empty when the shop's list had no codes. */
+  sku: string;
   name: string;
   slug: string;
   price: string;
@@ -88,7 +90,6 @@ export interface Product {
 }
 
 export interface ProductDetail extends Omit<Product, "rating"> {
-  sku: string;
   description: string;
   options: { option: string; slug: string; stock: number; price: string }[];
   rating: { average: number; count: number; breakdown: Record<string, number> };

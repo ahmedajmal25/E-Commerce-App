@@ -36,14 +36,18 @@ class CategorySerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer()
     image = serializers.CharField(source="picture")
+    sku = serializers.SerializerMethodField()
     rating = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = [
-            "id", "name", "slug", "price", "compare_at_price", "stock", "image", "category",
+            "id", "sku", "name", "slug", "price", "compare_at_price", "stock", "image", "category",
             "group", "option", "rating",
         ]
+
+    def get_sku(self, product):
+        return shown_sku(product.sku)
 
     def get_rating(self, product):
         """Only filled in where the query worked it out, such as product lists."""
@@ -52,13 +56,8 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class ProductDetailSerializer(ProductSerializer):
-    sku = serializers.SerializerMethodField()
-
     class Meta(ProductSerializer.Meta):
-        fields = [*ProductSerializer.Meta.fields, "sku", "description"]
-
-    def get_sku(self, product):
-        return shown_sku(product.sku)
+        fields = [*ProductSerializer.Meta.fields, "description"]
 
 
 class ReviewSerializer(serializers.ModelSerializer):
