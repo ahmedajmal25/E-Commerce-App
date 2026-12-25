@@ -40,14 +40,18 @@ class ProductSerializer(serializers.ModelSerializer):
     image = serializers.CharField(source="picture")
     content = serializers.SerializerMethodField()
     unit_price = serializers.ReadOnlyField()
+    sku = serializers.SerializerMethodField()
     rating = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = [
-            "id", "name", "slug", "price", "compare_at_price", "stock", "image", "category",
+            "id", "sku", "name", "slug", "price", "compare_at_price", "stock", "image", "category",
             "group", "option", "content", "unit_price", "rating",
         ]
+
+    def get_sku(self, product):
+        return shown_sku(product.sku)
 
     def get_content(self, product):
         return content_text(product.content_amount, product.content_unit)
@@ -59,13 +63,8 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class ProductDetailSerializer(ProductSerializer):
-    sku = serializers.SerializerMethodField()
-
     class Meta(ProductSerializer.Meta):
-        fields = [*ProductSerializer.Meta.fields, "sku", "description"]
-
-    def get_sku(self, product):
-        return shown_sku(product.sku)
+        fields = [*ProductSerializer.Meta.fields, "description"]
 
 
 class ReviewSerializer(serializers.ModelSerializer):

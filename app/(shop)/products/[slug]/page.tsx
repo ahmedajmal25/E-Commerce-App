@@ -1,69 +1,77 @@
-import ProductSection from "@/components/home/ProductSection";
-import ProductInfo from "@/components/productDetail/ProductInfo";
-import RatingProgressBar from "@/components/productDetail/RatingProgressBar";
-import ReviewCardContainer from "@/components/productDetail/ReviewCardContainer";
-import Stars from "@/components/store/Stars";
-import { getProduct, getProducts } from "@/lib/api";
-import React from "react";
-
-const LABELS = { 5: "Excellent", 4: "Very Good", 3: "Good", 2: "Fair", 1: "Poor" };
+import { listingHref } from "@/components/catalogue/listing";
+import ProductSection from "@/components/catalogue/ProductSection";
+import { PRODUCT_LAYOUTS } from "@/components/product/layouts";
+import ProductData from "@/components/product/ProductData";
+import Reviews from "@/components/product/Reviews";
+import { getCategories, getProduct, getProducts, getShop } from "@/lib/api";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { Suspense } from "react";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props) {
-  const { name, description } = await getProduct((await params).slug);
-  return { title: name, description: description.slice(0, 160) };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { name, option, description, image, slug } = await getProduct((await params).slug);
+  const title = option ? `${name}, ${option}` : name;
+  const summary = description.slice(0, 160) || undefined;
+  return {
+    title,
+    description: summary,
+    alternates: { canonical: `/products/${slug}` },
+    openGraph: { title, description: summary, url: `/products/${slug}`, images: image || undefined },
+  };
 }
 
 const ProductPage = async ({ params }: Props) => {
-  const product = await getProduct((await params).slug);
-  const { rating } = product;
-  const related = await getProducts({
-    category: product.category.slug,
-    exclude: product.slug,
-    page_size: 4,
-  });
+  const { slug } = await params;
+  const [product, shop, categories] = await Promise.all([getProduct(slug), getShop(), getCategories()]);
+  if (!shop.is_open) return null;
+  const t = await getTranslations("shop.product");
+  const { category, rating } = product;
+  const Layout = PRODUCT_LAYOUTS[shop.theme];
+  // A lone category holds everything, so naming it tells nobody anything.
+  const hasCategories = categories.length > 1;
 
   return (
     <>
-      <ProductInfo product={product} />
-
-      <div className="main-max-width padding-x mx-auto">
-        <h2 className="font-semibold text-xl text-center my-6 text-gray-800">
-          Customer Reviews
-        </h2>
-
-        <div className="w-full flex py-6 gap-6 flex-wrap items-center justify-between max-md:justify-center">
-          <div className="w-[250px] h-[250px] bg-gray-100 rounded-lg px-4 py-6 flex flex-col gap-3 items-center justify-center shadow-lg">
-            <p className="text-5xl font-bold text-gray-800">
-              {rating.count ? rating.average.toFixed(1) : "–"}
-            </p>
-            <small className="text-gray-600 text-sm">
-              {rating.count
-                ? `from ${rating.count} review${rating.count === 1 ? "" : "s"}`
-                : "No reviews yet"}
-            </small>
-            <Stars rating={rating.average} />
-          </div>
-
-          <div className="flex flex-col gap-6 w-[700px] max-md:w-full">
-            {([5, 4, 3, 2, 1] as const).map((star) => (
-              <RatingProgressBar
-                key={star}
-                rating={LABELS[star]}
-                numRating={rating.breakdown[star]}
-                total={rating.count}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <ReviewCardContainer slug={product.slug} />
-      <ProductSection title="Products from the same category" products={related.results} />
+      <ProductData product={product} shop={shop} />
+      <Layout
+        product={product}
+        shop={shop}
+        breadcrumb={
+          hasCategories && (
+            <nav aria-label={t("breadcrumb")} className="mb-3">
+              <Link href={`/categories/${category.slug}`} className="link inline-block py-1">{category.name}</Link>
+            </nav>
+          )
+        }
+      />
+      <Reviews slug={product.slug} rating={rating} />
+      <Suspense>
+        <Related
+          title={hasCategories ? t("moreIn", { category: category.name }) : t("more")}
+          category={category.slug}
+          exclude={product.slug}
+        />
+      </Suspense>
     </>
+  );
+};
+
+const Related = async ({ title, category, exclude }: { title: string; category: string; exclude: string }) => {
+  const [t, { results }] = await Promise.all([
+    getTranslations("shop.product"),
+    getProducts({ category, exclude, page_size: 4 }),
+  ]);
+  return (
+    <ProductSection
+      title={title}
+      products={results}
+      more={{ href: listingHref({ category }), label: t("seeThemAll") }}
+    />
   );
 };
 

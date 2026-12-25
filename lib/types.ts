@@ -14,9 +14,10 @@ export interface Platform {
   countries: string[];
 }
 
-export type PaymentMethod = "card" | "delivery";
-
+/** How a shop is laid out, chosen by its owner. */
 export type Theme = "catalogue" | "shelf" | "showcase";
+
+export type PaymentMethod = "card" | "delivery";
 
 export interface Shop {
   is_open: true;
@@ -72,6 +73,8 @@ export interface Category {
 
 export interface Product {
   id: number;
+  /** Empty when the shop's list had no codes. */
+  sku: string;
   name: string;
   slug: string;
   price: string;
@@ -88,7 +91,6 @@ export interface Product {
 }
 
 export interface ProductDetail extends Omit<Product, "rating"> {
-  sku: string;
   description: string;
   options: { option: string; slug: string; stock: number; price: string }[];
   rating: { average: number; count: number; breakdown: Record<string, number> };
@@ -184,4 +186,11 @@ export interface Order {
     image: string;
     slug: string | null;
   }[];
+}
+
+/** POST orders/<number>/reorder */
+export interface Reorder {
+  cart: Cart;
+  /** Names of the items that are no longer available. */
+  skipped: string[];
 }
