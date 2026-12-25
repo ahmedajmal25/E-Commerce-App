@@ -17,7 +17,7 @@ from .base import ADDRESS, StoreTestCase
 class PricingTests(SimpleTestCase):
     def total(self, subtotal, code=None, **shop):
         shop = Shop(**{"tax_rate": Decimal(0), "shipping_fee": Decimal(0), **shop})
-        return calculate(shop, Decimal(subtotal), code)
+        return calculate(shop, [(Decimal(subtotal), shop.tax_rate)], code)
 
     def test_tax_is_added_or_already_inside(self):
         added = self.total("119", tax_rate=Decimal(19))

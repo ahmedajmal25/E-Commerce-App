@@ -1,0 +1,15 @@
+## Envío
+Entrega en {country}: {shipping_fee}.
+
+[free_shipping] La entrega en {country} es gratuita a partir de {free_over}.
+
+[abroad] También entregamos en: {countries}. Gastos de envío: {abroad_fee}.
+
+[days] La entrega suele tardar {days} días hábiles desde el pedido.
+
+[pickup] También puede recoger su pedido gratis en: {pickup_address}
+
+## Pago
+[card] Pago con tarjeta al hacer el pedido.
+
+[cash] Pago contra reembolso o al recoger.

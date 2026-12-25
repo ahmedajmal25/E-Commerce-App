@@ -1,19 +1,23 @@
 import re
 import secrets
 from datetime import timedelta
+from decimal import Decimal
 from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import F, Q
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _, gettext_lazy
 
+from business import texts
+
 from .formats import money_text
 from .pricing import CENT
+from .unit_price import ContentUnit, unit_price
 from .shipping import carrier_name, tracking_link, validate_countries, validate_country
 
 TRIAL = timedelta(days=14)
@@ -107,6 +111,18 @@ class Shop(models.Model):
         default=0,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
+    reduced_tax_rate = models.DecimalField(
+        "reduced tax rate (%)",
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="For products such as books and food, if it applies.",
+    )
+    small_business = models.BooleanField(
+        default=False, help_text="Charges no VAT (in Germany: Kleinunternehmer)."
+    )
     prices_include_tax = models.BooleanField(
         default=False, help_text="On in the EU and UK, where prices are shown with VAT."
     )
@@ -157,6 +173,14 @@ class Shop(models.Model):
     def ships_to(self):
         return [self.country, *(c for c in self.ships_abroad_to if c != self.country)]
 
+    def vat_rate(self, product):
+        """The percentage of VAT on a product."""
+        if self.small_business:
+            return Decimal(0)
+        if product.has_reduced_vat and self.reduced_tax_rate is not None:
+            return self.reduced_tax_rate
+        return self.tax_rate
+
     @property
     def plan_is_current(self):
         """An overdue payment keeps the shop open while Stripe retries the card."""
@@ -204,6 +228,7 @@ class Category(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=120, blank=True, help_text="Filled in for you.")
     icon = models.CharField(max_length=20, choices=Icon, default=Icon.OTHER)
+    reduced_vat = models.BooleanField("uses the reduced VAT rate", default=False)
 
     class Meta:
         ordering = ["name"]
@@ -236,6 +261,15 @@ class Product(models.Model):
     compare_at_price = models.DecimalField(
         "price before sale", max_digits=10, decimal_places=2, null=True, blank=True
     )
+    reduced_vat = models.BooleanField(
+        "uses the reduced VAT rate", null=True, blank=True, help_text="Empty: like its category."
+    )
+    # What's in the pack, such as 500 g. Shops must show a price per kg, l or m with it.
+    content_amount = models.DecimalField(
+        max_digits=10, decimal_places=3, null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0.001"))],
+    )
+    content_unit = models.CharField(max_length=2, choices=ContentUnit, blank=True)
     stock = models.PositiveIntegerField(default=0)
     group = models.CharField(
         max_length=64, blank=True,
@@ -279,6 +313,14 @@ class Product(models.Model):
             name = f"{self.name} {self.option}".strip()
             self.slug = unique_slug(Product.objects.filter(shop=self.shop), name)
         super().save(*args, **kwargs)
+
+    @property
+    def has_reduced_vat(self):
+        return self.category.reduced_vat if self.reduced_vat is None else self.reduced_vat
+
+    @property
+    def unit_price(self):
+        return unit_price(self.price, self.content_amount, self.content_unit)
 
     @property
     def picture(self):
@@ -426,6 +468,11 @@ class Order(models.Model):
     class Payment(models.TextChoices):
         CARD = "card", gettext_lazy("Card")
         DELIVERY = "delivery", gettext_lazy("On delivery")
+        # Only for orders that staff enter by hand.
+        CASH = "cash", texts.CASH
+        TERMINAL = "terminal", texts.CARD_TERMINAL
+        LATER = "later", texts.PAY_LATER
+        TRANSFER = "transfer", texts.BANK_TRANSFER
 
     shop = models.ForeignKey(Shop, models.PROTECT, related_name="orders")
     user = models.ForeignKey(
@@ -445,6 +492,8 @@ class Order(models.Model):
     shipping = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     tax = models.DecimalField(max_digits=12, decimal_places=2)
     tax_included = models.BooleanField(default=False)
+    tax_lines = models.JSONField(default=list, editable=False)  # See pricing.Totals.
+    small_business = models.BooleanField(default=False, editable=False)
     total = models.DecimalField(max_digits=12, decimal_places=2)
 
     email = models.EmailField()
@@ -469,6 +518,8 @@ class Order(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     paid_at = models.DateTimeField(null=True, blank=True, editable=False)
     shipped_at = models.DateTimeField(null=True, blank=True, editable=False)
+    delivered_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # When all of it was paid back. aftersales.Refund has each payment, also partial ones.
     refunded_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
@@ -479,6 +530,8 @@ class Order(models.Model):
 
     @property
     def status_label(self):
+        if self.status == self.Status.CONFIRMED and self.payment_method == self.Payment.LATER:
+            return str(texts.NOT_PAID_YET)
         at_pickup = {
             self.Status.CONFIRMED: _("Confirmed, pay at pickup"),
             self.Status.SHIPPED: _("Ready to collect"),
@@ -509,6 +562,7 @@ class OrderItem(models.Model):
     name = models.CharField(max_length=265)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     quantity = models.PositiveIntegerField()
+    tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
 
     class Meta:
         ordering = ["pk"]
@@ -516,9 +570,3 @@ class OrderItem(models.Model):
     @property
     def subtotal(self):
         return self.price * self.quantity
-
-
-def return_stock(items):
-    for item in items:
-        if item.product_id:
-            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)

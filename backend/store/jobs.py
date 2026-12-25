@@ -5,6 +5,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from business.jobs import run_business_jobs
+
 from . import emails
 from .checkout import PAYMENT_WINDOW, PaymentUnavailable, refresh_payment
 from .models import ListDraft, Order, Shop, StockAlert
@@ -62,3 +64,4 @@ def run_all():
     release_unpaid_orders()
     send_stock_alerts()
     send_trial_reminders()
+    run_business_jobs()

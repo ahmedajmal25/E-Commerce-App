@@ -5,6 +5,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
+from business.access import Role
 from store.manage_views import OwnerView
 
 from .. import support
@@ -17,6 +18,7 @@ from ..serializers import (
 
 
 class HelpView(OwnerView):
+    open_to = Role.MANAGER
     throttle_scope = "help"
 
     def get_throttles(self):

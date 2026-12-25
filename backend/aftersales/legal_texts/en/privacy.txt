@@ -1,0 +1,21 @@
+## Who is responsible
+{name}, {address}, email: {email}.
+
+## What we process and why
+To carry out your order we process your name, email address, delivery address, what you ordered and how you paid (Art. 6(1)(b) GDPR). Without them we cannot deliver.
+
+If you create an account we also store your sign-in details, wishlist and reviews.
+
+## Who receives data
+We pass your name and address to the carrier that delivers your order. The shop runs on a platform that hosts it for us and processes data on our behalf.
+
+[card] Card payments are handled by Stripe, which receives your payment details. We never see your full card number.
+
+## Cookies
+We only use cookies that are needed to run the shop: for your cart, sign-in and language. We do not use advertising or tracking cookies.
+
+## How long we keep data
+Order and invoice data are kept for as long as tax and commercial law require. Other data are deleted when no longer needed.
+
+## Your rights
+You can ask for access, correction, deletion, restriction and portability of your data, and object to processing. You can also complain to a data protection authority. Write to {email}.

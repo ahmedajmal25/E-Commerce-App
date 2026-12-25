@@ -1,0 +1,29 @@
+## 1. Vendedor
+Estas condiciones se aplican a todos los pedidos de la tienda «{shop}» en {url}. Su contrato es con {name}, {address}.
+
+## 2. Celebración del contrato
+La presentación de los productos no es todavía una oferta vinculante. Al pulsar el botón de pedido con obligación de pago usted hace una oferta vinculante. La aceptamos al enviarle la confirmación del pedido.
+
+## 3. Precios y pago
+[!small_business] Todos los precios incluyen el IVA. Los gastos de envío se indican aparte antes del pedido.
+
+[small_business] Como pequeña empresa no repercutimos IVA. Los gastos de envío se indican aparte antes del pedido.
+
+[card] Puede pagar con tarjeta al hacer el pedido.
+
+[cash] Puede pagar contra reembolso o al recoger el pedido.
+
+## 4. Entrega
+Consulte nuestra página de envío y pago.
+
+## 5. Reserva de dominio
+La mercancía sigue siendo nuestra hasta su pago íntegro.
+
+## 6. Garantía legal
+Se aplica la garantía legal de conformidad.
+
+## 7. Derecho de desistimiento
+Como consumidor tiene derecho de desistimiento. Consulte nuestra página sobre el desistimiento.
+
+## 8. Derecho aplicable
+Se aplica el derecho del país de nuestra sede, sin perjuicio de las normas imperativas de protección del consumidor de su país de residencia.

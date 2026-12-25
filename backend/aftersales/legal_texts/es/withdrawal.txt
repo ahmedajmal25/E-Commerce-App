@@ -1,0 +1,41 @@
+## Derecho de desistimiento
+Tiene usted derecho a desistir del presente contrato en un plazo de 14 días sin necesidad de justificación. El plazo de desistimiento expirará a los 14 días del día que usted o un tercero por usted indicado, distinto del transportista, adquiera la posesión material de los bienes (si son varios bienes de un mismo pedido entregados por separado: del último).
+
+Para ejercer el derecho de desistimiento, deberá usted notificarnos ({name}, {address}, correo electrónico: {email}) su decisión de desistir del contrato mediante una declaración inequívoca (por ejemplo, una carta enviada por correo postal o un correo electrónico). Podrá utilizar el modelo de formulario que figura a continuación, aunque su uso no es obligatorio.
+
+También puede ejercer su derecho de desistimiento en línea en {withdraw_url}. Si utiliza esta función en línea, le enviaremos sin demora indebida un acuse de recibo del desistimiento en un soporte duradero (por ejemplo, por correo electrónico), que incluirá su contenido y la fecha y hora de presentación.
+
+Para cumplir el plazo de desistimiento, basta con que la comunicación sea enviada antes de que venza el plazo.
+
+## Consecuencias del desistimiento
+En caso de desistimiento, le devolveremos todos los pagos recibidos de usted, incluidos los gastos de entrega (con la excepción de los gastos adicionales resultantes de haber elegido una modalidad de entrega diferente a la modalidad menos costosa de entrega ordinaria que ofrezcamos), sin demora indebida y, en todo caso, a más tardar 14 días a partir de la fecha en que se nos informe de su decisión. Procederemos al reembolso utilizando el mismo medio de pago empleado en la transacción inicial, salvo que usted haya dispuesto expresamente lo contrario; no incurrirá en ningún gasto como consecuencia del reembolso. Podremos retener el reembolso hasta haber recibido los bienes, o hasta que usted haya presentado una prueba de su devolución, según qué condición se cumpla primero.
+
+Deberá devolver o entregar los bienes en {return_address}, sin demora indebida y a más tardar en el plazo de 14 días desde que nos comunique su decisión. El plazo se considera cumplido si devuelve los bienes antes de que venza.
+
+[pays_return] Nos haremos cargo de los costes de devolución de los bienes.
+
+[!pays_return] Deberá usted asumir el coste directo de devolución de los bienes.
+
+Solo será usted responsable de la disminución de valor de los bienes resultante de una manipulación distinta a la necesaria para establecer su naturaleza, características y funcionamiento.
+
+## Excepciones
+No hay derecho de desistimiento para bienes confeccionados según sus especificaciones, bienes que puedan deteriorarse con rapidez, bienes precintados no aptos para devolución por razones de salud o higiene una vez desprecintados, bienes mezclados de forma inseparable, grabaciones de sonido, vídeo o programas desprecintados, ni prensa periódica y revistas.
+
+## Modelo de formulario de desistimiento
+(Solo debe cumplimentar y enviar este formulario si desea desistir del contrato.)
+
+A la atención de {name}, {address}, {email}:
+
+Por la presente le comunico/comunicamos (*) que desisto de mi/desistimos de nuestro (*) contrato de venta de los siguientes bienes:
+
+Pedido el / recibido el (*):
+
+Nombre del consumidor o de los consumidores:
+
+Domicilio del consumidor o de los consumidores:
+
+Firma del consumidor o de los consumidores (solo si se presenta en papel):
+
+Fecha:
+
+(*) Táchese lo que no proceda.

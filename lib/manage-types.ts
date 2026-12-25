@@ -1,6 +1,6 @@
 // What the owner dashboard gets from /api/manage/*.
 import type { Language } from "./languages";
-import type { Order, PaymentMethod, Theme } from "./types";
+import type { Aftersales, Order, PaymentMethod, ReturnRequest, Theme } from "./types";
 
 export interface ShopSettings {
   name: string;
@@ -17,6 +17,8 @@ export interface ShopSettings {
   returns_policy: string;
   currency: "USD" | "EUR" | "GBP";
   tax_rate: string;
+  reduced_tax_rate: string;
+  small_business: boolean;
   prices_include_tax: boolean;
   shipping_fee: string;
   free_shipping_over: string | null;
@@ -54,6 +56,10 @@ export interface ManagedProduct {
   stock: number;
   group: string;
   option: string;
+  /** null: like its category. */
+  reduced_vat: boolean | null;
+  content_amount: string | null;
+  content_unit: string;
   /** The uploaded photo; `picture` falls back to image_url. */
   image: string | null;
   image_url: string;
@@ -70,10 +76,14 @@ export interface ManagedCategory {
   slug: string;
   icon: "electronics" | "clothing" | "home" | "books" | "sports" | "beauty" | "other";
   product_count: number;
+  reduced_vat: boolean;
 }
 
 export interface ManagedOrder extends Order {
   payment_label: string;
+  /** "shop" or "phone" for sales entered by hand, empty for online orders. */
+  place: string;
+  phone: string;
   /** A code from Platform.carriers, "other" or empty. */
   carrier: string;
   /** What the customer reads the shop in. */
@@ -93,22 +103,39 @@ export interface Overview {
   setup: { logo: boolean; products: boolean; payments: boolean; published: boolean };
 }
 
-export interface ImportPreview {
+/** An uploaded product list that isn't saved yet, from /api/list. */
+export interface ListDraft {
+  filename: string;
+  columns: { index: number; header: string; samples: string[] }[];
+  fields: { name: string; label: string; required: boolean; column: number | null }[];
+  missing_fields: string[];
+  default_stock: number;
+  /** Read from the price column, if it says. */
+  currency: "USD" | "EUR" | "GBP" | null;
+  suggested_theme: Theme;
   to_add: number;
   to_update: number;
+  not_in_list: number;
   problem_count: number;
   problems: { line: number; sku: string; name: string; errors: string[] }[];
-  /** The first 50 rows that are ready. */
-  rows: {
-    line: number;
-    is_new: boolean;
-    sku: string;
-    name: string;
-    option: string;
-    category: string;
-    price: string;
-    stock: number | null;
-  }[];
+  categories: string[];
+  /** The first 50 good ones. */
+  rows: ListRow[];
+}
+
+export interface ListRow {
+  line: number;
+  is_new: boolean;
+  sku: string;
+  group: string;
+  option: string;
+  name: string;
+  category: string;
+  description: string;
+  price: string;
+  compare_at_price: string | null;
+  stock: number | null;
+  image: string;
 }
 
 export interface Discount {
@@ -133,4 +160,42 @@ export interface ManagedReview {
   reply: string;
   is_hidden: boolean;
   created_at: string;
+}
+
+export interface Seller {
+  legal_name: string;
+  representative: string;
+  address: string;
+  postal_code: string;
+  city: string;
+  country: string;
+  email: string;
+  phone: string;
+  vat_id: string;
+  tax_number: string;
+  register_entry: string;
+  return_address: string;
+  pays_return_shipping: boolean;
+}
+
+export interface SellerAnswer extends Seller {
+  /** Why invoices can't be made yet. */
+  missing: string[];
+  warnings: string[];
+  waiting_invoices: number;
+  invoices_made?: number;
+}
+
+export interface ManagedReturn extends ReturnRequest {
+  order_number: string;
+  currency: string;
+  suggested_refund: string;
+}
+
+export interface ManagedAftersales extends Omit<Aftersales, "returns"> {
+  refunded: string;
+  refundable: string;
+  /** null: there is nothing to give back. */
+  refund_method: "card" | "by_hand" | "not_paid" | null;
+  returns: ManagedReturn[];
 }

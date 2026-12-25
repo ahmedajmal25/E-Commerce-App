@@ -14,9 +14,12 @@ export interface Platform {
   countries: string[];
 }
 
-export type PaymentMethod = "card" | "delivery";
-
+/** How a shop is laid out, chosen by its owner. */
 export type Theme = "catalogue" | "shelf" | "showcase";
+
+export type PaymentMethod = "card" | "delivery";
+/** Orders can also hold how a sale in the shop or by phone is paid. */
+export type OrderPayment = PaymentMethod | "cash" | "terminal" | "later" | "transfer";
 
 export interface Shop {
   is_open: true;
@@ -34,6 +37,9 @@ export interface Shop {
   returns_policy: string;
   currency: string;
   tax_rate: string;
+  reduced_tax_rate: string;
+  /** Charges no VAT, as small businesses may. */
+  small_business: boolean;
   prices_include_tax: boolean;
   shipping_fee: string;
   /** Only for delivery in the shop's own country. */
@@ -85,6 +91,10 @@ export interface Product {
   /** Products in the same group are options of one another, such as sizes. */
   group: string;
   option: string;
+  /** How much is inside, such as "500 g", or "". */
+  content: string;
+  /** The price per kilogram, litre or metre, where the law asks for it. */
+  unit_price: { price: string; per: string } | null;
   /** Average stars. Only filled in for product lists. */
   rating: number | null;
 }
@@ -142,6 +152,7 @@ export interface Cart {
   tax: string;
   tax_included: boolean;
   total: string;
+  tax_lines: TaxLine[];
   /** How much more to spend for free shipping; null if the shop doesn't offer it. */
   to_free_shipping: string | null;
 }
@@ -150,7 +161,7 @@ export interface Order {
   number: string;
   status: "pending" | "paid" | "confirmed" | "shipped" | "delivered" | "cancelled";
   status_label: string;
-  payment_method: PaymentMethod;
+  payment_method: OrderPayment;
   currency: string;
   subtotal: string;
   discount: string;
@@ -158,6 +169,9 @@ export interface Order {
   tax: string;
   tax_included: boolean;
   total: string;
+  tax_lines: TaxLine[];
+  small_business: boolean;
+  delivered_at: string | null;
   note: string;
   /** The customer collects it, so there is no address. "Shipped" then means ready. */
   pickup: boolean;
@@ -185,4 +199,74 @@ export interface Order {
     image: string;
     slug: string | null;
   }[];
+}
+
+/** POST orders/<number>/reorder */
+export interface Reorder {
+  cart: Cart;
+  /** Names of the items that are no longer available. */
+  skipped: string[];
+}
+
+export interface TaxLine {
+  rate: string;
+  net: string;
+  tax: string;
+  gross: string;
+}
+
+export interface OrderDocument {
+  id: number;
+  number: string;
+  kind: "invoice" | "credit_note";
+  total: string;
+  issued_at: string;
+}
+
+export interface ReturnRequest {
+  id: number;
+  status: "requested" | "accepted" | "declined" | "received" | "refunded";
+  status_label: string;
+  is_withdrawal: boolean;
+  reason: string;
+  reason_label: string;
+  comment: string;
+  name: string;
+  email: string;
+  message: string;
+  exemption: string;
+  exemption_label: string;
+  created_at: string;
+  received_at: string | null;
+  items: { id: number; order_item_id: number; name: string; quantity: number; restocked: number }[];
+}
+
+/** What happens to an order after the sale. */
+export interface Aftersales {
+  documents: OrderDocument[];
+  refunds: { amount: string; method: "card" | "by_hand" | "not_paid"; reason: string; created_at: string }[];
+  /** How many of each order item can still be returned, by item id. */
+  returnable: Record<string, number>;
+  may_return: boolean;
+  /** The request would be a legal withdrawal. */
+  withdrawal: boolean;
+  withdrawal_ends_on: string | null;
+  reasons: { code: string; label: string }[];
+  returns: ReturnRequest[];
+}
+
+export interface CheckoutLegal {
+  links: { kind: string; title: string }[];
+  consent: string;
+  button: string;
+  withdraw_url: string;
+}
+
+export interface LegalPage {
+  kind: "imprint" | "terms" | "privacy" | "withdrawal" | "delivery";
+  title: string;
+  /** Paragraphs separated by blank lines; headings start with "## ". */
+  text: string;
+  edited: boolean;
+  updated_at: string | null;
 }

@@ -3,7 +3,7 @@ import { getRequestConfig } from "next-intl/server";
 import { getShop } from "@/lib/api";
 import { isLanguage, LANGUAGE_COOKIE, preferredLanguage, type Language } from "@/lib/languages";
 
-const SHOP_TEXTS = ["shop", "aftersales"];
+const SHOP_TEXTS = ["shop", "aftersales", "business"];
 const PLATFORM_TEXTS = ["platform", "aftersales", "business", "operations"];
 
 /** The visitor's own choice, else the shop's language, else the browser's. */
@@ -27,5 +27,6 @@ export default getRequestConfig(async () => {
     namespaces.map((name) => import(`../messages/${locale}/${name}.json`))
   );
   const messages = Object.fromEntries(namespaces.map((name, i) => [name, files[i].default]));
+  if (isShop) messages.business = { account: messages.business.account };
   return { locale, messages, timeZone: "UTC" };
 });

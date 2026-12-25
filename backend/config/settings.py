@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "store",
+    "aftersales",
+    "business",
     "operations",
 ]
 
@@ -128,6 +130,7 @@ REST_FRAMEWORK = {
         "checkout": "10/min",
         "typing": "60/min",
         "upload": "40/hour",
+        "invite": "20/hour",
         "help": "20/hour",
         "report": "10/hour",
     },

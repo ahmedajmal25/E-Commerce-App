@@ -1,9 +1,22 @@
-/** A centred page message: empty states, sign-in prompts, errors. */
+import { useTranslations } from "next-intl";
+
+/** A whole page with one thing to say: empty states, sign-in prompts, errors. */
 const Message = ({ title, children }: { title: string; children?: React.ReactNode }) => (
-  <section className="px-6 py-16 text-center main-max-width mx-auto min-h-[50vh] flex flex-col items-center justify-center gap-6">
-    <h1 className="text-3xl font-bold text-gray-900 leading-tight md:text-4xl">{title}</h1>
+  <section className="container-shop flex min-h-[50vh] flex-col items-start justify-center gap-5 py-16">
+    <h1 className="sign max-w-3xl text-3xl sm:text-4xl">{title}</h1>
     {children}
   </section>
 );
+
+/** Keeps the space, and only speaks up if loading takes a while. */
+export const Loading = () => {
+  const t = useTranslations("shop.common");
+  return (
+    <div className="container-shop min-h-[60vh] py-16" role="status">
+      <span className="loading-bar" aria-hidden />
+      <span className="sr-only">{t("loading")}</span>
+    </div>
+  );
+};
 
 export default Message;

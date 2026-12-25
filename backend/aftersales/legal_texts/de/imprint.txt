@@ -1,0 +1,19 @@
+## Angaben zum Anbieter
+{name}
+{address}
+
+[representative] Vertreten durch: {representative}
+
+## Kontakt
+E-Mail: {email}
+
+[phone] Telefon: {phone}
+
+[register] Registereintrag: {register}
+
+[vat_id] Umsatzsteuer-Identifikationsnummer: {vat_id}
+
+[small_business] Als Kleinunternehmer erheben wir keine Umsatzsteuer.
+
+## Verbraucherstreitbeilegung
+Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.

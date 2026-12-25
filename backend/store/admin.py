@@ -2,6 +2,8 @@
 
 from django.contrib import admin
 
+from business.stock import note_edit, note_new
+
 from .models import Category, DiscountCode, Order, OrderItem, Product, Review, Shop
 
 admin.site.site_header = "Platform admin"
@@ -32,6 +34,13 @@ class ProductAdmin(admin.ModelAdmin):
     list_filter = ["shop", "is_active", "is_featured"]
     search_fields = ["name", "sku"]
     list_select_related = ["category", "shop"]
+
+    def save_model(self, request, product, form, change):
+        super().save_model(request, product, form, change)
+        if change:
+            note_edit(product, form.initial.get("stock", product.stock), request.user)
+        else:
+            note_new([product], request.user)
 
 
 @admin.register(Review)

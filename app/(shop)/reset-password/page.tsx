@@ -1,6 +1,7 @@
 import ResetPasswordForm from "@/components/account/ResetPasswordForm";
+import { pageTitle } from "@/components/store/pageTitle";
 
-export const metadata = { title: "Choose a new password" };
+export const generateMetadata = pageTitle("newPassword");
 
 const ResetPasswordPage = () => <ResetPasswordForm />;
 
