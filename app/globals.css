@@ -51,6 +51,10 @@
   --color-ink-soft: var(--ink-soft);
   --color-edge: var(--edge);
   --color-line: var(--line);
+  --color-deep: var(--deep);
+  --color-pop: var(--pop);
+  --color-pop-soft: var(--pop-soft);
+  --color-ground: var(--ground);
   --color-wash: var(--wash);
   --color-tile: var(--tile);
   --color-problem: #b3261e;
@@ -110,7 +114,7 @@
     body {
       font-family: var(--font-inter), system-ui, sans-serif;
       color: var(--ink);
-      background: #fff;
+      background: var(--ground);
     }
 
     :focus-visible {
