@@ -1,0 +1,32 @@
+import type { ReactNode } from "react";
+import Button from "./Button";
+import Notice from "./Notice";
+
+/** What a list or page shows when it has nothing, is loading or failed. */
+
+export const Empty = ({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) => (
+  <div className="flex flex-col items-start gap-3 px-5 py-10 sm:px-8">
+    <h2 className="display text-3xl">{title}</h2>
+    {children && <p className="max-w-prose text-(--muted-ink)">{children}</p>}
+    {action}
+  </div>
+);
+
+export const LoadingRows = ({ rows = 6 }: { rows?: number }) => (
+  <div role="status" className="flex flex-col gap-4 p-5">
+    <span className="sr-only">Loading</span>
+    {Array.from({ length: rows }, (_, i) => (
+      <div key={i} className="skeleton h-9" style={{ width: `${100 - ((i * 17) % 35)}%` }} />
+    ))}
+  </div>
+);
+
+export const LoadFailed = ({ error, onRetry }: { error: string; onRetry: () => void }) => (
+  <Notice
+    tone="error"
+    title="This didn't load."
+    action={<Button variant="secondary" onClick={onRetry}>Try again</Button>}
+  >
+    {error}
+  </Notice>
+);
