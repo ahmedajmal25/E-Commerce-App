@@ -1,25 +1,25 @@
-import PageHeader from "../ui/PageHeader";
-import {
-  DetailsSection,
-  LookSection,
-  MessagesSection,
-  PayOnDeliverySection,
-  ShippingSection,
-  TaxSection,
-} from "./sections";
+"use client";
 
-const SettingsPage = () => (
-  <div className="max-w-3xl">
-    <PageHeader title="Settings" />
-    <div className="flex flex-col gap-5">
-      <DetailsSection />
-      <LookSection />
-      <MessagesSection />
-      <TaxSection />
-      <ShippingSection />
-      <PayOnDeliverySection />
+import { useTranslations } from "next-intl";
+import PageHeader from "../ui/PageHeader";
+import DeliverySection from "./DeliverySection";
+import { DetailsSection, LookSection, MessagesSection, PayOnDeliverySection, TaxSection } from "./sections";
+
+const SettingsPage = () => {
+  const t = useTranslations("platform.nav.items");
+  return (
+    <div className="max-w-3xl">
+      <PageHeader title={t("myShop")} />
+      <div className="flex flex-col gap-5">
+        <DetailsSection />
+        <LookSection />
+        <DeliverySection />
+        <PayOnDeliverySection />
+        <TaxSection />
+        <MessagesSection />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default SettingsPage;

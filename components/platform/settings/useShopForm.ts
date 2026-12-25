@@ -4,6 +4,7 @@ import type { ShopSettings } from "@/lib/manage-types";
 import { request } from "@/lib/platform/request";
 import { useForm } from "@/lib/platform/useForm";
 import { useUnsavedWarning } from "@/lib/platform/useUnsavedWarning";
+import { useTranslations } from "next-intl";
 import { useShop } from "../ShopContext";
 import { useToaster } from "../ui/Toaster";
 
@@ -17,6 +18,7 @@ export function useShopForm<T extends object>(
 ) {
   const { shop, setShop } = useShop();
   const { say } = useToaster();
+  const t = useTranslations("platform.settings");
   const form = useForm(pick(shop));
   useUnsavedWarning(form.dirty && !form.busy);
 
@@ -24,7 +26,7 @@ export function useShopForm<T extends object>(
     const saved = await request<ShopSettings>("manage/shop", "PATCH", toBody(form.values));
     setShop(saved);
     form.reset(pick(saved));
-    say("Changes saved");
+    say(t("saved"));
   });
   return { ...form, save };
 }
