@@ -5,6 +5,8 @@ from django.utils.http import urlsafe_base64_decode
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
+from business.access import shops_for
+
 from .models import User
 
 
@@ -17,7 +19,8 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ["email"]
 
     def get_has_shop(self, user):
-        return hasattr(user, "shop")
+        """Their own, or one they work for."""
+        return bool(shops_for(user))
 
 
 class RegisterSerializer(serializers.Serializer):

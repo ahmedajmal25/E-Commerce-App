@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "store",
+    "business",
 ]
 
 MIDDLEWARE = [
@@ -127,6 +128,7 @@ REST_FRAMEWORK = {
         "checkout": "10/min",
         "typing": "60/min",
         "upload": "40/hour",
+        "invite": "20/hour",
     },
     # Next.js sits in front of the API and adds the visitor's address.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "1")),

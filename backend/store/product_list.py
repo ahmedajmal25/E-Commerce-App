@@ -18,6 +18,8 @@ from django.db import transaction
 from django.utils.text import slugify
 from django.utils.translation import gettext as _, gettext_lazy
 
+from business.stock import note_list, note_new
+
 from .models import AUTO_SKU, Category, Product, Shop, validate_image_url
 from .pricing import CENT
 from .tables import MAX_ROWS, BadFile, read_tables
@@ -107,7 +109,7 @@ def simplify(header):
     return re.sub(r"\b(eur|usd|gbp)\b", "", slugify(text).replace("-", " ").replace("_", " ")).strip()
 
 
-def guess_columns(headers, samples):
+def guess_columns(headers, samples, fields=FIELDS):
     """{field: column index} for every column whose meaning seems clear."""
     headers = [re.sub(r"(?<=[a-z])(?=[A-Z])", " ", header) for header in headers]
     names = [simplify(header) for header in headers]
@@ -129,7 +131,7 @@ def guess_columns(headers, samples):
         return item.name != "group" or {"option", "category"} <= found.keys()
 
     for exact in (True, False):
-        for item in FIELDS:
+        for item in fields:
             for known in item.headers:
                 if item.name in found:
                     break
@@ -146,13 +148,13 @@ def guess_columns(headers, samples):
     return found
 
 
-def split_header(rows):
+def split_header(rows, fields=FIELDS):
     """(headers, rows below them, number of columns recognised)"""
     best, position = 0, None
     for index, (_line, cells) in enumerate(rows[:25]):
         if any(number_parts(cell) for cell in cells):
             continue  # Headers have no plain numbers in them; products do.
-        score = len(guess_columns(cells, [["https://"]] * len(cells)))
+        score = len(guess_columns(cells, [["https://"]] * len(cells), fields))
         if score > best and len([c for c in cells if c]) > 1:
             best, position = score, index
     if position is None:
@@ -450,9 +452,9 @@ def free_slug(name, taken):
 
 
 @transaction.atomic
-def save_products(shop, rows, hide=()):
+def save_products(shop, rows, hide=(), by=None):
     """Save the rows without problems. `hide` holds ids of products to take off
-    sale. Returns how many were added, updated and hidden."""
+    sale, and `by` is who did it. Returns how many were added, updated and hidden."""
     Shop.objects.select_for_update().get(pk=shop.pk)  # One import at a time.
     rows = [row for row in rows if not row.errors]
     categories = {category.name.lower(): category for category in shop.categories.all()}
@@ -466,6 +468,7 @@ def save_products(shop, rows, hide=()):
     # Locked, so a sale made meanwhile isn't overwritten with an old stock number.
     current = shop.products.select_for_update().order_by("pk")
     existing = {product.sku: product for product in current}
+    stock_before = {product.pk: product.stock for product in existing.values()}
     slugs = {product.slug for product in existing.values()}
     new, changed, fields = [], [], {"updated_at"}
     for row in rows:
@@ -492,6 +495,8 @@ def save_products(shop, rows, hide=()):
         changed.append(product)
     Product.objects.bulk_create(new, batch_size=500)
     Product.objects.bulk_update(changed, fields, batch_size=200)
+    note_new(new, by)
+    note_list(changed, stock_before, by)
     hidden = Product.objects.filter(shop=shop, pk__in=hide, is_active=True).update(
         is_active=False, hidden_by_list=True
     )

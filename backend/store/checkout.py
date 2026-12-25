@@ -17,10 +17,14 @@ from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
 from rest_framework.exceptions import APIException, ValidationError
 
+from business.models import OrderEvent, StockChange
+from business.stock import return_stock, take_stock
+from business.timeline import record
+
 from . import emails
 from .cart import check_stock
 from .formats import language, money_text
-from .models import Cart, CartItem, DiscountCode, Order, OrderItem, Product, return_stock
+from .models import Cart, CartItem, DiscountCode, Order, OrderItem, Product
 from .pricing import calculate
 
 logger = logging.getLogger(__name__)
@@ -94,7 +98,8 @@ def start_checkout(cart, user, details, method, previous_orders, expected_total=
 
 
 @transaction.atomic
-def create_order(cart, user, details, method, expected_total=None):
+def create_order(cart, user, details, method, expected_total=None, by=None):
+    """`by` is the member of staff, if one enters the order for a customer."""
     cart = Cart.objects.select_for_update().get(pk=cart.pk)
     shop = cart.shop
     items = list(cart.items.all())
@@ -109,8 +114,6 @@ def create_order(cart, user, details, method, expected_total=None):
     for item in items:
         product = products[item.product_id]
         check_stock(product, item.quantity)
-        product.stock -= item.quantity
-        product.save(update_fields=["stock"])
         lines.append(
             OrderItem(
                 product=product, name=str(product), price=product.price, quantity=item.quantity
@@ -160,6 +163,8 @@ def create_order(cart, user, details, method, expected_total=None):
     for line in lines:
         line.order = order
     OrderItem.objects.bulk_create(lines)
+    take_stock(order, by)
+    record(order, OrderEvent.Kind.PLACED, by)
     if method == Payment.DELIVERY:
         order_placed(order)
     return order
@@ -271,21 +276,17 @@ def mark_paid(order, payment_id=""):
     if order.status == Status.CANCELLED:
         # Paid at the very last moment, after the stock went back. Take it again.
         logger.warning("Order %s was paid after being cancelled; check its stock.", order.number)
-        for item in order.items.order_by("product_id"):
-            product = Product.objects.select_for_update().filter(pk=item.product_id).first()
-            if product:
-                product.stock = max(0, product.stock - item.quantity)
-                product.save(update_fields=["stock"])
+        take_stock(order)
     order.status = Status.PAID
     order.paid_at = timezone.now()
     order.stripe_payment_id = payment_id or ""
     order.save(update_fields=["status", "paid_at", "stripe_payment_id"])
+    record(order, OrderEvent.Kind.PAID)
     order_placed(order)
 
 
-def undo_reservation(order):
-    # In the same order as create_order, so the two can't block each other.
-    return_stock(order.items.order_by("product_id"))
+def undo_reservation(order, by=None):
+    return_stock(order.items.all(), StockChange.Reason.CANCELLED, order, by)
     if order.discount_code_id:
         DiscountCode.objects.filter(pk=order.discount_code_id, used__gt=0).update(
             used=F("used") - 1
@@ -299,13 +300,14 @@ def cancel_unpaid(order):
         order.status = Status.CANCELLED
         order.save(update_fields=["status"])
         undo_reservation(order)
+        record(order, OrderEvent.Kind.EXPIRED)
 
 
 # --- What the shop does with an order ---------------------------------------
 
 
 @transaction.atomic
-def ship(order, carrier="", tracking_number="", tracking_url=""):
+def ship(order, carrier="", tracking_number="", tracking_url="", by=None):
     """Send it, or for a pickup order: have it ready to collect."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status not in {Status.PAID, Status.CONFIRMED}:
@@ -314,11 +316,12 @@ def ship(order, carrier="", tracking_number="", tracking_url=""):
     order.carrier = carrier
     order.tracking_number, order.tracking_url = tracking_number, tracking_url
     order.save(update_fields=["status", "shipped_at", "carrier", "tracking_number", "tracking_url"])
+    record(order, OrderEvent.Kind.SHIPPED, by, carrier=carrier, tracking_number=tracking_number)
     transaction.on_commit(lambda: emails.quietly(emails.send_shipped, order))
 
 
 @transaction.atomic
-def deliver(order):
+def deliver(order, by=None):
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status != Status.SHIPPED:
         raise ValidationError({"detail": _("Mark the order as shipped first.")})
@@ -326,10 +329,11 @@ def deliver(order):
     if order.payment_method == Payment.DELIVERY:
         order.paid_at = timezone.now()  # The customer paid at the door.
     order.save(update_fields=["status", "paid_at"])
+    record(order, OrderEvent.Kind.DELIVERED, by)
 
 
 @transaction.atomic
-def cancel(order):
+def cancel(order, by=None):
     """Cancel an order that hasn't shipped: refund the card and return the stock."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status not in {Status.PAID, Status.CONFIRMED}:
@@ -352,5 +356,6 @@ def cancel(order):
         order.refunded_at = timezone.now()
     order.status = Status.CANCELLED
     order.save(update_fields=["status", "refunded_at"])
-    undo_reservation(order)
+    undo_reservation(order, by)
+    record(order, OrderEvent.Kind.CANCELLED, by, refunded=bool(order.refunded_at))
     transaction.on_commit(lambda: emails.quietly(emails.send_cancelled, order))
