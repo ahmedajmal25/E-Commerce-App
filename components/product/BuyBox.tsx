@@ -6,6 +6,7 @@ import { useSubmit } from "@/components/form/useSubmit";
 import QuantityPicker from "@/components/store/QuantityPicker";
 import { useStore } from "@/components/store/StoreProvider";
 import type { ProductDetail } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -24,7 +25,8 @@ const BuyBox = ({ product }: { product: ProductDetail }) => {
   return (
     <div className="space-y-4">
       {stock > 0 && (
-        <p className={stock <= LOW_STOCK ? "font-semibold" : ""}>
+        <p className={cn("flex items-center gap-2 font-medium", stock <= LOW_STOCK && "font-semibold")}>
+          <span aria-hidden className={cn("size-2.5 rounded-full", stock <= LOW_STOCK ? "bg-[#d97706]" : "bg-[#15803d]")} />
           {stock <= LOW_STOCK ? t("product.onlyLeft", { count: stock }) : t("list.inStock")}
         </p>
       )}

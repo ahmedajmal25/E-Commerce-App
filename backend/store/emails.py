@@ -4,7 +4,7 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import EmailMessage
+from django.core.mail import EmailMultiAlternatives
 from django.utils import translation
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 
 from business import texts
 
+from .email_layout import Fine, Greeting, Link, Panel, absolute, render
 from .formats import country_text, day_text, money_text
 
 logger = logging.getLogger(__name__)
@@ -40,23 +41,33 @@ def written_in(find_language):
     return decorate
 
 
+def message(to, subject, paragraphs, sender, shop=None, reply_to="", attachments=()):
+    """An email in plain text and HTML, in the shop's look or else the platform's."""
+    subject = " ".join(subject.split())  # Names could contain line breaks.
+    blocks = list(filter(None, paragraphs))
+    email = EmailMultiAlternatives(
+        subject=subject,
+        body="\n\n".join([*blocks, sender]) + "\n",
+        from_email=formataddr((" ".join(sender.split()), parseaddr(settings.DEFAULT_FROM_EMAIL)[1])),
+        to=to,
+        reply_to=[reply_to] if reply_to else None,
+        attachments=list(attachments),
+    )
+    email.attach_alternative(render(subject, blocks, shop), "text/html")
+    return email
+
+
 def send(to, subject, paragraphs, shop=None, attachments=()):
     """Send as the shop, or as the platform when there is no shop."""
     if not to:  # Orders entered by hand don't always have an address.
         return
     name = shop.name if shop else settings.PLATFORM_NAME
-    EmailMessage(
-        subject=" ".join(subject.split()),  # Names could contain line breaks.
-        body="\n\n".join([*filter(None, paragraphs), name]) + "\n",
-        from_email=formataddr((" ".join(name.split()), parseaddr(settings.DEFAULT_FROM_EMAIL)[1])),
-        to=[to],
-        reply_to=[shop.contact_email] if shop and shop.contact_email else None,
-        attachments=list(attachments),
-    ).send()
+    reply_to = shop.contact_email if shop else ""
+    message([to], subject, paragraphs, name, shop, reply_to, attachments).send()
 
 
 def greeting(name):
-    return _("Hi %(name)s,") % {"name": name}
+    return Greeting(_("Hi %(name)s,") % {"name": name})
 
 
 def send_password_reset(shop, user):
@@ -71,7 +82,7 @@ def send_password_reset(shop, user):
         [
             greeting(user.display_name),
             _("Use this link to choose a new password. It works once, for one hour:"),
-            link,
+            Link(_("Choose a new password"), link),
             _("If you didn't ask for this, you can ignore this email. Your password stays the same."),
         ],
         shop,
@@ -91,7 +102,7 @@ def send_confirmation(shop, user):
             # and shouldn't be able to send them words of their choosing.
             _("Use this link to confirm that this is your email address. It works for %(days)s days:")
             % {"days": CONFIRM_DAYS},
-            link,
+            Link(_("Confirm email address"), link),
             _("If you didn't create an account, you can ignore this email."),
         ],
         shop,
@@ -99,36 +110,67 @@ def send_confirmation(shop, user):
     return link
 
 
-def summary(order):
-    def line(label, amount):
-        return f"{label}: {money_text(amount, order.currency)}"
-
-    lines = [line(f"{item.quantity} x {item.name}", item.subtotal) for item in order.items.all()]
-    lines += ["", line(_("Subtotal"), order.subtotal)]
+def totals(order):
+    """The rows below the items: (label, amount)."""
+    rows = [(_("Subtotal"), order.subtotal)]
     if order.discount:
-        lines.append(line(_("Discount"), -order.discount))
+        rows.append((_("Discount"), -order.discount))
     if not order.pickup:
-        lines.append(line(_("Shipping"), order.shipping))
+        rows.append((_("Shipping"), order.shipping))
     if not order.tax_included:
-        lines.append(line(_("Tax"), order.tax))
-    lines.append(line(_("Total"), order.total))
+        rows.append((_("Tax"), order.tax))
+    rows.append((_("Total"), order.total))
     if order.tax_included and order.tax and not order.small_business:
-        lines.append(line(_("Includes tax of"), order.tax))
-    return "\n".join(lines)
+        rows.append((_("Includes tax of"), order.tax))
+    return [(label, money_text(amount, order.currency)) for label, amount in rows]
+
+
+def item_row(order, item):
+    product, name, option = item.product, item.name, ""
+    # The copied name ends with the option; the table shows it on its own line.
+    if product and product.option and name.endswith(f" ({product.option})"):
+        name, option = name.removesuffix(f" ({product.option})"), product.option
+    return {
+        "name": name,
+        "option": option,
+        "photo": absolute(order.shop, product.picture) if product else "",
+        "quantity": item.quantity,
+        "amount": money_text(item.subtotal, order.currency),
+    }
+
+
+class Summary(str):
+    """What was ordered: lines in the plain text, a table in HTML."""
+
+    kind = "summary"
+
+    def __new__(cls, order):
+        rows = [item_row(order, item) for item in order.items.select_related("product")]
+        sums = totals(order)
+        lines = [
+            f"{row['quantity']} x {item.name}: {row['amount']}"
+            for row, item in zip(rows, order.items.all())
+        ]
+        lines += ["", *(f"{label}: {amount}" for label, amount in sums)]
+        summary = super().__new__(cls, "\n".join(lines))
+        summary.rows = rows
+        summary.photos = any(row["photo"] for row in rows)  # Else no column for them.
+        total = next(i for i, (label, _amount) in enumerate(sums) if label == _("Total"))
+        summary.before, summary.total, summary.after = sums[:total], sums[total], sums[total + 1 :]
+        return summary
 
 
 def destination(order):
     if order.pickup:
-        return "\n".join([_("Pickup at:"), order.shop.pickup_address])
+        return Panel("\n".join([_("Pickup at:"), order.shop.pickup_address]))
     town = f"{order.postal_code} {order.city}"
-    return "\n".join(
-        [_("Delivery address:"), order.full_name, order.address, town, country_text(order.country)]
-    )
+    lines = [_("Delivery address:"), order.full_name, order.address, town, country_text(order.country)]
+    return Panel("\n".join(lines))
 
 
 def order_link(order):
     link = f"{order.shop.url}/orders/{order.number}#{order.access_key}"
-    return _("See your order: %(link)s") % {"link": link}
+    return Link(_("See your order"), link, _("See your order: %(link)s"))
 
 
 @written_in(lambda order: order.language)
@@ -149,11 +191,11 @@ def send_order_confirmation(order):
         [
             greeting(order.full_name),
             payment,
-            summary(order),
+            Summary(order),
             destination(order),
             order.pickup and _("We'll email you when it's ready to collect."),
             order_link(order),
-            withdrawal_text(order.shop, order.language),
+            Fine(withdrawal_text(order.shop, order.language)),
         ],
         order.shop,
     )
@@ -175,10 +217,10 @@ def send_new_order(order):
             % {"number": order.number, "total": money_text(order.total, order.currency)},
             [
                 placed,
-                summary(order),
+                Summary(order),
                 destination(order),
                 order.note and _("Note: %(note)s") % {"note": order.note},
-                _("Open it: %(link)s") % {"link": link},
+                Link(_("Open order"), link, _("Open it: %(link)s")),
             ],
         )
 
@@ -192,14 +234,18 @@ def send_shipped(order):
         subject = _("Your %(shop)s order is ready to collect") % names
         news = [_("Order %(number)s is ready for you.") % names, destination(order)]
     else:
-        tracking = [
+        parcel = [
             order.carrier_name and _("Carrier: %(name)s") % {"name": order.carrier_name},
             order.tracking_number
             and _("Tracking number: %(number)s") % {"number": order.tracking_number},
-            order.tracking_link and _("Follow your parcel: %(link)s") % {"link": order.tracking_link},
         ]
         subject = _("Your %(shop)s order is on its way") % names
-        news = [_("We've shipped order %(number)s.") % names, "\n".join(filter(None, tracking))]
+        news = [
+            _("We've shipped order %(number)s.") % names,
+            Panel("\n".join(filter(None, parcel))),
+            order.tracking_link
+            and Link(_("Track your parcel"), order.tracking_link, _("Follow your parcel: %(link)s")),
+        ]
     invoice = order.documents.filter(kind="invoice").first()
     send(
         order.email,
@@ -238,7 +284,7 @@ def send_back_in_stock(alert):
         _("%(product)s is back in stock") % names,
         [
             _("You asked us to tell you when %(product)s is available again. It is:") % names,
-            f"{product.shop.url}/products/{product.slug}",
+            Link(_("View product"), f"{product.shop.url}/products/{product.slug}"),
             _("This is the only email we'll send about it."),
         ],
         product.shop,
@@ -253,6 +299,6 @@ def send_trial_ending(shop):
         _("Your free trial ends on %(day)s") % {"day": day_text(shop.trial_ends_at)},
         [
             _("After that, %(shop)s stays visible but can't take orders.") % {"shop": shop.name},
-            _("Subscribe to keep selling: %(link)s") % {"link": link},
+            Link(_("Subscribe"), link, _("Subscribe to keep selling: %(link)s")),
         ],
     )

@@ -54,7 +54,7 @@ const Landing = ({ platform, visitor, shop, host }: Props) => {
           {shop ? (
             <section className="mx-auto grid max-w-6xl items-end gap-x-14 gap-y-12 px-5 pt-10 sm:px-8 lg:grid-cols-2">
               <div className="lg:self-center lg:pb-14">
-                <h1 className="display text-[clamp(3.6rem,11vw,7rem)] leading-[0.9]!">
+                <h1 className="display text-[clamp(2.2rem,7vw,4.25rem)] leading-[1.02]!">
                   {t("welcome", { name: visitor?.first_name || visitor?.display_name || "" })}
                 </h1>
                 <p className="mt-5 max-w-md text-xl">
@@ -108,7 +108,7 @@ const Landing = ({ platform, visitor, shop, host }: Props) => {
 
         <section id="price" className="mx-auto grid max-w-6xl scroll-mt-4 items-center gap-x-16 gap-y-12 px-5 py-20 sm:px-8 lg:grid-cols-2" aria-labelledby="price-title">
           <div className="price-card max-w-md px-8 pb-9 pt-10">
-            <h2 id="price-title" className="display text-[clamp(3.5rem,12vw,5.5rem)] leading-[0.9]!">{t("onePrice", { price })}</h2>
+            <h2 id="price-title" className="display text-[clamp(2.2rem,8vw,3.5rem)] leading-[1.02]!">{t("onePrice", { price })}</h2>
             <p className="mt-5 text-xl leading-snug">{t("onePriceText")}</p>
             <Link href={shop ? "/dashboard/billing" : visitor ? "/start" : "/register"} className="btn btn-primary mt-7 min-h-13 px-6 text-lg">
               {shop ? t("seePlan") : t("start", { days })}

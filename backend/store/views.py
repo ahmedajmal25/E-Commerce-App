@@ -3,7 +3,7 @@ import secrets
 import stripe
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import Avg, Count, Exists, F, Min, OuterRef, Q
+from django.db.models import Avg, Case, Count, Exists, F, Min, OuterRef, Q, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -23,7 +23,7 @@ from aftersales import refunds
 from . import billing, checkout
 from .cart import add_to_cart, check_stock, find_cart, get_or_create_cart
 from .formats import language
-from .models import AUTO_SKU, CartItem, Order, OrderItem, Product, Review, StockAlert, WishlistItem
+from .models import AUTO_SKU, CartItem, Category, Order, OrderItem, Product, Review, StockAlert, WishlistItem
 from .pricing import calculate
 from .serializers import (
     AddToCartSerializer,
@@ -37,6 +37,7 @@ from .serializers import (
     ReviewSerializer,
     ShopSerializer,
     StockAlertSerializer,
+    SuggestionSerializer,
 )
 from .shop import find_shop, get_current_shop, is_previewing
 
@@ -58,6 +59,30 @@ def with_siblings(product):
     if not product.group:
         return Product.objects.filter(pk=product.pk)
     return Product.objects.filter(shop=product.shop_id, group=product.group, is_active=True)
+
+
+def search(products, query):
+    """The products that have every word of the query somewhere."""
+    for word in query[:200].split():
+        products = products.filter(
+            Q(name__icontains=word)
+            | Q(option__icontains=word)
+            | Q(sku__icontains=word) & ~Q(sku__startswith=AUTO_SKU)
+            | Q(description__icontains=word)
+            | Q(category__name__icontains=word)
+        )
+    return products
+
+
+def one_per_group(products):
+    """Shows each group once, using its first option that matched."""
+    first = products.exclude(group="").order_by().values("group").annotate(first=Min("pk"))
+    return products.filter(Q(group="") | Q(pk__in=first.values("first")))
+
+
+def starting_first(text):
+    """Sorts names that start with the text before names that contain it, then the rest."""
+    return Case(When(name__istartswith=text, then=0), When(name__icontains=text, then=1), default=2)
 
 
 # --- Catalogue ------------------------------------------------------------
@@ -113,16 +138,8 @@ class ProductListView(generics.ListAPIView):
     }
 
     def get_queryset(self):
-        products = visible_products(self.request)
         params = self.request.query_params
-        for word in params.get("query", "")[:200].split():
-            products = products.filter(
-                Q(name__icontains=word)
-                | Q(option__icontains=word)
-                | Q(sku__icontains=word) & ~Q(sku__startswith=AUTO_SKU)
-                | Q(description__icontains=word)
-                | Q(category__name__icontains=word)
-            )
+        products = search(visible_products(self.request), params.get("query", ""))
         if category := params.get("category"):
             products = products.filter(category__slug=category)
         if exclude := params.get("exclude"):
@@ -136,13 +153,37 @@ class ProductListView(generics.ListAPIView):
         if params.get("on_sale") == "true":
             products = products.filter(compare_at_price__isnull=False)
 
-        # Show each group once, using its first option that matched.
-        first = products.exclude(group="").order_by().values("group").annotate(first=Min("pk"))
-        products = products.filter(Q(group="") | Q(pk__in=first.values("first")))
-        products = products.annotate(
+        products = one_per_group(products).annotate(
             average_rating=Avg("reviews__rating", filter=Q(reviews__is_hidden=False))
         )
         return products.order_by(*self.sorting.get(params.get("sort"), self.sorting["newest"]))
+
+
+class SuggestionView(APIView):
+    """What the search box offers while someone types."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "suggest"
+
+    def get(self, request):
+        query = " ".join(request.query_params.get("query", "")[:200].split())
+        if len(query) < 2:
+            return Response({"categories": [], "products": []})
+        visible = visible_products(request)
+        products = one_per_group(search(visible, query))
+        categories = (
+            Category.objects.filter(name__icontains=query, products__in=visible)
+            .distinct()
+            .order_by(starting_first(query), "name")
+        )
+        return Response(
+            {
+                "categories": CategorySerializer(categories[:3], many=True).data,
+                "products": SuggestionSerializer(
+                    products.order_by(starting_first(query), "name", "pk")[:6], many=True
+                ).data,
+            }
+        )
 
 
 class ProductDetailView(APIView):

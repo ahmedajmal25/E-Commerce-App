@@ -1,36 +1,55 @@
+import CategoryIcon from "@/components/store/CategoryIcon";
 import LinkProgress from "@/components/store/LinkProgress";
-import type { Category } from "@/lib/types";
+import ProductImage from "@/components/store/ProductImage";
+import type { Category, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 const MANY = 9;
 
-/** The categories, like the board by a department store's lifts. */
-const Directory = ({ categories, limit = Infinity }: { categories: Category[]; limit?: number }) => {
+// Pale enough for ink on any of them, and next to any shop's colour.
+const PAINTS = ["bg-[#ffe9a3]", "bg-[#cdeedd]", "bg-[#ffd6c9]", "bg-[#cfe5fb]", "bg-[#e4daf9]", "bg-[#fbd5e4]"];
+
+interface Props {
+  categories: Category[];
+  limit?: number;
+  /** Each category shows the photo of one of these, if it's among them. */
+  products?: Product[];
+}
+
+/** The departments, each with its own colour and something from its shelves. */
+const Directory = ({ categories, limit = Infinity, products = [] }: Props) => {
   const t = useTranslations("shop.shell");
-  const many = categories.length > MANY;
   const tooMany = categories.length > limit;
-  const links = categories
-    .slice(0, tooMany ? limit - 1 : undefined)
-    .map(({ slug, name }) => ({ name, href: `/categories/${slug}` }));
-  if (tooMany) links.push({ name: t("allCategories", { count: categories.length }), href: "/categories" });
+  const shown = categories.slice(0, tooMany ? limit - 1 : undefined);
+  const photos = new Map(products.filter(({ image }) => image).map(({ category, image }) => [category.slug, image]));
+  const tile = "group flex h-full min-h-20 items-center gap-3 overflow-hidden rounded-shop pl-4 leading-snug font-semibold text-ink sm:min-h-24 sm:pl-5 sm:text-lg";
   return (
-    <ul className={cn("grid gap-x-6 border-t-2 border-ink sm:gap-x-10 lg:grid-cols-3", many ? "grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-2")}>
-      {links.map(({ name, href }) => (
-        <li key={href} className="flex min-w-0 border-b border-line">
-          <Link
-            href={href}
-            className={cn(
-              "flex-1 self-center decoration-brand-edge decoration-2 underline-offset-8 wrap-anywhere hover:underline",
-              many ? "py-2.5 leading-snug font-medium" : "sign py-4 text-2xl sm:text-3xl"
-            )}
-          >
-            {name}
+    <ul className={cn("grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3", categories.length > MANY && "xl:grid-cols-4")}>
+      {shown.map(({ slug, name, icon }, index) => (
+        <li key={slug} className="min-w-0">
+          <Link href={`/categories/${slug}`} className={cn(tile, PAINTS[index % PAINTS.length])}>
+            <span className="min-w-0 flex-1 py-3 wrap-anywhere hyphens-auto group-hover:underline max-sm:pr-3">{name}</span>
+            <span className="relative grid h-full w-28 shrink-0 place-items-center overflow-hidden rounded-l-full max-sm:hidden">
+              {photos.has(slug) ? (
+                <ProductImage src={photos.get(slug) ?? ""} alt="" icon={icon} sizes="112px" />
+              ) : (
+                <CategoryIcon icon={icon} className="size-10 stroke-[1.25]" />
+              )}
+            </span>
             <LinkProgress />
           </Link>
         </li>
       ))}
+      {tooMany && (
+        <li>
+          <Link href="/categories" className={cn(tile, "bg-deep pr-4 text-white hover:underline")}>
+            {t("allCategories", { count: categories.length })}
+            <LinkProgress />
+          </Link>
+        </li>
+      )}
     </ul>
   );
 };

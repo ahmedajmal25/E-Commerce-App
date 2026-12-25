@@ -347,3 +347,9 @@ msgstr "Excel hat diese Sendungsnummer gekürzt. Verwenden Sie die Originaldatei
 #: tracking.py:136
 msgid "This tracking number is too long."
 msgstr "Diese Sendungsnummer ist zu lang."
+
+msgid "Accept invitation"
+msgstr "Einladung annehmen"
+
+msgid "See your stock"
+msgstr "Bestand ansehen"

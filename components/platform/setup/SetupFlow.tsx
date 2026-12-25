@@ -189,7 +189,7 @@ const Frame = ({ platform, shop, current, sketch, host, currency, children }: Fr
           </ol>
         </nav>
         <main className="mx-auto max-w-2xl pt-8">
-          <h1 ref={heading} tabIndex={-1} className="display mb-7 text-[clamp(2.9rem,9vw,4rem)] outline-none!">
+          <h1 ref={heading} tabIndex={-1} className="display mb-7 text-[clamp(1.875rem,6vw,2.5rem)] outline-none!">
             {isOpen ? t("isOpen", { name: shop?.name ?? "" }) : t(`steps.${current}.title`)}
           </h1>
           {children}

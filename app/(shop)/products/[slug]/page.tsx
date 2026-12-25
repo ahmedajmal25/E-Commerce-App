@@ -64,7 +64,7 @@ const ProductPage = async ({ params }: Props) => {
 const Related = async ({ title, category, exclude }: { title: string; category: string; exclude: string }) => {
   const [t, { results }] = await Promise.all([
     getTranslations("shop.product"),
-    getProducts({ category, exclude, page_size: 4 }),
+    getProducts({ category, exclude, page_size: 6 }),
   ]);
   return (
     <ProductSection

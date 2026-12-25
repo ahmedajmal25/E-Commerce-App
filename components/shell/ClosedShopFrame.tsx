@@ -3,8 +3,7 @@ import StoreProvider from "@/components/store/StoreProvider";
 import type { ClosedShop, Shop } from "@/lib/types";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import LanguagePicker from "./LanguagePicker";
-import LegalLinks from "./LegalLinks";
+import { FOOTER, SmallPrint } from "./Footer";
 
 interface Props {
   closed: ClosedShop;
@@ -27,9 +26,8 @@ const ClosedShopFrame = ({ closed, shop, children }: Props) => {
           <p className="container-shop pb-3">{t(closed.is_suspended ? "closed" : "openingSoon")}</p>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="mt-16 bg-wash pt-6 pb-8">
-          <LegalLinks guarantee={shop.eu_guarantee} />
-          <div className="container-shop"><LanguagePicker /></div>
+        <footer className={`mt-16 border-t-4 border-pop ${FOOTER}`}>
+          <SmallPrint shop={shop} />
         </footer>
       </StoreProvider>
     </div>

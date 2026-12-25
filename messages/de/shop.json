@@ -51,14 +51,19 @@
     "lookAround": "{shop} nimmt gerade keine Bestellungen an. Sie können sich trotzdem gern umsehen.",
     "footer": "Fußzeile",
     "shop": "Shop",
-    "questions": "Fragen? Schreiben Sie an <mail>{email}</mail>",
     "ordersAndDelivery": "Bestellung und Lieferung",
     "returns": "Rückgabe",
     "openingSoon": "Bald geöffnet",
     "openingSoonText": "Die Regale werden noch eingeräumt. Schauen Sie in Kürze wieder vorbei.",
     "report": "Diesen Shop melden",
     "closed": "Vorübergehend geschlossen",
-    "closedText": "Dieser Shop ist zurzeit nicht geöffnet. Wenn Sie auf eine Bestellung warten, funktioniert der Link in Ihrer Bestell-E-Mail weiterhin."
+    "closedText": "Dieser Shop ist zurzeit nicht geöffnet. Wenn Sie auf eine Bestellung warten, funktioniert der Link in Ihrer Bestell-E-Mail weiterhin.",
+    "freeDelivery": "{place}: kostenlose Lieferung",
+    "freeDeliveryOver": "{place}: kostenlose Lieferung ab {price}",
+    "deliveryFee": "{place}: Versand {price}",
+    "freePickup": "Kostenlose Abholung",
+    "readReturns": "Rückgabebedingungen lesen",
+    "helpAndAccount": "Hilfe und Konto"
   },
   "states": {
     "missingTitle": "Diese Seite gibt es nicht",
@@ -340,5 +345,13 @@
     "changesSaved": "Änderungen gespeichert",
     "changePassword": "Um Ihr Passwort zu ändern, <link>fordern Sie einen Link per E-Mail an</link>.",
     "wishlistEmpty": "Noch nichts gemerkt. Mit „Auf die Merkliste“ bei einem Artikel landet er hier."
+  },
+  "search": {
+    "list": "Vorschläge",
+    "categories": "Kategorien",
+    "products": "Produkte",
+    "seeAll": "Alle Ergebnisse für „{query}“ anzeigen",
+    "none": "Keine Treffer für „{query}“. Versuchen Sie ein kürzeres Wort.",
+    "count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}"
   }
 }

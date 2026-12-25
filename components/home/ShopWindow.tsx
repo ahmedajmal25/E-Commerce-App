@@ -14,18 +14,19 @@ const ShopWindow = ({ shop, products, isEmpty }: { shop: Shop; products: Product
   const t = useTranslations("shop");
   return (
     <section
-      className="bg-brand text-on-brand"
+      className="bg-pop text-ink"
       // The display stands on the pavement: the colour stops a little above its feet.
-      style={{ backgroundImage: products.length ? "linear-gradient(to top, #fff 3rem, transparent 3rem)" : undefined }}
+      style={{ backgroundImage: products.length ? "linear-gradient(to top, var(--ground) 3rem, transparent 3rem)" : undefined }}
     >
-      <div className={cn("container-shop grid gap-x-14 gap-y-10 pt-12 lg:pt-16", products.length ? "lg:grid-cols-[5fr_6fr]" : "pb-12 lg:pb-16")}>
+      <div className="awning" aria-hidden />
+      <div className={cn("container-shop grid gap-x-14 gap-y-10 pt-8 lg:pt-10", products.length ? "lg:grid-cols-[5fr_6fr]" : "pb-12 lg:pb-16")}>
         <div className={cn("flex flex-col items-start gap-6", products.length && "lg:self-center lg:pb-28")}>
           <h1 className="sign text-[clamp(2.25rem,4.6vw,4.25rem)]">{shop.tagline || shop.name}</h1>
           {shop.description && (
             <p className="line-clamp-5 max-w-[34rem] text-lg whitespace-pre-line">{shop.description}</p>
           )}
           {products.length > 0 && (
-            <Link href="/products" className={cn(buttonStyles({ look: "plain" }), "border-ink text-lg")}>
+            <Link href="/products" className={cn(buttonStyles(), "min-h-12 px-6 text-lg")}>
               {t("common.seeAllProducts")}
               <LinkProgress />
             </Link>

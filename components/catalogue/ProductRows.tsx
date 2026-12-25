@@ -3,9 +3,10 @@ import ProductImage from "@/components/store/ProductImage";
 import ProductPrice from "@/components/store/ProductPrice";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import QuickAdd from "./QuickAdd";
+import QuickAdd, { CartButton } from "./QuickAdd";
 
 /** The catalogue's list: everything needed to pick the right one, without opening it. */
 const ProductRows = ({ products, className }: { products: Product[]; className?: string }) => {
@@ -13,11 +14,11 @@ const ProductRows = ({ products, className }: { products: Product[]; className?:
   // The photo column is only there when something goes in it.
   const hasPhotos = products.some(({ image }) => image);
   return (
-    <ul className={cn("border-t-2 border-ink", className)}>
+    <ul className={cn("overflow-hidden rounded-shop border border-line bg-white [&>li:last-child]:border-b-0", className)}>
       {products.map((product) => (
         <li
           key={product.id}
-          className="relative flex min-h-16 items-center gap-2 border-b border-line py-2.5 has-[a:hover]:bg-wash min-[23rem]:gap-3 sm:gap-5 sm:px-2"
+          className="relative flex min-h-16 items-center gap-2 border-b border-line px-2 py-2.5 has-[a:hover]:bg-wash min-[23rem]:gap-3 min-[23rem]:px-2.5 sm:gap-5 sm:px-4"
         >
           {hasPhotos && (
             <span className="relative size-14 shrink-0 overflow-hidden rounded-shop sm:size-16">
@@ -39,13 +40,17 @@ const ProductRows = ({ products, className }: { products: Product[]; className?:
           </div>
           <p className="shrink-0 text-right max-sm:max-w-20 sm:w-24 [&>span]:justify-end"><ProductPrice product={product} /></p>
           {/* Above the link, which covers the whole row. */}
-          <div className="relative z-10 w-20 shrink-0 empty:pointer-events-none min-[23rem]:w-[5.5rem] sm:w-24">
+          <div className="relative z-10 w-11 shrink-0 sm:w-28">
             {product.group ? (
               <Link href={`/products/${product.slug}`} tabIndex={-1} aria-hidden className="link flex min-h-11 items-center justify-center">
-                {t("list.choose")}
+                <ChevronRight className="size-5 sm:hidden" />
+                <span className="max-sm:hidden">{t("list.choose")}</span>
               </Link>
             ) : (
-              <QuickAdd product={product} />
+              <>
+                <CartButton product={product} className="sm:hidden" />
+                <div className="max-sm:hidden"><QuickAdd product={product} /></div>
+              </>
             )}
           </div>
         </li>

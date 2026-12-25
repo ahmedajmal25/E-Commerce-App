@@ -18,7 +18,7 @@ const PageHeader = ({ title, back, children }: Props) => (
       </Link>
     )}
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-      <h1 className="display min-w-0 text-[2.6rem] [overflow-wrap:anywhere]">{title}</h1>
+      <h1 className="display min-w-0 text-[1.625rem] [overflow-wrap:anywhere]">{title}</h1>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}
     </div>
   </header>

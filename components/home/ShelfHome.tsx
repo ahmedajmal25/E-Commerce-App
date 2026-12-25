@@ -8,7 +8,7 @@ import { onceEach, pickDisplay } from "./choices";
 import Directory from "./Directory";
 import ShopWindow, { WINDOW_SIZE } from "./ShopWindow";
 
-const ROW = 4;
+const ROW = 6;
 const WORTH_A_SECTION = 3;
 
 const ShelfHome = async ({ shop }: { shop: Shop }) => {
@@ -27,7 +27,9 @@ const ShelfHome = async ({ shop }: { shop: Shop }) => {
   }
 
   const unseen = onceEach(inWindow);
-  const picks = unseen(featured.results, 2 * ROW, WORTH_A_SECTION);
+  // Whole rows only; the rest come first further down.
+  const pickable = featured.results.filter(({ id }) => !inWindow.some((product) => product.id === id)).length;
+  const picks = unseen(featured.results, Math.max(ROW, pickable - (pickable % ROW)), WORTH_A_SECTION);
   const onSale = unseen(sale.results, ROW, WORTH_A_SECTION);
   const others = unseen([...featured.results, ...newest.results]);
   return (
@@ -36,13 +38,14 @@ const ShelfHome = async ({ shop }: { shop: Shop }) => {
       {categories.length > 1 && (
         <section className="container-shop mt-14" aria-labelledby="directory">
           <h2 id="directory" className="sr-only">{t("shell.categories")}</h2>
-          <Directory categories={categories} limit={12} />
+          <Directory categories={categories} limit={12} products={[...newest.results, ...featured.results]} />
         </section>
       )}
       <ProductSection title={t("home.picks")} products={picks} />
       <ProductSection
         title={t("home.onSale")}
         products={onSale}
+        onDeep
         more={{ href: listingHref({ on_sale: true }), label: t("home.seeSale") }}
       />
       <ProductSection

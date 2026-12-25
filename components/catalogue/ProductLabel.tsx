@@ -10,7 +10,7 @@ const ProductLabel = ({ product }: { product: Product }) => {
   return isSoldOut(product) ? (
     <span className="inline-block rounded-[2px] border border-edge bg-white px-2 py-0.5 text-sm font-semibold text-ink">{t("common.soldOut")}</span>
   ) : product.compare_at_price ? (
-    <span className="inline-block rounded-[2px] border border-brand-edge bg-brand px-2 py-0.5 text-sm font-semibold text-on-brand">{t("list.sale")}</span>
+    <span className="inline-block rounded-[2px] bg-pop px-2 py-0.5 text-sm font-bold text-ink">{t("list.sale")}</span>
   ) : null;
 };
 

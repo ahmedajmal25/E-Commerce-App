@@ -24,7 +24,7 @@ const ShelfProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => {
     return (
       <div className="container-shop pt-6">
         {breadcrumb}
-        <div className="grid gap-x-12 gap-y-8 rounded-shop border-t-8 border-brand-edge bg-wash p-5 sm:p-10 lg:grid-cols-[1.5fr_1fr]">
+        <div className="grid gap-x-12 gap-y-8 rounded-shop border border-t-8 border-line border-t-brand-edge bg-white p-5 sm:p-10 lg:grid-cols-[1.5fr_1fr]">
           <div className="space-y-4">
             <h1 className="sign text-3xl text-pretty wrap-anywhere sm:text-5xl">{name}</h1>
             <RatingLink rating={rating} />
@@ -50,13 +50,15 @@ const ShelfProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => {
           <ProductImage key={image} src={image} alt={name} icon={category.icon} sizes="(min-width: 1024px) 50vw, 100vw" priority />
         </div>
         <div className="flex min-w-0 flex-col gap-7">
-          <div className="space-y-3">
-            <h1 className="sign text-3xl text-pretty wrap-anywhere sm:text-4xl">{name}</h1>
-            <RatingLink rating={rating} />
-            <p className="text-2xl"><ProductPrice product={product} /></p>
-            <PriceNote content={product.content} />
+          <div className="flex flex-col gap-6 rounded-shop border border-line bg-white p-5 sm:p-7">
+            <div className="space-y-3">
+              <h1 className="sign text-3xl text-pretty wrap-anywhere sm:text-4xl">{name}</h1>
+              <RatingLink rating={rating} />
+              <p className="text-3xl"><ProductPrice product={product} /></p>
+              <PriceNote content={product.content} />
+            </div>
+            {buying}
           </div>
-          {buying}
           {about}
           {facts}
         </div>

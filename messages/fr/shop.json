@@ -51,14 +51,19 @@
     "lookAround": "{shop} ne prend pas de commandes pour le moment, mais la visite reste ouverte.",
     "footer": "Pied de page",
     "shop": "Boutique",
-    "questions": "Une question ? Écrivez à <mail>{email}</mail>",
     "ordersAndDelivery": "Commandes et livraison",
     "returns": "Retours",
     "openingSoon": "Ouverture prochaine",
     "openingSoonText": "Les étagères se remplissent encore. Revenez d’ici peu pour faire un tour.",
     "report": "Signaler cette boutique",
     "closed": "Fermée pour le moment",
-    "closedText": "Cette boutique n’est pas ouverte actuellement. Si vous attendez une commande, le lien dans votre e-mail de commande fonctionne toujours."
+    "closedText": "Cette boutique n’est pas ouverte actuellement. Si vous attendez une commande, le lien dans votre e-mail de commande fonctionne toujours.",
+    "freeDelivery": "{place} : livraison gratuite",
+    "freeDeliveryOver": "{place} : livraison gratuite dès {price}",
+    "deliveryFee": "{place} : livraison {price}",
+    "freePickup": "Retrait gratuit",
+    "readReturns": "Lire nos conditions de retour",
+    "helpAndAccount": "Aide et compte"
   },
   "states": {
     "missingTitle": "Page introuvable",
@@ -340,5 +345,13 @@
     "changesSaved": "Modifications enregistrées",
     "changePassword": "Pour changer de mot de passe, <link>demandez un lien par e-mail</link>.",
     "wishlistEmpty": "Rien pour l’instant. Utilisez « Ajouter à la liste d’envies » sur un produit pour le garder ici."
+  },
+  "search": {
+    "list": "Suggestions",
+    "categories": "Catégories",
+    "products": "Produits",
+    "seeAll": "Voir tous les résultats pour « {query} »",
+    "none": "Aucun résultat pour « {query} ». Essayez un mot plus court.",
+    "count": "{count, plural, one {# suggestion} other {# suggestions}}"
   }
 }

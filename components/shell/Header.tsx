@@ -30,17 +30,23 @@ const CatalogueHeader = ({ categories }: Props) => (
   </header>
 );
 
-/** The sign above the door, with the departments below it. */
+/** The sign above the door in the shop's colour, with the departments on a darker board below it. */
 const ShelfHeader = ({ categories }: Props) => (
-  <header className="sticky top-0 z-30 border-b border-line bg-white lg:static">
+  <header className="sticky top-0 z-30 bg-brand text-on-brand lg:static [&_:focus-visible]:outline-current">
     <div className="container-shop flex flex-wrap items-center gap-x-1 pb-3 lg:h-20 lg:flex-nowrap lg:gap-x-8 lg:pb-0">
       <MobileMenu categories={categories} />
-      <HomeLink className="flex-1 basis-0 max-lg:py-3" />
-      <Search className="lg:max-w-md" />
+      <HomeLink plate className="flex-1 basis-0 max-lg:py-3" />
+      <Search className="lg:max-w-lg" />
       <AccountLink />
-      <CartLink />
+      <CartLink inverted />
     </div>
-    <CategoryBar categories={categories} className="flex flex-wrap gap-x-7 pb-1" linkClassName="py-2.5" />
+    <div className="bg-deep text-white">
+      <CategoryBar
+        categories={categories}
+        className="flex flex-wrap gap-x-7"
+        linkClassName="py-3 font-medium decoration-pop aria-[current]:text-pop"
+      />
+    </div>
   </header>
 );
 

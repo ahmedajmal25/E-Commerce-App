@@ -18,7 +18,7 @@ const Notices = ({ shop }: { shop: Shop }) => {
         )
       )}
       {shop.announcement && (
-        <p className="border-b border-line bg-wash px-4 py-2 text-center">{shop.announcement}</p>
+        <p className="bg-deep px-4 py-2 text-center text-white">{shop.announcement}</p>
       )}
     </>
   );

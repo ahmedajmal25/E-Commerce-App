@@ -19,15 +19,17 @@ const ShowcaseHome = async ({ shop }: { shop: Shop }) => {
 
   return (
     <>
-      <div className="container-shop py-10 text-center lg:py-14">
-        {/* The shop's name is already set large above this. */}
-        <h1 className={shop.tagline ? "sign mx-auto max-w-5xl text-[clamp(2.5rem,6.5vw,6rem)] leading-[1.02]" : "sr-only"}>
-          {shop.tagline || shop.name}
-        </h1>
-        {shop.description && (
-          <p className="mx-auto max-w-[42rem] text-lg whitespace-pre-line not-first:mt-7 lg:text-xl">{shop.description}</p>
-        )}
-        {!newest.count && <p className="mt-6 text-lg">{t("comeBack")}</p>}
+      <div className="bg-pop-soft">
+        <div className="container-shop py-10 text-center lg:py-14">
+          {/* The shop's name is already set large above this. */}
+          <h1 className={shop.tagline ? "sign mx-auto max-w-5xl text-[clamp(2.5rem,6.5vw,6rem)] leading-[1.02]" : "sr-only"}>
+            {shop.tagline || shop.name}
+          </h1>
+          {shop.description && (
+            <p className="mx-auto max-w-[42rem] text-lg whitespace-pre-line not-first:mt-7 lg:text-xl">{shop.description}</p>
+          )}
+          {!newest.count && <p className="mt-6 text-lg">{t("comeBack")}</p>}
+        </div>
       </div>
       {centrepiece && <Centrepiece product={centrepiece} />}
       <ProductSection

@@ -2,7 +2,6 @@ import { buttonStyles } from "@/components/form/buttonStyles";
 import CategoryLinks from "@/components/shell/CategoryLinks";
 import { getCategories, getProducts, getShop } from "@/lib/api";
 import type { Theme } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -27,9 +26,9 @@ const ProductBrowser = async ({ title, intro, listing }: Props) => {
     getProducts({ ...listing, sort: listing.sort || DEFAULT_SORT[theme], page_size: pageSize }),
   ]);
   const count = t("list.count", { count: products.count });
-  const list = (
+  const filters = <Filters listing={listing} categories={categories} />;
+  const found = (
     <>
-      <Filters listing={listing} categories={categories} />
       {products.count ? (
         <ProductList products={products.results} eager={4} className={SPACE_ABOVE[theme]} />
       ) : (
@@ -41,13 +40,13 @@ const ProductBrowser = async ({ title, intro, listing }: Props) => {
 
   if (theme === "catalogue") {
     return (
-      <div className="container-shop grid gap-x-10 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-8">
+      <div className="container-shop grid grid-cols-[minmax(0,1fr)] gap-x-10 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-8">
         {categories.length > 1 ? (
           <nav aria-label={t("shell.categories")} className="max-lg:hidden">
             <CategoryLinks
               categories={categories}
-              className="border-t-2 border-ink"
-              linkClassName="border-b border-line py-2 leading-snug aria-[current]:font-semibold"
+              className="overflow-hidden rounded-shop border border-line bg-white"
+              linkClassName="border-b border-line px-3 py-2.5 leading-snug aria-[current]:bg-pop-soft aria-[current]:font-semibold"
             />
           </nav>
         ) : null}
@@ -57,21 +56,39 @@ const ProductBrowser = async ({ title, intro, listing }: Props) => {
             <p role="status" className="text-ink-soft">{count}</p>
           </div>
           {intro && <p className="mb-5 max-w-prose whitespace-pre-line">{intro}</p>}
-          {list}
+          {filters}
+          {found}
         </div>
       </div>
     );
   }
-  const isShowcase = theme === "showcase";
-  return (
-    <div className={cn("container-shop", isShowcase ? "py-12 lg:py-20" : "py-10")}>
-      <div className={isShowcase ? "mb-10 text-center lg:mb-14" : "mb-6"}>
-        <h1 className={cn("sign", isShowcase ? "text-4xl sm:text-6xl" : "text-3xl sm:text-4xl")}>{title}</h1>
-        {intro && <p className={cn("mt-4 max-w-prose text-lg whitespace-pre-line", isShowcase && "mx-auto")}>{intro}</p>}
-        <p role="status" className="mt-2 text-ink-soft">{count}</p>
+  if (theme === "showcase") {
+    return (
+      <div className="container-shop py-12 lg:py-20">
+        <div className="mb-10 text-center lg:mb-14">
+          <h1 className="sign text-4xl sm:text-6xl">{title}</h1>
+          {intro && <p className="mx-auto mt-4 max-w-prose text-lg whitespace-pre-line">{intro}</p>}
+          <p role="status" className="mt-2 text-ink-soft">{count}</p>
+        </div>
+        {filters}
+        {found}
       </div>
-      {list}
-    </div>
+    );
+  }
+  return (
+    <>
+      <div className="bg-pop-soft">
+        <div className="container-shop flex flex-col gap-4 py-5 lg:py-6">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="sign text-2xl sm:text-3xl">{title}</h1>
+            <p role="status" className="text-ink-soft">{count}</p>
+          </div>
+          {intro && <p className="max-w-prose whitespace-pre-line">{intro}</p>}
+          {filters}
+        </div>
+      </div>
+      <div className="container-shop pb-10">{found}</div>
+    </>
   );
 };
 

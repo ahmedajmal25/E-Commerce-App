@@ -48,7 +48,7 @@ const ListHero = ({ platform, host, signedIn }: Props) => {
   return (
     <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-10 px-5 pt-8 sm:px-8 lg:grid-cols-[1fr_1.15fr]">
       <div className="min-w-0 lg:pb-12">
-        <h1 className="display text-[clamp(3.2rem,9vw,5.75rem)] leading-[0.9]!">{t("headline")}</h1>
+        <h1 className="display text-[clamp(2.1rem,5.8vw,3.6rem)] leading-[1.02]!">{t("headline")}</h1>
         <p className="mt-5 max-w-lg text-xl leading-snug">{t("intro")}</p>
         <p className="mb-6 mt-3 max-w-lg font-semibold">{t("for")}</p>
         <ListReader list={list} />

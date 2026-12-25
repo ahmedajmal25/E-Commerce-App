@@ -546,3 +546,24 @@ msgstr "Bestätigen Sie Ihre E-Mail-Adresse, bevor Sie öffnen."
 
 msgid "The owner has to confirm their email address before the shop can open."
 msgstr "Der Inhaber muss seine E-Mail-Adresse bestätigen, bevor der Shop öffnen kann."
+
+msgid "Choose a new password"
+msgstr "Neues Passwort wählen"
+
+msgid "Confirm email address"
+msgstr "E-Mail-Adresse bestätigen"
+
+msgid "See your order"
+msgstr "Bestellung ansehen"
+
+msgid "Open order"
+msgstr "Bestellung öffnen"
+
+msgid "Track your parcel"
+msgstr "Sendung verfolgen"
+
+msgid "View product"
+msgstr "Produkt ansehen"
+
+msgid "Subscribe"
+msgstr "Abonnieren"

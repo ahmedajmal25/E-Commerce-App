@@ -346,3 +346,9 @@ msgstr "Excel a raccourci ce numéro de suivi. Utilisez le fichier d'origine du 
 #: tracking.py:136
 msgid "This tracking number is too long."
 msgstr "Ce numéro de suivi est trop long."
+
+msgid "Accept invitation"
+msgstr "Accepter l’invitation"
+
+msgid "See your stock"
+msgstr "Voir votre stock"

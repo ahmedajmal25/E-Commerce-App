@@ -28,7 +28,7 @@ const PackingSlip = ({ order }: { order: ManagedOrder }) => {
       </header>
       <div className="mt-6">
         <p className="font-bold">{order.pickup ? t("collects") : t("sendTo")}</p>
-        <p className="text-xl leading-snug">
+        <p className="[overflow-wrap:anywhere] text-xl leading-snug">
           {order.full_name}<br />
           {!order.pickup && (
             <>

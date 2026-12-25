@@ -17,7 +17,7 @@ const LanguagePicker = ({ className = "" }: { className?: string }) => {
         chooseLanguage(event.target.value);
         router.refresh();
       }}
-      className={`min-h-11 cursor-pointer rounded-md border-[1.5px] border-(--edge) bg-white px-2 text-(--ink) ${className}`}
+      className={`dropdown min-h-11 cursor-pointer rounded-md border-[1.5px] border-(--edge) bg-white pl-3 text-(--ink) ${className}`}
     >
       {Object.entries(LANGUAGES).map(([code, name]) => (
         <option key={code} value={code}>{name}</option>
