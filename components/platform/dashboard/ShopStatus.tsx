@@ -13,7 +13,7 @@ import { useToaster } from "../ui/Toaster";
 /** Whether the shop is open to visitors, with the ways to look at it and change that. */
 const ShopStatus = ({ hasProducts, onChange }: { hasProducts: boolean; onChange: () => void }) => {
   const t = useTranslations("platform.status");
-  const { shop, setShop } = useShop();
+  const { shop, setShop, may } = useShop();
   const { say, sayError } = useToaster();
   const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -59,7 +59,7 @@ const ShopStatus = ({ hasProducts, onChange }: { hasProducts: boolean; onChange:
         {shop.is_published ? (
           <>
             <a href={shop.url} target="_blank" rel="noreferrer" className="btn btn-secondary">{t("view")}</a>
-            <Button variant="quiet" onClick={() => setClosing(true)}>{t("unpublish")}</Button>
+            {may("owner") && <Button variant="quiet" onClick={() => setClosing(true)}>{t("unpublish")}</Button>}
           </>
         ) : (
           <>

@@ -8,10 +8,12 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import F, Q
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext as _, gettext_lazy
+
+from business import texts
 
 from .formats import money_text
 from .pricing import CENT
@@ -455,6 +457,11 @@ class Order(models.Model):
     class Payment(models.TextChoices):
         CARD = "card", gettext_lazy("Card")
         DELIVERY = "delivery", gettext_lazy("On delivery")
+        # Only for orders that staff enter by hand.
+        CASH = "cash", texts.CASH
+        TERMINAL = "terminal", texts.CARD_TERMINAL
+        LATER = "later", texts.PAY_LATER
+        TRANSFER = "transfer", texts.BANK_TRANSFER
 
     shop = models.ForeignKey(Shop, models.PROTECT, related_name="orders")
     user = models.ForeignKey(
@@ -512,6 +519,8 @@ class Order(models.Model):
 
     @property
     def status_label(self):
+        if self.status == self.Status.CONFIRMED and self.payment_method == self.Payment.LATER:
+            return str(texts.NOT_PAID_YET)
         at_pickup = {
             self.Status.CONFIRMED: _("Confirmed, pay at pickup"),
             self.Status.SHIPPED: _("Ready to collect"),
@@ -550,9 +559,3 @@ class OrderItem(models.Model):
     @property
     def subtotal(self):
         return self.price * self.quantity
-
-
-def return_stock(items):
-    for item in items:
-        if item.product_id:
-            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)

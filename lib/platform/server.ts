@@ -2,6 +2,7 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
 import type { Overview, ShopSettings } from "../manage-types";
+import type { ManagedShopRef } from "../business";
 import type { User } from "../types";
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
@@ -24,4 +25,5 @@ export const getVisitor = cache(async () => {
 });
 
 export const getOwnShop = cache(() => getOwn<ShopSettings>("manage/shop"));
+export const getOwnShops = cache(() => getOwn<ManagedShopRef[]>("manage/shops"));
 export const getOwnOverview = cache(() => getOwn<Overview>("manage/overview"));

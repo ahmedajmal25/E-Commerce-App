@@ -13,7 +13,10 @@ from rest_framework.exceptions import ValidationError
 from store import checkout
 from store.emails import quietly
 from store.formats import language
-from store.models import Order, return_stock
+from business.models import OrderEvent, StockChange
+from business.stock import return_stock
+from business.timeline import record
+from store.models import Order
 
 from . import emails, refunds
 from .amounts import paid_for, value_of
@@ -99,7 +102,7 @@ def answer(request, accept, message="", exemption=""):
 
 
 @transaction.atomic
-def receive(request, restock=None):
+def receive(request, restock=None, by=None):
     """`restock` is {return item id: how many go back in stock}; all of them if left out."""
     _order, request = locked(request)
     if request.received_at or request.status == Status.DECLINED:
@@ -114,7 +117,8 @@ def receive(request, restock=None):
         back.append(
             type(item.order_item)(product_id=item.order_item.product_id, quantity=item.restocked)
         )
-    return_stock(back)
+    return_stock(back, StockChange.Reason.RETURN, request.order, by)
+    record(request.order, OrderEvent.Kind.RETURNED, by, items=sum(item.quantity for item in items))
     request.received_at = timezone.now()
     if request.status != Status.REFUNDED:
         request.status = Status.RECEIVED
@@ -139,7 +143,7 @@ def refund_for(request):
     return wanted, max(min(sum(wanted.values()), left), 0)
 
 
-def refund(request, amount, already_refunded, paid_back=False):
+def refund(request, amount, already_refunded, paid_back=False, by=None):
     message = _("Stripe couldn't make this refund, so nothing was changed.")
     with refunds.stripe_problems(request.order, message), transaction.atomic():
         order, request = locked(request)
@@ -147,7 +151,7 @@ def refund(request, amount, already_refunded, paid_back=False):
             raise ValidationError({"detail": _("This request is already closed.")})
         wanted, _suggested = refund_for(request)
         refunds.give_back_locked(
-            order, amount, already_refunded, paid_back, return_request=request, wanted=wanted
+            order, amount, already_refunded, paid_back, return_request=request, wanted=wanted, by=by
         )
         request.status = Status.REFUNDED
         request.save(update_fields=["status"])

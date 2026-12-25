@@ -5,6 +5,7 @@ import { useFormat } from "@/lib/platform/useFormat";
 import { useLoad } from "@/lib/platform/useLoad";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useShop } from "../ShopContext";
 import Button from "../ui/Button";
 import { LoadFailed } from "../ui/States";
 import ReturnCard, { RefundForm } from "./ReturnCard";
@@ -22,13 +23,14 @@ const AfterSalesPanel = ({ number, currency, onChange }: Props) => {
   const { money, dateTime } = useFormat();
   const { data, error, reload } = useLoad<ManagedAftersales>(`manage/orders/${encodeURIComponent(number)}/aftersales`);
   const [refunding, setRefunding] = useState(false);
+  const { may } = useShop();
   if (!data) return error ? <LoadFailed error={error} onRetry={reload} /> : null;
 
   const changed = async () => {
     setRefunding(false);
     await Promise.all([reload(), onChange()]);
   };
-  const canRefund = data.refund_method && Number(data.refundable) > 0;
+  const canRefund = may("manager") && data.refund_method && Number(data.refundable) > 0;
   if (!data.documents.length && !data.returns.length && !data.refunds.length && !canRefund) return null;
 
   return (

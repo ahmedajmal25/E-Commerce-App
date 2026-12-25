@@ -159,10 +159,13 @@ class ListChangesSerializer(serializers.Serializer):
 
 class ManageOrderSerializer(OrderSerializer):
     class Meta(OrderSerializer.Meta):
-        fields = [*OrderSerializer.Meta.fields, "payment_label", "discount_code", "carrier", "language"]
+        fields = [*OrderSerializer.Meta.fields, "payment_label", "discount_code", "carrier", "language", "place", "phone"]
 
     payment_label = serializers.CharField(read_only=True)
     discount_code = serializers.CharField(source="discount_code.code", default=None)
+    # Where staff took the order. Empty for orders from the online shop.
+    place = serializers.CharField(source="offline_sale.place", default="")
+    phone = serializers.CharField(source="offline_sale.phone", default="")
 
 
 class ShipSerializer(serializers.ModelSerializer):

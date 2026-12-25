@@ -63,7 +63,8 @@ def issue(order, kind, total, content, **links):
             },
             "order_number": order.number,
             "ordered_at": order.created_at.isoformat(),
-            "delivered_at": order.shipped_at.isoformat(),
+            # Sales handed over at the counter were never shipped.
+            "delivered_at": (order.shipped_at or order.delivered_at).isoformat(),
             "currency": order.currency,
             "small_business": order.small_business,
             "note": note,

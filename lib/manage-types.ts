@@ -81,6 +81,9 @@ export interface ManagedCategory {
 
 export interface ManagedOrder extends Order {
   payment_label: string;
+  /** "shop" or "phone" for sales entered by hand, empty for online orders. */
+  place: string;
+  phone: string;
   /** A code from Platform.carriers, "other" or empty. */
   carrier: string;
   /** What the customer reads the shop in. */

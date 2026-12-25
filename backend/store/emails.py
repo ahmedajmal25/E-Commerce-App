@@ -10,6 +10,8 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.utils.translation import gettext as _
 
+from business import texts
+
 from .formats import country_text, day_text, money_text
 
 logger = logging.getLogger(__name__)
@@ -40,6 +42,8 @@ def written_in(find_language):
 
 def send(to, subject, paragraphs, shop=None, attachments=()):
     """Send as the shop, or as the platform when there is no shop."""
+    if not to:  # Orders entered by hand don't always have an address.
+        return
     name = shop.name if shop else settings.PLATFORM_NAME
     EmailMessage(
         subject=" ".join(subject.split()),  # Names could contain line breaks.
@@ -110,8 +114,10 @@ def order_link(order):
 def send_order_confirmation(order):
     from aftersales.legal import withdrawal_text  # It builds on this module.
 
-    if order.payment_method == order.Payment.CARD:
+    if order.paid_at:
         payment = _("Thank you! We've received your payment.")
+    elif order.payment_method == order.Payment.LATER:
+        payment = str(texts.WILL_PAY_LATER)
     elif order.pickup:
         payment = _("Thank you! You pay when you collect your order.")
     else:

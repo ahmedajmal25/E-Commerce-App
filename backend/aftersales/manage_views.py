@@ -7,6 +7,7 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 
+from business.access import Role, require
 from store.manage_views import OwnerView
 
 from . import documents, export, legal, refunds, returns
@@ -25,6 +26,8 @@ from .views import pdf_response
 
 
 class SellerView(OwnerView):
+    open_to = Role.MANAGER
+
     def answer(self, **extra):
         seller = seller_of(self.shop)
         return Response(
@@ -49,6 +52,8 @@ class SellerView(OwnerView):
 
 
 class OrderView(OwnerView):
+    open_to = Role.HELPER
+
     def order(self, number):
         return get_object_or_404(self.shop.orders, number=number)
 
@@ -72,20 +77,26 @@ class OrderAftersalesView(OrderView):
 
 
 class OrderRefundView(OrderView):
+    open_to = Role.MANAGER
+
     def post(self, request, number):
         order = self.order(number)
         given = RefundInput(data=request.data)
         given.is_valid(raise_exception=True)
-        refunds.give_back(order, **given.validated_data)
+        refunds.give_back(order, **given.validated_data, by=request.user)
         return self.summary(order)
 
 
 class DocumentView(OwnerView):
+    open_to = Role.HELPER
+
     def get(self, request, pk):
         return pdf_response(get_object_or_404(self.shop.documents, pk=pk))
 
 
 class ExportView(OwnerView):
+    open_to = Role.MANAGER
+
     def get(self, request):
         month = request.query_params.get("month", "")
         try:
@@ -101,6 +112,8 @@ class ExportView(OwnerView):
 
 
 class ReturnsView(OwnerView):
+    open_to = Role.HELPER
+
     def get(self, request):
         found = ReturnRequest.objects.filter(order__shop=self.shop).select_related("order")
         if status := request.query_params.get("status"):
@@ -109,7 +122,11 @@ class ReturnsView(OwnerView):
 
 
 class ReturnActionView(OwnerView):
+    open_to = Role.HELPER
+
     def post(self, request, pk, action):
+        if action == "refund":
+            require(self.role, Role.MANAGER)
         found = get_object_or_404(ReturnRequest, pk=pk, order__shop=self.shop)
         inputs = {
             "accept": AnswerInput, "decline": AnswerInput, "receive": ReceiveInput,
@@ -123,15 +140,16 @@ class ReturnActionView(OwnerView):
         if action in ["accept", "decline"]:
             returns.answer(found, action == "accept", **data)
         elif action == "receive":
-            returns.receive(found, data.get("restock"))
+            returns.receive(found, data.get("restock"), request.user)
         else:
             data.pop("reason", None)
-            returns.refund(found, **data)
+            returns.refund(found, **data, by=request.user)
         found.refresh_from_db()
         return Response(ManageReturnSerializer(found).data)
 
 
 class LegalTextsView(OwnerView):
+    open_to = Role.MANAGER
     """?language= picks which version to read or edit."""
 
     def language(self, value):
@@ -143,6 +161,8 @@ class LegalTextsView(OwnerView):
 
 
 class LegalTextView(LegalTextsView):
+    http_method_names = ["put", "delete", "options"]  # Reading is for the list.
+
     def kind(self, kind):
         if kind not in legal.titles():
             raise NotFound

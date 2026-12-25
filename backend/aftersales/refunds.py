@@ -14,6 +14,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
+from business.models import OrderEvent
+from business.timeline import record as note_event
 from store import checkout
 from store.emails import quietly
 from store.formats import money_text
@@ -45,7 +47,7 @@ def method_for(order):
     return Method.NOT_PAID if order.status == Order.Status.SHIPPED else None
 
 
-def record(order, amount, method, reason="", return_request=None, wanted=None):
+def record(order, amount, method, reason="", return_request=None, wanted=None, by=None):
     """Write down a refund that was made. The caller has locked the order."""
     before = [line for refund in order.refunds.all() for line in refund.tax_lines]
     refund = Refund.objects.create(
@@ -60,6 +62,7 @@ def record(order, amount, method, reason="", return_request=None, wanted=None):
         order.refunded_at = timezone.now()
         order.save(update_fields=["refunded_at"])
     documents.credit_note(refund)
+    note_event(order, OrderEvent.Kind.REFUNDED, by, amount=str(amount))
     return refund
 
 
@@ -123,13 +126,13 @@ def give_back_locked(order, amount, already_refunded, paid_back, **details):
     return refund
 
 
-def refund_the_rest(order):
+def refund_the_rest(order, by=None):
     """For an order that is being cancelled. The caller has locked it."""
     rest = order.total - refunded(order)
     if order.paid_at and rest > 0:
         method = method_for(order)
         pay_back(order, rest, method)
-        record(order, rest, method)
+        record(order, rest, method, by=by)
 
 
 def amount_refunded(charge, order):

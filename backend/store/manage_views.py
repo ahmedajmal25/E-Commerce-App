@@ -24,6 +24,11 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from aftersales.seller import seller_warnings
+from business import texts
+from business.access import Role, current_shop, needed_role, require, work_on
+from business.models import StockSettings
+from business.stock import low_stock, note_edit, note_new
+from business.times import shop_time
 
 from . import billing, checkout, jobs
 from .manage_serializers import (
@@ -54,20 +59,23 @@ from .tables import MAX_BYTES, BadFile
 from .unit_price import content_text
 
 SAMPLE_CSV = Path(__file__).parent / "sample_data" / "products.csv"
-LOW_STOCK = 5
 DRAFT_KEY = "list_draft"
 
 
 class OwnerView(APIView):
-    """Everything below here is limited to the signed-in owner's own shop."""
+    """Everything below here is limited to the shop the signed-in person runs or
+    works for. Next to the shop, `self.role` says what they are there."""
 
     permission_classes = [IsAuthenticated]
+    # The least powerful role that may use this, or {method: role}.
+    open_to = Role.OWNER
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
-        self.shop = Shop.objects.filter(owner=request.user).first()
+        self.shop, self.role = current_shop(request)
         if self.shop is None:
             raise NotFound(_("You don't have a shop yet."))
+        require(self.role, needed_role(self.open_to, request.method))
 
     def save(self, serializer_class, instance=None, *, partial=False, **extra):
         serializer = serializer_class(
@@ -109,6 +117,7 @@ class PlatformView(APIView):
 
 
 class ManageShopView(OwnerView):
+    open_to = {"GET": Role.HELPER, "PATCH": Role.MANAGER}
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def initial(self, request, *args, **kwargs):
@@ -123,11 +132,16 @@ class ManageShopView(OwnerView):
     def post(self, request):
         serializer = ShopSettingsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        create_shop(request.user, serializer)
+        work_on(request, create_shop(request.user, serializer))
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def patch(self, request):
-        return self.save(ShopSettingsSerializer, self.shop, partial=True)
+        on_delivery = self.shop.accepts_pay_on_delivery
+        with transaction.atomic():
+            response = self.save(ShopSettingsSerializer, self.shop, partial=True)
+            if self.shop.accepts_pay_on_delivery != on_delivery:
+                require(self.role, Role.OWNER, texts.OWNER_ONLY_PAYMENTS)
+        return response
 
 
 class AddressCheckView(APIView):
@@ -147,8 +161,12 @@ class AddressCheckView(APIView):
 
 
 class PublishView(OwnerView):
+    open_to = Role.MANAGER
+
     def post(self, request):
         publish = request.data.get("published") is True
+        if not publish:
+            require(self.role, Role.OWNER, texts.OWNER_ONLY_CLOSING)
         if publish and not self.shop.products.filter(is_active=True).exists():
             raise ValidationError({"detail": _("Add at least one product before you open.")})
         self.shop.is_published = publish
@@ -160,6 +178,8 @@ class PublishView(OwnerView):
 class PreviewView(OwnerView):
     """A link that opens the shop before it's published. It works for a day."""
 
+    open_to = Role.MANAGER
+
     def post(self, request):
         return Response({"url": f"{self.shop.url}/?preview={preview_token(self.shop)}"})
 
@@ -168,12 +188,23 @@ class PreviewView(OwnerView):
 
 
 class OverviewView(OwnerView):
+    """Helpers get the same answer, with null in place of every amount."""
+
+    open_to = Role.HELPER
+
     def get(self, request):
+        with shop_time(self.shop):
+            return self.overview(request)
+
+    def revenue(self, amount):
+        return str(money(amount or 0)) if self.role.includes(Role.MANAGER) else None
+
+    def overview(self, request):
         try:
             days = min(max(int(request.query_params.get("days", 30)), 1), 365)
         except ValueError:
             days = 30
-        today = timezone.now().date()
+        today = timezone.localdate()
         start = today - timedelta(days=days - 1)
         sales = self.shop.orders.exclude(status__in=["pending", "cancelled"]).filter(
             refunded_at=None
@@ -185,7 +216,7 @@ class OverviewView(OwnerView):
 
         def totals(orders):
             row = orders.aggregate(revenue=Sum("total"), orders=Count("id"))
-            return {"revenue": str(money(row["revenue"] or 0)), "orders": row["orders"]}
+            return {"revenue": self.revenue(row["revenue"]), "orders": row["orders"]}
 
         by_day = {
             row["day"]: row
@@ -201,7 +232,7 @@ class OverviewView(OwnerView):
             series.append(
                 {
                     "date": day.isoformat(),
-                    "revenue": str(money(row.get("revenue", 0))),
+                    "revenue": self.revenue(row.get("revenue")),
                     "orders": row.get("orders", 0),
                 }
             )
@@ -212,15 +243,14 @@ class OverviewView(OwnerView):
             .annotate(sold=Sum("quantity"), revenue=Sum(F("price") * F("quantity")))
             .order_by("-sold")[:5]
         )
-        low = self.shop.products.filter(is_active=True, stock__lte=LOW_STOCK).order_by("stock")
         return Response(
             {
                 "days": days,
                 "current": totals(recent),
                 "previous": totals(before),
                 "series": series,
-                "best_sellers": [{**row, "revenue": str(money(row["revenue"]))} for row in best],
-                "low_stock": list(low.values("id", "name", "option", "stock")[:8]),
+                "best_sellers": [{**row, "revenue": self.revenue(row["revenue"])} for row in best],
+                "low_stock": list(low_stock(self.shop).values("id", "name", "option", "stock")[:8]),
                 "to_ship": self.shop.orders.filter(status__in=["paid", "confirmed"]).count(),
                 "setup": {
                     "logo": bool(self.shop.logo),
@@ -239,6 +269,7 @@ class OverviewView(OwnerView):
 
 
 class ProductsView(OwnerView):
+    open_to = {"GET": Role.HELPER, "POST": Role.MANAGER}
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def get(self, request):
@@ -251,16 +282,22 @@ class ProductsView(OwnerView):
         if params.get("category", "").isdigit():
             products = products.filter(category=params["category"])
         if params.get("status") == "low":
-            products = products.filter(is_active=True, stock__lte=LOW_STOCK)
+            products = products.filter(
+                is_active=True, stock__lte=StockSettings.of(self.shop).low_stock_level
+            )
         elif params.get("status") == "hidden":
             products = products.filter(is_active=False)
         return self.page(products, ProductSettingsSerializer)
 
+    @transaction.atomic
     def post(self, request):
-        return self.save(ProductSettingsSerializer, shop=self.shop)
+        response = self.save(ProductSettingsSerializer, shop=self.shop)
+        note_new([self.shop.products.get(pk=response.data["id"])], request.user)
+        return response
 
 
 class ProductView(OwnerView):
+    open_to = {"GET": Role.HELPER, "PATCH": Role.MANAGER, "DELETE": Role.MANAGER}
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def product(self, pk):
@@ -271,7 +308,12 @@ class ProductView(OwnerView):
         return Response(ProductSettingsSerializer(product, context={"shop": self.shop}).data)
 
     def patch(self, request, pk):
-        response = self.save(ProductSettingsSerializer, self.product(pk), partial=True)
+        with transaction.atomic():
+            # Locked, so a sale made meanwhile isn't overwritten with an old stock number.
+            product = get_object_or_404(self.shop.products.select_for_update(), pk=pk)
+            stock = product.stock
+            response = self.save(ProductSettingsSerializer, product, partial=True)
+            note_edit(product, stock, request.user)
         jobs.send_stock_alerts(self.shop)
         return response
 
@@ -281,6 +323,8 @@ class ProductView(OwnerView):
 
 
 class CategoriesView(OwnerView):
+    open_to = {"GET": Role.HELPER, "POST": Role.MANAGER}
+
     def get(self, request):
         categories = self.shop.categories.annotate(product_count=Count("products"))
         return Response(CategorySettingsSerializer(categories, many=True).data)
@@ -290,6 +334,8 @@ class CategoriesView(OwnerView):
 
 
 class CategoryView(OwnerView):
+    open_to = Role.MANAGER
+
     def patch(self, request, pk):
         category = get_object_or_404(self.shop.categories, pk=pk)
         return self.save(CategorySettingsSerializer, category, partial=True)
@@ -319,8 +365,9 @@ class ListView(APIView):
         return get_object_or_404(ListDraft, pk=self.request.session.get(DRAFT_KEY))
 
     def shop(self):
-        user = self.request.user
-        return Shop.objects.filter(owner=user).first() if user.is_authenticated else None
+        """The shop it would be saved to. Helpers can look, like any visitor."""
+        shop, role = current_shop(self.request)
+        return shop if shop and role.includes(Role.MANAGER) else None
 
     def answer(self, products, status=200):
         return Response(preview(products, self.shop()), status=status)
@@ -426,6 +473,8 @@ def preview(products, shop):
 
 
 class ImportConfirmView(OwnerView):
+    open_to = Role.MANAGER
+
     @transaction.atomic
     def post(self, request):
         draft = (
@@ -441,7 +490,7 @@ class ImportConfirmView(OwnerView):
         with reading_a_list():
             rows = products.check(self.shop)
         hide = products.not_in_list(self.shop, rows) if request.data.get("hide_missing") is True else []
-        added, updated, hidden = save_products(self.shop, rows, hide)
+        added, updated, hidden = save_products(self.shop, rows, hide, request.user)
         self.shop.list_columns = products.remember()
         if self.shop.reduced_tax_rate is None:
             self.shop.reduced_tax_rate = products.new_reduced_rate(self.shop)
@@ -474,6 +523,7 @@ class ExportView(OwnerView):
 
 
 class ProductExportView(ExportView):
+    open_to = Role.MANAGER
     filename = "products.csv"
 
     def write(self, file):
@@ -483,12 +533,15 @@ class ProductExportView(ExportView):
 class OrderExportView(ExportView):
     """All orders, or with ?status=to_ship only the parcels that have to go out."""
 
+    open_to = Role.HELPER  # But the full list shows revenue, so not that one.
     filename = "orders.csv"
 
     def write(self, file):
         orders = self.shop.orders.all()
         if self.request.query_params.get("status") == "to_ship":
             orders = orders.filter(status__in=["paid", "confirmed"], pickup=False)
+        else:
+            require(self.role, Role.MANAGER)
         export_orders(orders, file)
 
 
@@ -496,6 +549,8 @@ class OrderExportView(ExportView):
 
 
 class OrdersView(OwnerView):
+    open_to = Role.HELPER
+
     def get(self, request):
         """Unfinished card payments aren't orders yet, so they are left out."""
         orders = self.shop.orders.exclude(status="pending").exclude(
@@ -510,27 +565,33 @@ class OrdersView(OwnerView):
             orders = orders.filter(
                 Q(number__icontains=query) | Q(full_name__icontains=query) | Q(email__icontains=query)
             )
-        orders = orders.select_related("discount_code").prefetch_related("items__product")
+        orders = orders.select_related("discount_code", "offline_sale").prefetch_related("items__product")
         return self.page(orders, ManageOrderSerializer)
 
 
 class OrderView(OwnerView):
+    open_to = Role.HELPER
+
     def get(self, request, number):
         order = get_object_or_404(self.shop.orders, number=number)
         return Response(ManageOrderSerializer(order).data)
 
 
 class OrderActionView(OwnerView):
+    open_to = Role.HELPER
+
     def post(self, request, number, action):
         order = get_object_or_404(self.shop.orders, number=number)
         if action == "ship":
             serializer = ShipSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
-            checkout.ship(order, **serializer.validated_data)
+            checkout.ship(order, **serializer.validated_data, by=request.user)
         elif action == "deliver":
-            checkout.deliver(order)
+            checkout.deliver(order, request.user)
         elif action == "cancel":
-            checkout.cancel(order)
+            if order.paid_at:  # Cancelling gives the money back.
+                require(self.role, Role.MANAGER)
+            checkout.cancel(order, request.user)
         else:
             raise NotFound
         order.refresh_from_db()
@@ -541,6 +602,8 @@ class OrderActionView(OwnerView):
 
 
 class DiscountsView(OwnerView):
+    open_to = Role.MANAGER
+
     def get(self, request):
         return Response(DiscountSerializer(self.shop.discounts.all(), many=True).data)
 
@@ -549,6 +612,8 @@ class DiscountsView(OwnerView):
 
 
 class DiscountView(OwnerView):
+    open_to = Role.MANAGER
+
     def patch(self, request, pk):
         discount = get_object_or_404(self.shop.discounts, pk=pk)
         return self.save(DiscountSerializer, discount, partial=True)
@@ -559,6 +624,8 @@ class DiscountView(OwnerView):
 
 
 class ReviewsView(OwnerView):
+    open_to = Role.MANAGER
+
     def get(self, request):
         reviews = Review.objects.filter(product__shop=self.shop).select_related("product", "user")
         return self.page(reviews, ReviewModerationSerializer)
@@ -566,6 +633,8 @@ class ReviewsView(OwnerView):
 
 class ReviewView(OwnerView):
     """The shop can reply to a review or hide it, but never change it."""
+
+    open_to = Role.MANAGER
 
     def patch(self, request, pk):
         review = get_object_or_404(Review, pk=pk, product__shop=self.shop)

@@ -9,7 +9,9 @@ import { useLoad } from "@/lib/platform/useLoad";
 import type { Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
+import ShipSelected from "../business/ShipSelected";
+import { useShop } from "../ShopContext";
 import Button from "../ui/Button";
 import PageHeader from "../ui/PageHeader";
 import Pager from "../ui/Pager";
@@ -26,19 +28,31 @@ const OrdersPage = () => {
   const paymentSummary = usePaymentSummary();
   const { query, status, page, setFilters } = useFilters();
   const { sayError } = useToaster();
+  const { may } = useShop();
   const params = new URLSearchParams({ query, status, page: String(page) });
   const { data, error, loading, reload } = useLoad<Page<ManagedOrder>>(`manage/orders?${params}`);
+  // Orders ticked to be marked as shipped together.
+  const [selected, setSelected] = useState<string[]>([]);
+  const tb = useTranslations("business.orders");
+  const picking = status === "to_ship";
+  const shown = new Set(data?.results.map((order) => order.number));
+  const ticked = picking ? selected.filter((number) => shown.has(number)) : [];
   const search = useCallback((query: string) => setFilters({ query }), [setFilters]);
 
   return (
     <>
       <PageHeader title={t("title")}>
+        <Link href="/dashboard/orders/by-hand" className="btn btn-primary">{tb("newSale")}</Link>
+        <Link href="/dashboard/orders/packing" className="btn btn-secondary">{tb("packing")}</Link>
+        <Link href="/dashboard/orders/tracking" className="btn btn-secondary">{tb("upload")}</Link>
         <Button variant="secondary" onClick={() => download("manage/export/orders?status=to_ship").catch(sayError)}>
           {t("labels")}
         </Button>
-        <Button variant="secondary" onClick={() => download("manage/export/orders").catch(sayError)}>
-          {t("csv")}
-        </Button>
+        {may("manager") && (
+          <Button variant="secondary" onClick={() => download("manage/export/orders").catch(sayError)}>
+            {t("csv")}
+          </Button>
+        )}
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-3">
         <SearchBox label={t("search")} value={query} onSearch={search} />
@@ -51,6 +65,14 @@ const OrdersPage = () => {
           {STATUSES.map((value) => <option key={value} value={value}>{t(`filter.${value || "all"}`)}</option>)}
         </select>
       </div>
+
+      <ShipSelected
+        numbers={ticked}
+        onDone={async () => {
+          setSelected([]);
+          await reload();
+        }}
+      />
 
       {error ? (
         // Also reached with a page number past the end, after orders moved on.
@@ -78,6 +100,7 @@ const OrdersPage = () => {
                 <caption className="sr-only">{t("caption")}</caption>
                 <thead>
                   <tr>
+                    {picking && <td />}
                     <th scope="col">{t("order")}</th>
                     <th scope="col" className="max-md:hidden">{t("date")}</th>
                     <th scope="col" className="max-md:hidden">{t("payment")}</th>
@@ -88,10 +111,22 @@ const OrdersPage = () => {
                 <tbody>
                   {data.results.map((order) => (
                     <tr key={order.number} className="relative hover:bg-(--ground)">
+                      {picking && (
+                        <td className="w-0">
+                          {/* Above the link that covers the row. */}
+                          <input
+                            type="checkbox"
+                            className="relative z-10"
+                            aria-label={tb("select", { number: order.number })}
+                            checked={ticked.includes(order.number)}
+                            onChange={(e) => setSelected(e.target.checked ? [...ticked, order.number] : ticked.filter((n) => n !== order.number))}
+                          />
+                        </td>
+                      )}
                       <td>
                         {/* The link covers the whole row. */}
                         <Link href={`/dashboard/orders/${order.number}`} className="font-semibold [overflow-wrap:anywhere] after:absolute after:inset-0">
-                          {order.full_name}
+                          {order.full_name || tb("walkIn")}
                         </Link>
                         <span className="block text-[0.9375rem] text-(--muted-ink) [overflow-wrap:anywhere]">{order.number}</span>
                         <span className="block text-[0.9375rem] text-(--muted-ink) md:hidden">{date(order.created_at)}</span>

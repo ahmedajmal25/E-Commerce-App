@@ -22,6 +22,10 @@ export function usePaymentSummary() {
   const { date, money } = useFormat();
   return (order: ManagedOrder) => {
     if (order.refunded_at) return t("refundedOn", { date: date(order.refunded_at) });
+    // Sales entered by hand say how they were paid.
+    if (order.payment_method !== "card" && order.payment_method !== "delivery") {
+      return order.paid_at || order.status === "cancelled" ? order.payment_label : `${order.payment_label} · ${t("notPaid")}`;
+    }
     if (order.payment_method === "card") return order.paid_at ? t("paidByCard") : t("notPaid");
     if (order.paid_at) return order.pickup ? t("paidOnCollection") : t("paidOnDelivery");
     if (order.status === "cancelled") return t("nothingPaid");

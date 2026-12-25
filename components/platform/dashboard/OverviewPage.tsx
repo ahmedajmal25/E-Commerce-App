@@ -30,7 +30,9 @@ const OverviewPage = () => {
     const key = change > 0 ? "up" : change < 0 ? "down" : "same";
     return t(key, { change: Math.abs(change), days, amount: money(previous.revenue, currency) });
   };
-  const { shop } = useShop();
+  const { shop, may } = useShop();
+  // Helpers see no revenue, and can't change the shop.
+  const manager = may("manager");
   const [days, setDays] = useState(30);
   const { data, error, loading, reload } = useLoad<Overview>(`manage/overview?days=${days}`);
 
@@ -43,11 +45,11 @@ const OverviewPage = () => {
         !error && <div className="panel"><LoadingRows /></div>
       ) : (
         <div className="flex flex-col gap-5">
-          <PaymentNotice />
-          <ShopStatus hasProducts={data.setup.products} onChange={reload} />
-          <SetupChecklist setup={data.setup} />
+          {may("owner") && <PaymentNotice />}
+          {manager && <ShopStatus hasProducts={data.setup.products} onChange={reload} />}
+          {may("owner") && <SetupChecklist setup={data.setup} />}
 
-          <div className="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+          <div className={cn("grid items-start gap-5", manager && "lg:grid-cols-[17rem_minmax(0,1fr)]")}>
             <div className="flex min-w-0 flex-col gap-5">
               <Link href="/dashboard/orders?status=to_ship" className={cn("price-card flex flex-col gap-1 px-5 pb-6 pt-6 hover:underline", !data.to_ship && "bg-white!")}>
                 <span className="display text-8xl">{data.to_ship}</span>
@@ -63,7 +65,7 @@ const OverviewPage = () => {
                     <ul className="mt-2 divide-y divide-(--line)">
                       {data.low_stock.map(({ id, name, option, stock }) => (
                         <li key={id} className="flex items-center justify-between gap-4 py-2.5">
-                          <Link href={`/dashboard/products/${id}`} className="link min-w-0 [overflow-wrap:anywhere]">
+                          <Link href={manager ? `/dashboard/products/${id}` : "/dashboard/stock"} className="link min-w-0 [overflow-wrap:anywhere]">
                             {fullName({ name, option })}
                           </Link>
                           <Badge tone={stock ? "todo" : "bad"}>{stock ? t("left", { stock }) : t("soldOut")}</Badge>
@@ -79,7 +81,7 @@ const OverviewPage = () => {
                 )}
               </section>
             </div>
-            <div className="flex min-w-0 flex-col gap-5">
+            {manager && <div className="flex min-w-0 flex-col gap-5">
               <section className="panel min-w-0 px-5 py-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <h2 className="display text-3xl">{t("sales")}</h2>
@@ -130,7 +132,7 @@ const OverviewPage = () => {
                   <p className="mt-2 px-3 text-(--muted-ink)">{t("nothingSold", { days: data.days })}</p>
                 )}
               </section>
-            </div>
+            </div>}
           </div>
         </div>
       )}

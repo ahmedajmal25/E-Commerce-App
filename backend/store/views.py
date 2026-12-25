@@ -449,7 +449,8 @@ class OrderLookupView(APIView):
         order = Order.objects.filter(shop=find_shop(request), number=number.upper()).first()
         if not order or not (
             secrets.compare_digest(given.get("key", "").encode(), order.access_key.encode())
-            or given.get("email", "").lower() == order.email.lower()
+            # Orders entered by hand may have no email, which nobody can "know".
+            or (order.email and given.get("email", "").lower() == order.email.lower())
         ):
             raise NotFound(_("We couldn't find an order with that number and email."))
         remember_order(request, order)
