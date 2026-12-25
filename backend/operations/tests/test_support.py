@@ -33,6 +33,7 @@ class HelpTests(OperationsTestCase):
         self.assertEqual(mail.outbox[1].to, [self.user.email])
         self.assertIn("Under Settings.", mail.outbox[1].body)
         self.assertIn("Bonjour", mail.outbox[1].body)
+        self.assertIn(">Répondre</span></a>", mail.outbox[1].alternatives[0][0])
 
         for _ in range(2):
             self.assertEqual(self.send(self.staff, f"{url}/close", {}).json()["status"], "closed")
@@ -60,7 +61,7 @@ class HelpTests(OperationsTestCase):
         self.assertEqual(mail.outbox[1].reply_to, ["help@example.test"])
 
     def test_a_mail_problem_does_not_lose_the_question(self):
-        with patch("operations.emails.EmailMessage.send", side_effect=OSError), self.assertLogs(level="ERROR"):
+        with patch("store.emails.EmailMultiAlternatives.send", side_effect=OSError), self.assertLogs(level="ERROR"):
             self.assertEqual(self.ask().status_code, 201)
         self.assertEqual(HelpRequest.objects.count(), 1)
 

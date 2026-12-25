@@ -4,6 +4,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from store.email_layout import Link, Panel
 from store.emails import greeting, order_link, send, written_in
 from store.formats import money_text
 
@@ -15,9 +16,11 @@ def names(order):
 
 
 def items_text(request):
-    return "\n".join(
-        f"{item.quantity} x {item.order_item.name}"
-        for item in request.items.select_related("order_item")
+    return Panel(
+        "\n".join(
+            f"{item.quantity} x {item.order_item.name}"
+            for item in request.items.select_related("order_item")
+        )
     )
 
 
@@ -85,7 +88,11 @@ def send_new_return(request):
             request.reason and _("Reason: %(reason)s") % {"reason": request.get_reason_display()},
             request.comment,
             request.is_withdrawal and _("This is a legal withdrawal. You can't refuse it."),
-            _("Open it: %(link)s") % {"link": f"{settings.FRONTEND_URL}/dashboard/orders/{order.number}"},
+            Link(
+                _("Open order"),
+                f"{settings.FRONTEND_URL}/dashboard/orders/{order.number}",
+                _("Open it: %(link)s"),
+            ),
         ],
     )
 
