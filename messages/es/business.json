@@ -151,7 +151,8 @@
     "byCustomer": "Cliente o sistema",
     "paidHow": "Pago recibido",
     "paidSaved": "Marcado como pagado.",
-    "title": "Pedidos"
+    "title": "Pedidos",
+    "walkIn": "Cliente de paso"
   },
   "packing": {
     "title": "Lista de preparación",

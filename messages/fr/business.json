@@ -151,7 +151,8 @@
     "byCustomer": "Client ou système",
     "paidHow": "Paiement reçu",
     "paidSaved": "Marquée comme payée.",
-    "title": "Commandes"
+    "title": "Commandes",
+    "walkIn": "Client de passage"
   },
   "packing": {
     "title": "Liste de préparation",

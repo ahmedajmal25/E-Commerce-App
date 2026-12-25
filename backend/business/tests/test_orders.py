@@ -77,6 +77,18 @@ class ByHandTests(BusinessTestCase):
         self.assertIsNotNone(order.paid_at)
         self.assertEqual((self.stock(), mail.outbox), (3, []))
 
+    def test_a_counter_sale_is_invoiced(self):
+        details = {
+            "legal_name": "Muster GmbH", "address": "Weg 1", "postal_code": "10115",
+            "city": "Berlin", "tax_number": "12/345/67890", "phone": "030 1",
+        }
+        # One sale before the shop's details are complete, one after.
+        self.post("orders/by-hand", self.sale())
+        saved = self.owner.patch("/api/manage/seller", details, format="json")
+        self.assertEqual(saved.status_code, 200, saved.content)
+        self.assertEqual(self.post("orders/by-hand", self.sale()).status_code, 201)
+        self.assertEqual([o.documents.count() for o in self.shop.orders.all()], [1, 1])
+
     def test_total_without_saving(self):
         total = self.post("orders/by-hand/total", self.sale()).json()
         self.assertEqual(total["total"], "21.00")

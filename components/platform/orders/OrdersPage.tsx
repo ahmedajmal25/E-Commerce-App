@@ -126,7 +126,7 @@ const OrdersPage = () => {
                       <td>
                         {/* The link covers the whole row. */}
                         <Link href={`/dashboard/orders/${order.number}`} className="font-semibold [overflow-wrap:anywhere] after:absolute after:inset-0">
-                          {order.full_name}
+                          {order.full_name || tb("walkIn")}
                         </Link>
                         <span className="block text-[0.9375rem] text-(--muted-ink) [overflow-wrap:anywhere]">{order.number}</span>
                         <span className="block text-[0.9375rem] text-(--muted-ink) md:hidden">{date(order.created_at)}</span>

@@ -113,27 +113,30 @@ const OrderPage = ({ number }: { number: string }) => {
                 </p>
               )}
             </section>
-            <section className="panel p-5">
-              <h2 className="text-lg font-bold">{order.pickup ? t("collects") : t("sendTo")}</h2>
-              <address className="mt-1 whitespace-pre-line not-italic [overflow-wrap:anywhere]">
-                {order.full_name}<br />
-                {order.pickup ? (
-                  order.pickup_address
-                ) : (
-                  <>
-                    {order.address}<br />
-                    {order.postal_code} {order.city}<br />
-                    {country(order.country)}
-                  </>
+            {/* Someone who paid and left in the shop may have told us nothing. */}
+            {(order.full_name || order.email || order.phone) && (
+              <section className="panel p-5">
+                <h2 className="text-lg font-bold">{order.pickup ? t("collects") : t("sendTo")}</h2>
+                <address className="mt-1 whitespace-pre-line not-italic [overflow-wrap:anywhere]">
+                  {order.full_name}<br />
+                  {order.pickup ? (
+                    order.pickup_address
+                  ) : (
+                    <>
+                      {order.address}<br />
+                      {order.postal_code} {order.city}<br />
+                      {country(order.country)}
+                    </>
+                  )}
+                </address>
+                {order.email && (
+                  <p className="mt-3">
+                    <a href={`mailto:${order.email}`} className="link [overflow-wrap:anywhere]">{order.email}</a>
+                  </p>
                 )}
-              </address>
-              {order.email && (
-                <p className="mt-3">
-                  <a href={`mailto:${order.email}`} className="link [overflow-wrap:anywhere]">{order.email}</a>
-                </p>
-              )}
-              {order.phone && <p><a href={`tel:${order.phone}`} className="link">{order.phone}</a></p>}
-            </section>
+                {order.phone && <p><a href={`tel:${order.phone}`} className="link">{order.phone}</a></p>}
+              </section>
+            )}
             {order.note && (
               <section className="panel bg-(--lemon-soft)! p-5">
                 <h2 className="text-lg font-bold">{t("note")}</h2>

@@ -65,7 +65,7 @@ const OverviewPage = () => {
                     <ul className="mt-2 divide-y divide-(--line)">
                       {data.low_stock.map(({ id, name, option, stock }) => (
                         <li key={id} className="flex items-center justify-between gap-4 py-2.5">
-                          <Link href={`/dashboard/products/${id}`} className="link min-w-0 [overflow-wrap:anywhere]">
+                          <Link href={manager ? `/dashboard/products/${id}` : "/dashboard/stock"} className="link min-w-0 [overflow-wrap:anywhere]">
                             {fullName({ name, option })}
                           </Link>
                           <Badge tone={stock ? "todo" : "bad"}>{stock ? t("left", { stock }) : t("soldOut")}</Badge>

@@ -151,7 +151,8 @@
     "byCustomer": "Customer or system",
     "paidHow": "Payment received",
     "paidSaved": "Marked as paid.",
-    "title": "Orders"
+    "title": "Orders",
+    "walkIn": "Walk-in customer"
   },
   "packing": {
     "title": "Packing list",

@@ -151,7 +151,8 @@
     "byCustomer": "Kunde oder System",
     "paidHow": "Zahlung erhalten",
     "paidSaved": "Als bezahlt markiert.",
-    "title": "Bestellungen"
+    "title": "Bestellungen",
+    "walkIn": "Laufkundschaft"
   },
   "packing": {
     "title": "Packliste",
