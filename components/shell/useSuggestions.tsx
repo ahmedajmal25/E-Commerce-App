@@ -140,7 +140,7 @@ export function useSuggestions() {
     },
     className: cn(
       "flex min-h-11 items-center gap-3 px-3 py-1.5 outline-none",
-      index === active && "bg-wash shadow-[inset_3px_0_0_var(--brand-edge)]"
+      index === active && "bg-tile"
     ),
   });
 
@@ -175,7 +175,7 @@ export function useSuggestions() {
         // The box keeps the focus while the list is clicked or its scrollbar dragged.
         onMouseDown={(event) => event.preventDefault()}
         className={cn(
-          "absolute inset-x-0 top-full z-50 mt-1.5 max-h-[60dvh] overflow-y-auto overscroll-contain rounded-shop border border-line bg-white text-left text-base font-normal text-ink shadow-xl lg:min-w-96",
+          "absolute inset-x-0 top-full z-50 mt-2 max-h-[60dvh] overflow-y-auto overscroll-contain rounded-shop border border-line bg-white text-left text-base font-normal text-ink shadow-[0_16px_40px_rgb(0_0_0/0.14)] lg:min-w-96",
           !open && !nothing && "hidden"
         )}
       >
@@ -186,7 +186,7 @@ export function useSuggestions() {
               {categories.map((category, index) => (
                 <Link key={category.id} {...option(index, `/categories/${category.slug}`)}>
                   <span className="grid w-11 shrink-0 place-items-center">
-                    <CategoryIcon icon={category.icon} className="size-5 text-brand-edge" />
+                    <CategoryIcon icon={category.icon} className="size-5 text-brand-text" />
                   </span>
                   <span className="min-w-0 wrap-anywhere">{marked(category.name)}</span>
                 </Link>

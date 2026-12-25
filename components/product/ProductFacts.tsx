@@ -12,7 +12,7 @@ interface Props {
 const ProductFacts = ({ product, shop, className }: Props) => {
   const t = useTranslations("shop.product");
   return (
-  <dl className={cn("divide-y divide-line border-y border-line [&_dt]:font-semibold [&>div]:grid [&>div]:gap-x-6 [&>div]:py-3 sm:[&>div]:grid-cols-[9rem_1fr]", className)}>
+  <dl className={cn("divide-y divide-line rounded-card border border-line px-5 text-[0.9375rem] [&_dt]:font-semibold [&>div]:grid [&>div]:gap-x-6 [&>div]:py-4 sm:[&>div]:grid-cols-[9rem_1fr]", className)}>
     {product.sku && (
       <div>
         <dt>{t("code")}</dt>

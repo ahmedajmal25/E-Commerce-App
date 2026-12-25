@@ -34,7 +34,7 @@ const CartItem = ({ item, problem, onNavigate }: Props) => {
   return (
     <li className="flex gap-4 border-b border-line py-5">
       {product.image && (
-        <span className="relative h-24 w-20 shrink-0 overflow-hidden rounded-shop">
+        <span className="relative h-28 w-22 shrink-0 overflow-hidden rounded-shop max-[22rem]:w-16">
           <ProductImage src={product.image} alt="" icon={product.category.icon} />
         </span>
       )}
@@ -64,7 +64,7 @@ const CartItem = ({ item, problem, onNavigate }: Props) => {
             onClick={() => change("DELETE")}
             disabled={busy}
             aria-label={t("common.removeNamed", { name: product.name })}
-            className="link min-h-11"
+            className="link min-h-11 text-[0.9375rem] text-ink-soft"
           >
             {t("common.remove")}
           </button>

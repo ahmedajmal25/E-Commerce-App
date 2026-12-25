@@ -34,7 +34,7 @@ const BuyBox = ({ product }: { product: ProductDetail }) => {
         <StockAlertForm slug={product.slug} />
       ) : !shop.payment_methods.length ? (
         <>
-          <Button disabled className="w-full sm:w-64">{t("product.addToCart")}</Button>
+          <Button disabled className="min-h-12 w-full text-lg">{t("product.addToCart")}</Button>
           <p>
             {shop.is_published ? t("product.noOrders") : t("product.publishFirst")}
           </p>
@@ -67,9 +67,9 @@ const AddToCart = ({ product, max }: { product: ProductDetail; max: number }) =>
 
   return (
     <>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <QuantityPicker value={quantity} max={max} name={product.name} disabled={busy} onChange={setWanted} />
-        <Button onClick={add} disabled={busy} className="flex-1 text-lg sm:max-w-72">
+        <Button onClick={add} disabled={busy} className="min-h-12 grow basis-48 text-lg">
           {busy ? t("product.adding") : t("product.addToCart")}
         </Button>
       </div>

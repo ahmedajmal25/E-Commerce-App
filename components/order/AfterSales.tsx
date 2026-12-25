@@ -51,7 +51,7 @@ const AfterSales = ({ order }: { order: Order }) => {
         </p>
       ))}
       {data.returns.map((request) => (
-        <div key={request.id} className="rounded-shop bg-wash p-4">
+        <div key={request.id} className="rounded-card bg-tile p-5">
           <p className="font-semibold">
             {t(request.is_withdrawal ? "withdrawalFrom" : "returnFrom", { date: date(request.created_at) })}: {request.status_label}
           </p>
@@ -102,7 +102,7 @@ const ReturnForm = ({ order, data, onSent }: FormProps) => {
   };
 
   return (
-    <form method="post" onSubmit={send} className="space-y-5 rounded-shop border border-line p-5">
+    <form method="post" onSubmit={send} className="space-y-5 rounded-card border border-line p-5 sm:p-6">
       <h2 className="text-xl font-semibold">{t(data.withdrawal ? "withdraw" : "askReturn")}</h2>
       {data.withdrawal && (
         <p>{data.withdrawal_ends_on ? t("until", { date: date(data.withdrawal_ends_on) }) : t("noReasonNeeded")}</p>

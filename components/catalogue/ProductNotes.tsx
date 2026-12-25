@@ -13,7 +13,7 @@ const ProductNotes = ({ product }: { product: Product }) => {
       {product.group && <span className="mt-0.5 block text-sm text-ink-soft">{t("common.severalOptions")}</span>}
       {rating && (
         <span className="mt-0.5 flex items-center gap-1 text-sm text-ink-soft">
-          <Star className="size-3.5 fill-current" aria-hidden />
+          <Star className="size-3.5 fill-current text-brand-text" aria-hidden />
           <span aria-hidden>{rating}</span>
           <span className="sr-only">{t("list.rated", { rating })}</span>
         </span>

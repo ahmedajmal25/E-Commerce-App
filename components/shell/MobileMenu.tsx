@@ -24,7 +24,7 @@ const MobileMenu = ({ categories }: { categories: Category[] }) => {
         <SheetTitle className="sign pr-10 text-xl text-ink">{shop.name}</SheetTitle>
         <SheetDescription className="sr-only">{t("shell.menuContents")}</SheetDescription>
         <nav aria-label={t("shell.categories")}>
-          <CategoryLinks categories={categories} onNavigate={close} linkClassName={categories.length > 8 ? "py-2 text-lg" : "sign py-2 text-2xl"} />
+          <CategoryLinks categories={categories} onNavigate={close} linkClassName="py-2.5 text-xl font-semibold tracking-tight wrap-anywhere" />
         </nav>
         <ul className="border-t border-line pt-4 text-lg">
           <li>

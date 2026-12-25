@@ -3,55 +3,57 @@ import LinkProgress from "@/components/store/LinkProgress";
 import ProductImage from "@/components/store/ProductImage";
 import type { Category, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
-
-const MANY = 9;
-
-// Pale enough for ink on any of them, and next to any shop's colour.
-const PAINTS = ["bg-[#ffe9a3]", "bg-[#cdeedd]", "bg-[#ffd6c9]", "bg-[#cfe5fb]", "bg-[#e4daf9]", "bg-[#fbd5e4]"];
 
 interface Props {
   categories: Category[];
-  limit?: number;
-  /** Each category shows the photo of one of these, if it's among them. */
+  /** Each category shows the photo of the first of these that belongs to it. */
   products?: Product[];
+  /** In a single row, which scrolls sideways on phones. */
+  row?: boolean;
 }
 
-/** The departments, each with its own colour and something from its shelves. */
-const Directory = ({ categories, limit = Infinity, products = [] }: Props) => {
-  const t = useTranslations("shop.shell");
-  const tooMany = categories.length > limit;
-  const shown = categories.slice(0, tooMany ? limit - 1 : undefined);
-  const photos = new Map(products.filter(({ image }) => image).map(({ category, image }) => [category.slug, image]));
-  const tile = "group flex h-full min-h-20 items-center gap-3 overflow-hidden rounded-shop pl-4 leading-snug font-semibold text-ink sm:min-h-24 sm:pl-5 sm:text-lg";
-  return (
-    <ul className={cn("grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3", categories.length > MANY && "xl:grid-cols-4")}>
-      {shown.map(({ slug, name, icon }, index) => (
-        <li key={slug} className="min-w-0">
-          <Link href={`/categories/${slug}`} className={cn(tile, PAINTS[index % PAINTS.length])}>
-            <span className="min-w-0 flex-1 py-3 wrap-anywhere hyphens-auto group-hover:underline max-sm:pr-3">{name}</span>
-            <span className="relative grid h-full w-28 shrink-0 place-items-center overflow-hidden rounded-l-full max-sm:hidden">
-              {photos.has(slug) ? (
-                <ProductImage src={photos.get(slug) ?? ""} alt="" icon={icon} sizes="112px" />
-              ) : (
-                <CategoryIcon icon={icon} className="size-10 stroke-[1.25]" />
-              )}
+/** The categories, each with a photo of something in it. */
+const Directory = ({ categories, products = [], row }: Props) => (
+  <ul className={cn("gap-x-3 gap-y-6 sm:gap-x-4", row ? "scroller lg:mx-0 lg:grid lg:px-0" : "grid grid-cols-2", COLUMNS[columnsFor(categories.length, row)])}>
+    {categories.map(({ slug, name, icon }) => (
+      <li key={slug} className={cn("min-w-0", row && "w-36 sm:w-44 lg:w-auto")}>
+        <Link href={`/categories/${slug}`} className="group block text-ink">
+          <span className={cn("relative block overflow-hidden rounded-card", categories.length > 3 ? "aspect-square" : "aspect-square lg:aspect-[16/9]")}>
+            <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]">
+              <Photo src={products.find(({ category, image }) => image && category.slug === slug)?.image} icon={icon} />
             </span>
-            <LinkProgress />
-          </Link>
-        </li>
-      ))}
-      {tooMany && (
-        <li>
-          <Link href="/categories" className={cn(tile, "bg-deep pr-4 text-white hover:underline")}>
-            {t("allCategories", { count: categories.length })}
-            <LinkProgress />
-          </Link>
-        </li>
-      )}
-    </ul>
+          </span>
+          <span className="mt-2.5 block leading-snug font-semibold wrap-anywhere hyphens-auto group-hover:underline">{name}</span>
+          <LinkProgress />
+        </Link>
+      </li>
+    ))}
+  </ul>
+);
+
+const Photo = ({ src, icon }: { src?: string; icon: string }) =>
+  src ? (
+    <ProductImage src={src} alt="" icon={icon} sizes="(min-width: 1024px) 25vw, 50vw" />
+  ) : (
+    <span className="absolute inset-0 grid place-items-center bg-brand-soft text-brand-text">
+      <CategoryIcon icon={icon} className="size-2/5 max-w-20 stroke-[1.25]" />
+    </span>
   );
+
+const COLUMNS: Record<number, string> = {
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+  6: "lg:grid-cols-6",
 };
+
+/** As many as fill the rows best. */
+function columnsFor(count: number, row?: boolean) {
+  if (row || count <= 3) return Math.min(Math.max(count, 2), 6);
+  const emptyWith = (columns: number) => (columns - (count % columns)) % columns;
+  return [5, 4, 3].reduce((best, columns) => (emptyWith(columns) < emptyWith(best) ? columns : best));
+}
 
 export default Directory;

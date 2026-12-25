@@ -51,7 +51,6 @@
     "lookAround": "{shop} no acepta pedidos en este momento, pero puede echar un vistazo.",
     "footer": "Pie de página",
     "shop": "Tienda",
-    "ordersAndDelivery": "Pedidos y envíos",
     "returns": "Devoluciones",
     "openingSoon": "Abrimos pronto",
     "openingSoonText": "Todavía estamos llenando las estanterías. Vuelva dentro de poco para echar un vistazo.",
@@ -62,7 +61,6 @@
     "freeDeliveryOver": "{place}: envío gratis a partir de {price}",
     "deliveryFee": "{place}: envío {price}",
     "freePickup": "Recogida gratis",
-    "readReturns": "Leer nuestra política de devoluciones",
     "helpAndAccount": "Ayuda y cuenta"
   },
   "states": {

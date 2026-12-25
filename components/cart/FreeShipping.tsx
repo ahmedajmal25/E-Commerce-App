@@ -16,9 +16,9 @@ const FreeShipping = ({ cart }: { cart: Cart }) => {
           ? t.rich("spendMore", { price: money(cart.to_free_shipping), b: (chunks) => <strong>{chunks}</strong> })
           : t("freeReached")}
       </p>
-      <span className="block h-2 bg-tile" aria-hidden>
+      <span className="block h-2 overflow-hidden rounded-full bg-ink/10" aria-hidden>
         <span
-          className="block h-full bg-brand-edge transition-[width] duration-500"
+          className="block h-full rounded-full bg-brand-edge transition-[width] duration-500"
           style={{ width: `${(spent / (spent + missing)) * 100}%` }}
         />
       </span>

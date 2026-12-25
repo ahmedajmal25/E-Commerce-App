@@ -59,8 +59,8 @@ const Reviews = ({ slug, rating }: { slug: string; rating: ProductDetail["rating
   const visible = showAll ? reviews : reviews?.slice(0, AT_FIRST);
 
   return (
-    <section id="reviews" className="container-shop mt-16 scroll-mt-32">
-      {rating.count > 0 && <h2 className="sign mb-6 text-2xl sm:text-3xl">{t("reviews.title")}</h2>}
+    <section id="reviews" className="container-shop mt-16 scroll-mt-24 lg:mt-24">
+      {rating.count > 0 && <h2 className="sign mb-6 text-2xl sm:text-3xl lg:text-4xl">{t("reviews.title")}</h2>}
       <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[20rem_1fr]">
         <div className={rating.count > 0 ? "space-y-5" : "flex flex-wrap items-baseline gap-x-3"}>
           {rating.count > 0 ? <Summary rating={rating} /> : <p>{t("reviews.none")}</p>}
@@ -108,7 +108,7 @@ const Summary = ({ rating }: { rating: ProductDetail["rating"] }) => {
       <p className="flex items-center gap-3">
         <span className="sign text-5xl tabular-nums">{formatRating(rating.average)}</span>
         <span>
-          <Stars rating={rating.average} className="text-lg" />
+          <Stars rating={rating.average} className="text-lg text-brand-text" />
           <span className="block">{t("count", { count: rating.count })}</span>
         </span>
       </p>
@@ -119,8 +119,8 @@ const Summary = ({ rating }: { rating: ProductDetail["rating"] }) => {
             <div key={star} className="flex items-center gap-3 tabular-nums">
               <dt className="w-20 shrink-0">{t("starCount", { count: star })}</dt>
               <dd className="flex flex-1 items-center gap-3">
-                <span className="h-2 flex-1 bg-tile" aria-hidden>
-                  <span className="block h-full bg-brand-edge" style={{ width: `${(count / rating.count) * 100}%` }} />
+                <span className="h-2 flex-1 overflow-hidden rounded-full bg-tile" aria-hidden>
+                  <span className="block h-full rounded-full bg-brand-edge" style={{ width: `${(count / rating.count) * 100}%` }} />
                 </span>
                 <span className="w-8 text-right">{count}</span>
               </dd>

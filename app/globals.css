@@ -45,16 +45,15 @@
   --color-brand: var(--brand);
   --color-on-brand: var(--on-brand);
   --color-brand-hover: var(--brand-hover);
+  --color-brand-glow: var(--brand-glow);
+  --color-brand-line: var(--brand-line);
+  --color-brand-soft: var(--brand-soft);
   --color-brand-edge: var(--brand-edge);
   --color-brand-text: var(--brand-text);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-edge: var(--edge);
   --color-line: var(--line);
-  --color-deep: var(--deep);
-  --color-pop: var(--pop);
-  --color-pop-soft: var(--pop-soft);
-  --color-ground: var(--ground);
   --color-wash: var(--wash);
   --color-tile: var(--tile);
   --color-problem: #b3261e;
@@ -114,7 +113,7 @@
     body {
       font-family: var(--font-inter), system-ui, sans-serif;
       color: var(--ink);
-      background: var(--ground);
+      background: #fff;
     }
 
     :focus-visible {
@@ -137,7 +136,7 @@
 
 @utility container-shop {
   width: 100%;
-  max-width: 84rem;
+  max-width: 90rem;
   margin-inline: auto;
   padding-inline: 1rem;
 
@@ -146,7 +145,7 @@
   }
 }
 
-/* The lettering on the shop's sign. Each theme gives it another weight. */
+/* Headings. Each theme gives them another weight. */
 @utility sign {
   font-weight: var(--sign-weight);
   letter-spacing: var(--sign-spacing);
@@ -155,24 +154,47 @@
   overflow-wrap: break-word;
 }
 
-/* The scalloped edge of an awning, hanging from whatever is above it. */
-@utility awning {
-  height: 1.5rem;
-  background:
-    radial-gradient(1.75rem 1.5rem at 1.75rem 0, var(--deep) 97%, transparent) 0 0 / 7rem 100% repeat-x,
-    radial-gradient(1.75rem 1.5rem at 5.25rem 0, #fff 97%, transparent) 0 0 / 7rem 100% repeat-x;
-}
-
+/* Fields and small photos... */
 @utility rounded-shop {
   border-radius: var(--shop-radius);
 }
 
-@utility rounded-t-shop {
-  border-radius: var(--shop-radius) var(--shop-radius) 0 0;
+/* ...photos and panels... */
+@utility rounded-card {
+  border-radius: var(--card-radius);
 }
 
-@utility rounded-b-shop {
-  border-radius: 0 0 var(--shop-radius) var(--shop-radius);
+/* ...and anything to press. */
+@utility rounded-button {
+  border-radius: var(--button-radius);
+}
+
+/* A row that scrolls sideways, up to the edges of the screen on phones. */
+@utility scroller {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  scroll-padding-inline: 1rem;
+
+  & > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+/* The number on the cart, when it changes. */
+@utility bump {
+  animation: bump 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes bump {
+  from {
+    transform: scale(0.5);
+  }
 }
 
 @utility link {
@@ -213,25 +235,6 @@
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Cut corners along the top, and a hole for the string. */
-@utility tag-shape {
-  clip-path: polygon(3.5rem 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%, 0 3.5rem);
-  mask-image: radial-gradient(circle at 3.6rem 3.4rem, transparent 0.7rem, #000 0.75rem);
-}
-
-@keyframes swing {
-  0% { transform: rotate(4deg); }
-  35% { transform: rotate(-2deg); }
-  70% { transform: rotate(0.8deg); }
-  100% { transform: none; }
-}
-
-/* A shop's closed roller shutter, visible in any colour. */
-@utility shutter {
-  --slat: color-mix(in srgb, var(--brand), var(--on-brand) 20%);
-  background: repeating-linear-gradient(var(--brand) 0 1.9rem, var(--slat) 1.9rem 2.1rem);
 }
 
 /* --- Dropdowns ------------------------------------------------------------ */
