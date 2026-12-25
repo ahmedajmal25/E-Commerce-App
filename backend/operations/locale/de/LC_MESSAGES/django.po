@@ -114,3 +114,15 @@ msgstr "Das brauchen wir, um Ihrer Meldung nachzugehen."
 msgid "There is no shop at this address."
 msgstr "Unter dieser Adresse gibt es keinen Shop."
 
+
+msgid "Open"
+msgstr "Öffnen"
+
+msgid "Write back"
+msgstr "Antworten"
+
+msgid "Contact us"
+msgstr "Kontakt aufnehmen"
+
+msgid "Visit your shop"
+msgstr "Zum Shop"

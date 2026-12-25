@@ -1,24 +1,16 @@
-from email.utils import formataddr, parseaddr
-
 from django.conf import settings
-from django.core.mail import EmailMessage
 from django.utils import translation
 from django.utils.translation import gettext as _
 
 from accounts.models import User
-from store.emails import greeting, written_in
+from store.email_layout import Link, Panel
+from store.emails import greeting, message, written_in
 
 
 def send(to, subject, paragraphs):
     """From the platform. Answers go to SUPPORT_EMAIL if there is one."""
     name = settings.PLATFORM_NAME
-    EmailMessage(
-        subject=" ".join(subject.split()),
-        body="\n\n".join([*filter(None, paragraphs), name]) + "\n",
-        from_email=formataddr((name, parseaddr(settings.DEFAULT_FROM_EMAIL)[1])),
-        to=to,
-        reply_to=[settings.SUPPORT_EMAIL] if settings.SUPPORT_EMAIL else None,
-    ).send()
+    message(to, subject, paragraphs, name, reply_to=settings.SUPPORT_EMAIL).send()
 
 
 def tell_staff(subject, paragraphs):
@@ -40,7 +32,7 @@ def send_question_to_staff(message):
         tell_staff(
             _("Question from %(shop)s: %(subject)s")
             % {"shop": question.shop.name, "subject": question.subject},
-            [message.body, f"{settings.FRONTEND_URL}/admin/help/{question.pk}"],
+            [message.body, Link(_("Open"), f"{settings.FRONTEND_URL}/admin/help/{question.pk}")],
         )
 
 
@@ -48,7 +40,7 @@ def send_report_to_staff(report):
     with translation.override(settings.LANGUAGE_CODE):
         tell_staff(
             _("%(shop)s was reported") % {"shop": report.shop.name},
-            [report.explanation, f"{settings.FRONTEND_URL}/admin/reports"],
+            [report.explanation, Link(_("Open"), f"{settings.FRONTEND_URL}/admin/reports")],
         )
 
 
@@ -65,8 +57,11 @@ def send_answer(message):
             [
                 greeting(question.shop.owner.display_name),
                 message.body,
-                _("Write back in your dashboard: %(link)s")
-                % {"link": f"{settings.FRONTEND_URL}/dashboard/help/{question.pk}"},
+                Link(
+                    _("Write back"),
+                    f"{settings.FRONTEND_URL}/dashboard/help/{question.pk}",
+                    _("Write back in your dashboard: %(link)s"),
+                ),
             ],
         )
 
@@ -84,10 +79,13 @@ def send_suspended(suspension):
                 _("We have suspended %(shop)s. Visitors can't open it, and it takes no orders. "
                   "You can still use your dashboard and send orders you already have.")
                 % {"shop": shop.name},
-                f"{suspension.get_ground_display()}:\n{suspension.reason}",
+                Panel(f"{suspension.get_ground_display()}:\n{suspension.reason}"),
                 _("A person made this decision, not a program."),
-                _("If you disagree, or have fixed the problem, tell us here: %(link)s")
-                % {"link": f"{settings.FRONTEND_URL}/dashboard/help"},
+                Link(
+                    _("Contact us"),
+                    f"{settings.FRONTEND_URL}/dashboard/help",
+                    _("If you disagree, or have fixed the problem, tell us here: %(link)s"),
+                ),
                 _("You can also take the decision to court."),
             ],
         )
@@ -102,7 +100,9 @@ def send_reopened(shop):
             [
                 greeting(shop.owner.display_name),
                 _("We have lifted the suspension of %(shop)s.") % {"shop": shop.name},
-                shop.url if shop.is_open else _("It isn't published yet. You can do that in your dashboard."),
+                Link(_("Visit your shop"), shop.url)
+                if shop.is_open
+                else _("It isn't published yet. You can do that in your dashboard."),
             ],
         )
 

@@ -7,6 +7,8 @@ from django.core import mail
 from django.test import override_settings
 
 from accounts.models import User
+from store.email_layout import shop_look
+from store.emails import send
 from store.models import Order
 
 from .base import ADDRESS, StoreTestCase
@@ -103,7 +105,7 @@ class OrderEmailTests(StoreTestCase):
 
     def test_mail_problem_does_not_undo_the_payment(self):
         with (
-            patch("store.emails.EmailMessage.send", side_effect=OSError),
+            patch("store.emails.EmailMultiAlternatives.send", side_effect=OSError),
             self.assertLogs("store.emails", "ERROR"),
         ):
             _, response = self.buy()
@@ -159,7 +161,7 @@ class ConfirmEmailTests(StoreTestCase):
         self.assertIn("/confirm-email#", self.client.post("/api/auth/email/send").json()["demo_link"])
 
     def test_sign_up_survives_a_mail_failure(self):
-        with patch("store.emails.EmailMessage.send", side_effect=OSError):
+        with patch("store.emails.EmailMultiAlternatives.send", side_effect=OSError):
             self.assertEqual(self.register(self.client).status_code, 201)
             self.assertEqual(self.client.post("/api/auth/email/send").status_code, 503)
 
@@ -185,3 +187,76 @@ class ConfirmEmailTests(StoreTestCase):
         self.assertEqual(publish(False).status_code, 200)
         User.objects.get(pk=self.user.pk).confirm_email()
         self.assertTrue(publish().json()["is_published"])
+
+
+def html(message):
+    content, kind = message.alternatives[0]
+    assert kind == "text/html"
+    return content
+
+
+@override_settings(DEMO_PAYMENTS=True, STRIPE_SECRET_KEY="")
+class HtmlEmailTests(StoreTestCase):
+    def order(self, language="en", **shop):
+        self.set_shop(**shop)
+        self.sign_in()
+        self.add(quantity=2)
+        number = self.client.post("/api/checkout", ADDRESS, format="json").json()["number"]
+        Order.objects.filter(number=number).update(language=language)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(f"/api/orders/{number}/demo-payment")
+        return Order.objects.get()
+
+    def test_order_table_and_button_leave_the_text_as_it_was(self):
+        self.product.image_url = "/media/products/red.jpg"
+        self.product.save()
+        order = self.order(contact_email="hi@example.test")
+        message = mail.outbox[0]
+        link = f"{order.shop.url}/orders/{order.number}#{order.access_key}"
+        self.assertIn(f"See your order: {link}\n", message.body)
+        self.assertIn("Delivery address:\nAda Shopper\n1 Main Street", message.body)
+        page = html(message)
+        self.assertIn(f'href="{link}"', page)
+        self.assertIn(f'src="{order.shop.url}/media/products/red.jpg"', page)
+        for part in ["Red Book", "2&nbsp;&times;", "€20.00", "€21.00", "1 Main Street", "See your order"]:
+            self.assertIn(part, page)
+        self.assertEqual(message.reply_to, ["hi@example.test"])
+
+    def test_what_people_typed_is_escaped(self):
+        self.product.name = "<script>x</script>"
+        self.product.save()
+        self.order(name='A "<img src=x>" & B')
+        message = mail.outbox[0]
+        page = html(message)
+        self.assertIn("<script>x</script>", message.body)
+        for raw in ["<script>", "<img src=x>"]:
+            self.assertNotIn(raw, page)
+        self.assertIn("&lt;script&gt;x&lt;/script&gt;", page)
+        self.assertIn("&lt;img src=x&gt;&quot; &amp; B", page)
+
+    def test_each_language(self):
+        self.product.stock = 20
+        self.product.save()
+        for language, label in [
+            ("en", "See your order"), ("de", "Bestellung ansehen"),
+            ("fr", "Voir votre commande"), ("es", "Ver su pedido"),
+        ]:  # fmt: skip
+            with self.subTest(language):
+                Order.objects.all().delete()
+                mail.outbox.clear()
+                self.order(language)
+                page = html(mail.outbox[0])
+                self.assertIn(f'<html lang="{language}"', page)
+                self.assertIn(f">{label}</span></a>", page)
+
+    def test_shop_and_platform_look(self):
+        self.set_shop(accent="#ffffff", logo="logos/mark.png")
+        self.client.post("/api/auth/password-reset", {"email": self.user.email}, format="json")
+        page = html(mail.outbox[0])
+        self.assertIn(f'src="{self.shop.url}/media/logos/mark.png" alt="test shop"', page)
+        self.assertIn("color:#000000", page)  # Readable on a white button.
+        send(self.user.email, "Hello", ["From the platform."])
+        self.assertIn("#2e1538", html(mail.outbox[1]))
+        self.assertIn("ShopMind", html(mail.outbox[1]))
+        self.assertEqual(shop_look("#1f6f54")["on_button"], "#ffffff")
+        self.assertEqual(shop_look("#ffdc2e")["on_button"], "#000000")

@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.utils.translation import gettext as _
 
+from store.email_layout import Link, Panel
 from store.emails import send, written_in
 
 MOST_SHOWN = 30
@@ -16,7 +17,7 @@ def send_invitation(subject):
         [
             _("%(shop)s invites you to help run their online shop on %(platform)s.") % names,
             _("Your role: %(role)s") % {"role": invitation.get_role_display()},
-            _("Accept the invitation: %(link)s") % {"link": link},
+            Link(_("Accept invitation"), link, _("Accept the invitation: %(link)s")),
             _("The link works for 7 days. If you don't know this shop, you can ignore this email."),
         ],
     )
@@ -38,9 +39,12 @@ def send_low_stock(subject):
         _("Running low at %(shop)s") % {"shop": shop.name},
         [
             _("These products are almost or completely sold out:"),
-            "\n".join(lines),
-            _("See your stock: %(link)s")
-            % {"link": f"{settings.FRONTEND_URL}/dashboard/products?status=low"},
+            Panel("\n".join(lines)),
+            Link(
+                _("See your stock"),
+                f"{settings.FRONTEND_URL}/dashboard/products?status=low",
+                _("See your stock: %(link)s"),
+            ),
             _("You can change the level or turn this email off in your stock settings."),
         ],
     )

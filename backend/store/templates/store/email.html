@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="{{ language }}" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<title>{{ subject }}</title>
+<style>
+  body, table, td, p, a, h1 { font-family: Inter, -apple-system, 'Segoe UI', Arial, sans-serif; }
+  @media (max-width: 480px) {
+    .outer { padding: 8px !important; }
+    .pad { padding-left: 18px !important; padding-right: 18px !important; }
+    h1 { font-size: 20px !important; }
+    .photo { width: 40px !important; height: 40px !important; }
+    .photo-cell { width: 50px !important; }
+  }
+  @media (prefers-color-scheme: dark) {
+    body, .ground { background: #141016 !important; }
+    .card { background: #1f1a22 !important; border-color: #3a3240 !important; }
+    .text, .text a, h1 { color: #f1edf3 !important; }
+    .muted, .muted a { color: #b8aebe !important; }
+    .panel { background: #2a2430 !important; }
+    .rule { border-color: #3a3240 !important; }
+  }
+</style>
+</head>
+<body style="margin:0; padding:0; background:#f4f2f6; -webkit-text-size-adjust:100%;">
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#f4f2f6;">{{ preview|truncatechars:150 }}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" class="ground" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f2f6;">
+<tr><td class="outer" align="center" style="padding:32px 16px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; background:#ffffff; border:1px solid #e5e0e9; border-radius:12px; border-collapse:separate; overflow:hidden; text-align:left;">
+{% if shop %}
+<tr><td height="5" style="height:5px; line-height:5px; font-size:0; background:{{ look.strip }}; border-bottom:1px solid {{ look.edge }};">&nbsp;</td></tr>
+<tr><td class="pad" style="padding:24px 32px 0;">
+  {% if logo %}
+  {# On white even in dark mode, so that a dark logo stays visible. #}
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#ffffff" style="background:#ffffff; border-radius:6px; padding:4px 0;">
+    <a href="{{ shop.url }}" style="text-decoration:none;"><img src="{{ logo }}" alt="{{ name }}" height="44" style="display:block; height:auto; width:auto; max-height:44px; max-width:220px; border:0; color:#1c1022; font-size:20px; font-weight:800;"></a>
+  </td></tr></table>
+  {% else %}
+  <a class="text" href="{{ shop.url }}" style="color:#1c1022; text-decoration:none; font-size:20px; line-height:1.3; font-weight:800; letter-spacing:-0.3px; word-break:break-word;"><span class="text" style="color:#1c1022;">{{ name }}</span></a>
+  {% endif %}
+</td></tr>
+{% else %}
+<tr><td class="pad" bgcolor="#2e1538" style="padding:20px 32px; background:#2e1538; color:#ffffff; font-size:21px; line-height:1.3; font-weight:800; letter-spacing:-0.3px;">{{ name }}</td></tr>
+<tr><td height="5" style="height:5px; line-height:5px; font-size:0; background:{{ look.strip }};">&nbsp;</td></tr>
+{% endif %}
+<tr><td class="pad text" style="padding:24px 32px 8px; color:#1c1022; font-size:16px; line-height:1.55; word-break:break-word;">
+<h1 class="text" style="margin:0 0 18px; font-size:22px; line-height:1.25; font-weight:800; letter-spacing:-0.3px; color:#1c1022;">{{ subject }}</h1>
+{% for block in blocks %}
+{% if block.kind == "summary" %}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px; font-size:15px; line-height:1.45;">
+  {% for row in block.rows %}
+  <tr>
+    {% if block.photos %}<td class="photo-cell rule" width="68" valign="top" style="width:68px; padding:12px 0; border-top:1px solid #e5e0e9;">{% if row.photo %}<img class="photo" src="{{ row.photo }}" alt="" width="56" height="56" style="display:block; width:56px; height:56px; object-fit:cover; border-radius:6px; border:0;">{% endif %}</td>{% endif %}
+    <td class="text rule" valign="top" style="padding:12px 8px 12px 0; border-top:1px solid #e5e0e9; color:#1c1022; word-break:break-word;"><span style="font-weight:600;">{{ row.name }}</span>{% if row.option %}<br><span class="muted" style="color:#66566f;">{{ row.option }}</span>{% endif %}</td>
+    <td class="muted rule" valign="top" align="right" style="padding:12px 0; border-top:1px solid #e5e0e9; color:#66566f; white-space:nowrap;">{{ row.quantity }}&nbsp;&times;</td>
+    <td class="text rule" valign="top" align="right" style="padding:12px 0 12px 12px; border-top:1px solid #e5e0e9; color:#1c1022; white-space:nowrap;">{{ row.amount }}</td>
+  </tr>
+  {% endfor %}
+  <tr><td class="rule" colspan="{% if block.photos %}4{% else %}3{% endif %}" style="border-top:1px solid #e5e0e9; font-size:0; line-height:0; padding-top:8px;">&nbsp;</td></tr>
+  {% for label, amount in block.before %}
+  <tr><td class="muted" colspan="{% if block.photos %}3{% else %}2{% endif %}" style="padding:2px 0; color:#66566f;">{{ label }}</td><td class="text" align="right" style="padding:2px 0; color:#1c1022; white-space:nowrap;">{{ amount }}</td></tr>
+  {% endfor %}
+  <tr><td class="text" colspan="{% if block.photos %}3{% else %}2{% endif %}" style="padding:8px 0 2px; color:#1c1022; font-size:18px; font-weight:800;">{{ block.total.0 }}</td><td class="text" align="right" style="padding:8px 0 2px; color:#1c1022; font-size:18px; font-weight:800; white-space:nowrap;">{{ block.total.1 }}</td></tr>
+  {% for label, amount in block.after %}
+  <tr><td class="muted" colspan="{% if block.photos %}3{% else %}2{% endif %}" style="padding:2px 0; color:#66566f; font-size:13px;">{{ label }}</td><td class="muted" align="right" style="padding:2px 0; color:#66566f; font-size:13px; white-space:nowrap;">{{ amount }}</td></tr>
+  {% endfor %}
+  </table>
+{% elif block.kind == "panel" %}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;"><tr><td class="panel text" bgcolor="#f6f4f8" style="background:#f6f4f8; border-radius:8px; padding:14px 16px; color:#1c1022; font-size:15px; line-height:1.55; word-break:break-word;">{% if block.heading %}<strong>{{ block.heading }}</strong><br>{% endif %}{{ block.rest|linebreaksbr }}</td></tr></table>
+{% elif block.kind == "link" %}
+  {% if block is button %}
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 10px;"><tr><td align="center" bgcolor="{{ look.button }}" style="background:{{ look.button }}; border:1px solid {{ look.edge }}; border-radius:6px; mso-padding-alt:13px 24px;"><a href="{{ block.url }}" style="display:inline-block; padding:13px 24px; color:{{ look.on_button }}; font-size:16px; line-height:1.25; font-weight:700; text-decoration:none; border-radius:6px;"><span style="color:{{ look.on_button }};">{{ block.label }}</span></a></td></tr></table>
+  <p class="muted" style="margin:0 0 22px; color:#66566f; font-size:12px; line-height:1.5; word-break:break-all;"><a href="{{ block.url }}" style="color:#66566f; text-decoration:underline;">{{ block.url }}</a></p>
+  {% else %}
+  <p style="margin:0 0 16px; font-size:15px;"><a href="{{ block.url }}" style="color:#1c1022; font-weight:600; text-decoration:underline;">{{ block.label }}</a><br><a class="muted" href="{{ block.url }}" style="color:#66566f; font-size:12px; word-break:break-all;">{{ block.url }}</a></p>
+  {% endif %}
+{% elif block.kind == "fine" %}
+  <p class="muted rule" style="margin:24px 0 16px; padding-top:18px; border-top:1px solid #e5e0e9; color:#66566f; font-size:12px; line-height:1.6;">{{ block|linebreaksbr }}</p>
+{% else %}
+  <p class="text" style="margin:0 0 16px; color:#1c1022;">{{ block|linebreaksbr }}</p>
+{% endif %}
+{% endfor %}
+</td></tr>
+<tr><td class="pad muted rule" style="padding:18px 32px 22px; border-top:1px solid #e5e0e9; color:#66566f; font-size:13px; line-height:1.5; word-break:break-word;">{% if shop %}<a href="{{ shop.url }}" style="color:#66566f; text-decoration:none;">{{ name }}</a>{% else %}{{ name }}{% endif %}</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

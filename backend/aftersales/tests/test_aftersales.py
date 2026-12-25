@@ -90,6 +90,7 @@ class DocumentTests(AftersalesTestCase):
         self.assertEqual(sum(Decimal(l["gross"]) for l in invoice.content["tax_lines"]), order.total)
         self.assertTrue(documents.pdf_of(invoice).startswith(b"%PDF"))
         self.assertEqual(mail.outbox[-1].attachments[0][0], "INV-00001.pdf")
+        self.assertEqual(mail.outbox[-1].alternatives[0][1], "text/html")
         self.assertIn("Widerrufsrecht", mail.outbox[0].body)
         url = f"/api/orders/{order.number}/documents/INV-00001"
         self.assertEqual(self.client.get(url)["Content-Type"], "application/pdf")
