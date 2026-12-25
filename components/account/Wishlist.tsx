@@ -1,32 +1,39 @@
 "use client";
 
-import MiniProductCard from "@/components/order/MiniProductCard";
+import ProductGrid from "@/components/catalogue/ProductGrid";
+import { buttonStyles } from "@/components/form/buttonStyles";
+import FormError from "@/components/form/FormError";
+import { useSubmit } from "@/components/form/useSubmit";
 import { useStore } from "@/components/store/StoreProvider";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 const Wishlist = () => {
-  const { wishlist = [] } = useStore();
-  return (
-    <section className="main-max-width padding-x mx-auto my-10">
-      <h2 className="text-center text-2xl font-bold text-gray-800 mt-2 mb-4">
-        Products added to Wishlist
-      </h2>
-      {wishlist.length ? (
-        <div className="flex items-stretch gap-4 px-6 py-6 custom-overflow border border-gray-200 bg-white rounded-lg shadow-sm">
-          {wishlist.map((product) => (
-            <MiniProductCard
-              key={product.id}
-              name={product.name}
-              price={product.price}
-              image={product.image}
-              icon={product.category.icon}
-              slug={product.slug}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="text-center text-gray-600">Nothing saved yet.</p>
-      )}
-    </section>
+  const t = useTranslations("shop");
+  const { wishlist = [], toggleWishlist } = useStore();
+  const { busy, error, submit } = useSubmit();
+  return wishlist.length ? (
+    <>
+      <FormError>{error}</FormError>
+      <ProductGrid
+        products={wishlist}
+        action={(product) => (
+          <button
+            className="link py-2"
+            disabled={busy}
+            aria-label={t("common.removeNamed", { name: product.name })}
+            onClick={() => submit(() => toggleWishlist(product))}
+          >
+            {t("common.remove")}
+          </button>
+        )}
+      />
+    </>
+  ) : (
+    <div className="flex flex-col items-start gap-4">
+      <p>{t("account.wishlistEmpty")}</p>
+      <Link href="/products" className={buttonStyles()}>{t("common.seeAllProducts")}</Link>
+    </div>
   );
 };
 

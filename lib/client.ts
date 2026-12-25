@@ -56,5 +56,10 @@ export function errorMessage(error: unknown) {
 
 /** Only allow paths on this site, so a crafted link can't send people elsewhere. */
 export function safePath(path: string | string[] | undefined) {
-  return typeof path === "string" && /^\/(?![/\\])/.test(path) ? path : "/";
+  if (typeof path !== "string" || !path.startsWith("/")) return "/";
+  // Parsed the way browsers do, because "//evil.com" and "/<tab>/evil.com" leave the site.
+  const site = "http://this.site";
+  if (!URL.canParse(path, site)) return "/";
+  const { origin, pathname } = new URL(path, site);
+  return origin === site && !pathname.startsWith("//") ? path : "/";
 }

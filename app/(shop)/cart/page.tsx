@@ -1,6 +1,7 @@
 import CartContents from "@/components/cart/CartContents";
+import { pageTitle } from "@/components/store/pageTitle";
 
-export const metadata = { title: "Cart" };
+export const generateMetadata = pageTitle("cart");
 
 const CartPage = () => <CartContents />;
 

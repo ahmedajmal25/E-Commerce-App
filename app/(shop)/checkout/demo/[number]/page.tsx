@@ -1,12 +1,10 @@
-import RequireUser from "@/components/account/RequireUser";
 import DemoPayment from "@/components/checkout/DemoPayment";
+import { pageTitle } from "@/components/store/pageTitle";
 
-export const metadata = { title: "Demo payment" };
+export const generateMetadata = pageTitle("demoPayment");
 
 const DemoPaymentPage = async ({ params }: { params: Promise<{ number: string }> }) => (
-  <RequireUser>
-    <DemoPayment number={(await params).number} />
-  </RequireUser>
+  <DemoPayment number={(await params).number} />
 );
 
 export default DemoPaymentPage;
