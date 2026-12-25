@@ -1,7 +1,7 @@
 # Putting ShopMind online
 
-This guide takes you from a new server to a working site. Nothing here has been
-deployed yet, and the Docker files have not been run (see "Not tested").
+This guide takes you from a new server to a working site. The whole set-up has been
+run on a computer, but not on a real server yet (see "Tested so far").
 
 ## What costs money at launch
 
@@ -42,8 +42,21 @@ docker compose exec api python manage.py createsuperuser
 ```
 
 Open https://localhost. The browser warns about the certificate, which Caddy
-made itself; that is expected on your own computer. Card payments are off here:
-the pretend payment page only exists in development.
+made itself; that is expected on your own computer, and again for each shop. Card
+payments are off here: the pretend payment page only exists in development.
+
+Emails are printed, including the link that confirms a new account:
+
+```bash
+docker compose logs api jobs
+```
+
+Other devices on your network can reach ports 80 and 443 while it runs. This stops
+it and keeps the data; adding `-v` deletes the data too:
+
+```bash
+docker compose down
+```
 
 ## Put it on a server
 
@@ -116,6 +129,7 @@ docker compose run --rm backup sh /scripts/restore.sh /backups/2026-12-25_030000
 docker compose up -d
 ```
 
+On a new server, first do steps 3 to 5 above and copy the backup into `backups/`.
 Try this once before you need it.
 
 ## Watching it
@@ -149,9 +163,14 @@ Try this once before you need it.
   ShopMind's imprint, terms and privacy page checked.
 - Sign data processing agreements with your hosting and email providers.
 
-## Not tested
+## Tested so far
 
-Docker was not available where this was built, so the Dockerfiles, `compose.yaml`
-and the Caddyfile have never been run. The backup and restore scripts were run
-against a local PostgreSQL 14, outside Docker. Real certificates, real email and
-real Stripe payments have not been tried.
+On 25 December 2026 all of it was run with Docker on a Mac: building and starting,
+signing up, making shops from a product list, uploading a logo, ordering, both
+admins, a backup, restoring it onto an empty server, and recovering after crashes.
+Certificates were tried with a pretend domain and Caddy standing in for Let's
+Encrypt: every shop got one, and an address without a shop did not.
+
+Not tried yet: a real server and domain, Let's Encrypt itself, an Intel or AMD
+processor, many visitors at once, real email from this set-up and real Stripe
+payments.
