@@ -153,6 +153,17 @@ class ReadingTests(SimpleTestCase):
         self.assertEqual(read_tables("a\tb\né\t1".encode("utf-16"))[0][1], (2, ["é", "1"]))
 
 
+    def test_theme_suits_the_list(self):
+        def suggest(photos, total):
+            lines = [f"P{i},1,{'https://x.test/1.jpg' if i < photos else ''}\n" for i in range(total)]
+            products = ProductList.read(("name,price,photo\n" + "".join(lines)).encode())
+            return products.suggest_theme(products.check())
+
+        self.assertEqual(suggest(2, 10), "catalogue")
+        self.assertEqual(suggest(9, 10), "showcase")
+        self.assertEqual(suggest(60, 80), "shelf")
+
+
 class SavingTests(StoreTestCase):
     def save(self, text, **kwargs):
         return save_products(self.shop, check(text, self.shop), **kwargs)

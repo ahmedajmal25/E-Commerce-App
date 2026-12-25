@@ -14,7 +14,7 @@ class ShopSerializer(serializers.ModelSerializer):
     class Meta:
         model = Shop
         fields = [
-            "name", "slug", "is_published", "tagline", "description", "logo", "accent",
+            "name", "slug", "is_published", "tagline", "description", "logo", "accent", "theme",
             "announcement", "contact_email", "returns_policy", "currency", "tax_rate",
             "prices_include_tax", "shipping_fee", "free_shipping_over", "payment_methods",
         ]

@@ -64,6 +64,13 @@ class Shop(models.Model):
         EUR = "EUR", "Euro"
         GBP = "GBP", "British pound"
 
+    class Theme(models.TextChoices):
+        """How the storefront is laid out. Each suits a different kind of list."""
+
+        CATALOGUE = "catalogue", "Catalogue"  # Many products, few photos: compact rows.
+        SHELF = "shelf", "Shelf"  # The all-rounder: an even grid.
+        SHOWCASE = "showcase", "Showcase"  # A few products with good photos, shown large.
+
     class Plan(models.TextChoices):
         COMPLIMENTARY = "complimentary", "Complimentary"
         TRIALING = "trialing", "Free trial"
@@ -85,6 +92,7 @@ class Shop(models.Model):
     description = models.TextField(blank=True)
     logo = models.ImageField(upload_to="logos/", blank=True)
     accent = models.CharField(max_length=7, default="#1f6f54", validators=[validate_color])
+    theme = models.CharField(max_length=10, choices=Theme, default=Theme.SHELF)
     announcement = models.CharField(max_length=140, blank=True)
     contact_email = models.EmailField(blank=True)
     returns_policy = models.TextField(blank=True)

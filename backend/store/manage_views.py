@@ -376,6 +376,7 @@ def preview(products, shop):
         "missing_fields": products.missing_fields(),
         "default_stock": products.default_stock,
         "currency": products.currency(),
+        "suggested_theme": products.suggest_theme(good),
         "to_add": sum(row.is_new for row in good),
         "to_update": sum(not row.is_new for row in good),
         "not_in_list": len(products.not_in_list(shop, rows)) if shop and rows else 0,

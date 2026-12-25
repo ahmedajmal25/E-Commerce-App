@@ -99,6 +99,11 @@ class OpeningTests(PlatformTestCase):
 
 
 class RunningTests(PlatformTestCase):
+    def test_theme(self):
+        self.assertEqual(self.patch("shop", {"theme": "showcase"}).json()["theme"], "showcase")
+        self.assertEqual(self.client.get("/api/shop").json()["theme"], "showcase")
+        self.assertEqual(self.patch("shop", {"theme": "neon"}).status_code, 400)
+
     def buy(self, **extra):
         self.add(quantity=2)
         return self.client.post("/api/checkout", {**ADDRESS, **extra}, format="json").json()["number"]

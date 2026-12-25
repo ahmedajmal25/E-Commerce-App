@@ -416,6 +416,12 @@ class ProductList:
             if row.values.get("option") and names[row.name.lower()] > 1:
                 row.values["group"] = row.name.lower()[:64]
 
+    def suggest_theme(self, rows):
+        with_photo = sum("image_url" in row.values for row in rows)
+        if with_photo * 2 < len(rows):
+            return Shop.Theme.CATALOGUE
+        return Shop.Theme.SHOWCASE if len(rows) <= 24 else Shop.Theme.SHELF
+
     def not_in_list(self, shop, rows):
         """Products shoppers can see that this list doesn't mention."""
         mentioned = {row.sku for row in rows}  # Rows with problems still count.

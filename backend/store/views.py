@@ -72,6 +72,7 @@ class ShopView(APIView):
             {
                 "name": shop.name,
                 "accent": shop.accent,
+                "theme": shop.theme,
                 "logo": shop.logo.url if shop.logo else "",
                 "is_open": False,
             }
