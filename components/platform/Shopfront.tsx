@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/platform/useFormat";
 import { readableOn } from "@/lib/platform/draft";
 import type { CSSProperties } from "react";
 
@@ -9,12 +10,14 @@ interface Props {
   address: string;
   isOpen: boolean;
   logo?: string | null;
+  /** For the price cards in the window. */
+  currency?: string;
 }
 
 const STRIPES = 9;
 
 /** A shop seen from the street: lettered sign, awning, window and door. */
-const Shopfront = ({ name, accent, address, isOpen, logo }: Props) => {
+const Shopfront = ({ name, accent, address, isOpen, logo, currency = "EUR" }: Props) => {
   const t = useTranslations("platform.front");
   const sign = name.trim() || t("yourName");
   // Condensed letters are about 0.4em wide; long names wrap onto two lines.
@@ -49,7 +52,7 @@ const Shopfront = ({ name, accent, address, isOpen, logo }: Props) => {
         </svg>
         <div className="shop-body">
           <div className="pane px-2 pt-6 sm:px-4">
-            <Goods />
+            <Goods currency={currency} />
           </div>
           <div className="pane relative grid content-start justify-items-center border-b-0 pt-7">
             <div className="absolute top-3 h-4 w-8 border-x-0 border-t-2 border-(--ink)" />
@@ -72,7 +75,11 @@ const Shopfront = ({ name, accent, address, isOpen, logo }: Props) => {
 };
 
 /** Two shelves of things a small shop might sell, with price cards on the edge. */
-const Goods = () => (
+const Goods = ({ currency }: { currency: string }) => {
+  const { locale } = useFormat();
+  const price = (amount: number) =>
+    new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+  return (
   <svg viewBox="0 0 320 214" className="block w-full">
     <g fill="var(--paint)">
       {/* Teapot */}
@@ -105,14 +112,15 @@ const Goods = () => (
       <path d="M36 80h36v20H36zM138 80h36v20h-36zM232 80h36v20h-36zM27 194h36v18H27zM141 194h36v18h-36zM235 194h36v18h-36z" />
     </g>
     <g className="display" fill="#2e1538" fontSize="17" textAnchor="middle">
-      <text x="54" y="96">$28</text>
-      <text x="156" y="96">$14</text>
-      <text x="250" y="96">$9</text>
-      <text x="45" y="209">$22</text>
-      <text x="159" y="209">$18</text>
-      <text x="253" y="209">$35</text>
+      <text x="54" y="96">{price(28)}</text>
+      <text x="156" y="96">{price(14)}</text>
+      <text x="250" y="96">{price(9)}</text>
+      <text x="45" y="209">{price(22)}</text>
+      <text x="159" y="209">{price(18)}</text>
+      <text x="253" y="209">{price(35)}</text>
     </g>
   </svg>
-);
+  );
+};
 
 export default Shopfront;

@@ -61,7 +61,11 @@ const LookStep = ({ shop, platform, host, list, sketch, onSketch, onDone }: Prop
   useEffect(() => {
     if (shop) return;
     const region = new Intl.Locale(navigator.language).region;
-    if (region && platform.countries.includes(region)) set({ country: region });
+    // A euro list from a browser set to US English is rarely a US shop.
+    const { currency } = values;
+    const likely = currency === "GBP" ? "GB" : currency === "USD" ? "US" : region;
+    const fits = currency !== "EUR" || (likely !== "US" && likely !== "GB");
+    if (likely && fits && platform.countries.includes(likely)) set({ country: likely });
     // Once, on opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

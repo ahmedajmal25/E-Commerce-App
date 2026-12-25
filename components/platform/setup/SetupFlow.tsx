@@ -68,9 +68,9 @@ const SetupFlow = ({ user, platform, host, shop: initial, step, resumeAt }: Prop
   // Nothing to publish before there is a shop.
   const current = !shop && wanted === "open" ? "look" : wanted;
   const goTo = (next: StepId) => router.push(`/start?step=${next}`);
-  const props = { platform, shop, current, sketch, host };
   // Kept here, so that moving between steps doesn't read it again.
   const list = useList();
+  const props = { platform, shop, current, sketch, host, currency: shop?.currency ?? list.draft?.currency ?? undefined };
 
   return (
     <ToasterProvider>
@@ -137,10 +137,11 @@ interface FrameProps {
   current: StepId;
   sketch: Sketch;
   host: string;
+  currency?: string;
   children: ReactNode;
 }
 
-const Frame = ({ platform, shop, current, sketch, host, children }: FrameProps) => {
+const Frame = ({ platform, shop, current, sketch, host, currency, children }: FrameProps) => {
   const t = useTranslations("platform.setup");
   const isOpen = shop?.is_published ?? false;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -197,6 +198,7 @@ const Frame = ({ platform, shop, current, sketch, host, children }: FrameProps) 
       <aside className="bg-(--lemon) px-7 pt-10 max-lg:hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-end lg:px-10">
         <Shopfront
           {...sketch}
+          currency={currency}
           address={shop ? shop.url.replace(/^https?:\/\//, "") : `${suggestAddress(sketch.name) || "your-shop"}.${host}`}
           isOpen={isOpen}
         />
