@@ -1,0 +1,21 @@
+## Responsable du traitement
+{name}, {address}, e-mail : {email}.
+
+## Données traitées et finalités
+Pour exécuter votre commande, nous traitons votre nom, votre adresse e-mail, l'adresse de livraison, les articles commandés et le mode de paiement (article 6, paragraphe 1, point b, du RGPD). Sans ces informations, nous ne pouvons pas livrer.
+
+Si vous créez un compte, nous conservons aussi vos identifiants, votre liste de souhaits et vos avis.
+
+## Destinataires
+Nous transmettons votre nom et votre adresse au transporteur. La boutique fonctionne sur une plateforme qui l'héberge et traite les données pour notre compte.
+
+[card] Les paiements par carte sont traités par Stripe, qui reçoit vos données de paiement. Nous ne voyons jamais votre numéro de carte complet.
+
+## Cookies
+Nous n'utilisons que les cookies nécessaires au fonctionnement de la boutique : panier, connexion et langue. Aucun cookie publicitaire ou de suivi.
+
+## Durée de conservation
+Les données de commande et de facturation sont conservées aussi longtemps que l'exigent les règles fiscales et commerciales. Les autres données sont supprimées dès qu'elles ne sont plus nécessaires.
+
+## Vos droits
+Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition, et pouvez saisir l'autorité de protection des données. Écrivez à {email}.

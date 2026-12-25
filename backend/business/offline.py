@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
+from aftersales import documents
 from store.checkout import create_order
 from store.emails import quietly, send_order_confirmation
 from store.models import Cart, CartItem, Order
@@ -42,7 +43,7 @@ def create(shop, by, data):
     if is_paid:
         order.paid_at = timezone.now()
     if data["handed_over"]:
-        order.status = Status.DELIVERED
+        order.status, order.delivered_at = Status.DELIVERED, timezone.now()
     else:
         order.status = Status.PAID if is_paid else Status.CONFIRMED
     order.save()
@@ -61,6 +62,8 @@ def enter_order(shop, by, data):
     if not is_first:
         return shop.orders.get(number=submission.result), False
     order = create(shop, by, data)
+    if data["handed_over"]:  # Nothing will be shipped later, which is when it's made otherwise.
+        documents.invoice(order)
     submission.result = order.number
     submission.save(update_fields=["result"])
     if order.email and not data["handed_over"]:

@@ -23,6 +23,7 @@ from business.stock import note_list, note_new
 from .models import AUTO_SKU, Category, Product, Shop, validate_image_url
 from .pricing import CENT
 from .tables import MAX_ROWS, BadFile, read_tables
+from .unit_price import content_text, parse_content
 
 DEFAULT_CATEGORY = "Products"
 DEFAULT_STOCK = 10
@@ -89,6 +90,17 @@ FIELDS = [
         "image url", "image", "image link", "photo", "photo url", "picture", "picture url",
         "image src", "bild", "bild url", "foto", "imagen", "lien photo",
     )),
+    Field("vat", gettext_lazy("VAT rate"), (
+        "vat", "vat rate", "tax rate", "tax", "mwst", "mw st", "mwst satz", "mw st satz", "ust", "u st",
+        "ust satz", "steuersatz",
+        "umsatzsteuer", "mehrwertsteuer", "steuer", "tva", "taux tva", "taux de tva", "iva", "tipo iva",
+        "tipo de iva",
+    )),
+    Field("content", gettext_lazy("Content, such as 500 g"), (
+        "content", "contents", "net content", "net contents", "net weight", "net quantity", "inhalt",
+        "fullmenge", "nettofullmenge", "nettoinhalt", "nettogewicht", "contenu", "contenu net",
+        "contenance", "poids net", "contenido", "contenido neto", "peso neto",
+    )),
     Field("featured", gettext_lazy("Featured"), ("featured", "highlight")),
 ]  # fmt: skip
 FIELD_NAMES = {item.name for item in FIELDS}
@@ -127,6 +139,10 @@ def guess_columns(headers, samples, fields=FIELDS):
             return False
         if item.name == "image_url":  # File names are no use to us, only links.
             return any(text.startswith(("http://", "https://", "/")) for text in samples[index])
+        if item.name == "vat":  # Not the amount of tax, or a column that says "incl."
+            return bool(samples[index]) and all(is_vat(text) for text in samples[index])
+        if item.name == "content":  # Not a description.
+            return any(parse_content(text, headers[index]) for text in samples[index])
         # "Group" is usually a category. In our own export it comes with one.
         return item.name != "group" or {"option", "category"} <= found.keys()
 
@@ -231,6 +247,31 @@ def parse_stock(text, default):
     return min(int(re.sub(r"[.,]", "", match[2])), MAX_STOCK)
 
 
+REDUCED = {"reduced", "low", "ermassigt", "reduziert", "reduit", "reducido", "reducida"}
+NORMAL = {"standard", "normal", "full", "voll", "regular", "general", "plein"}
+
+
+def parse_vat(text):
+    """A percentage, or "reduced" or "normal" for lists that use words."""
+    word = slugify(text)
+    if word in REDUCED or word in NORMAL:
+        return "reduced" if word in REDUCED else "normal"
+    match = re.fullmatch(r"(\d{1,2}(?:[.,]\d{1,4})?)\s*(%?)", text.strip())
+    if not match:
+        raise ValueError(_("The VAT rate “%(text)s” isn't a percentage") % {"text": text[:40]})
+    rate = Decimal(match[1].replace(",", "."))
+    if 0 < rate < 1 and not match[2]:
+        rate *= 100  # Excel stores 19% as 0.19.
+    return rate.quantize(CENT)
+
+
+def is_vat(text):
+    try:
+        return parse_vat(text) in {"reduced", "normal"} or parse_vat(text) <= 30
+    except ValueError:
+        return False
+
+
 # --- The list -------------------------------------------------------------
 
 
@@ -319,6 +360,39 @@ class ProductList:
         ]
         return found[0] if len(found) == 1 else None
 
+    def vat_rates(self):
+        """The percentages in the list, highest first."""
+        column, found = self.mapping.get("vat"), set()
+        for _line, cells in self.rows if column is not None else []:
+            if column < len(cells) and cells[column] and is_vat(cells[column]):
+                found.add(parse_vat(cells[column]))
+        return [str(rate) for rate in sorted(found - {"reduced", "normal"}, reverse=True)]
+
+    def new_reduced_rate(self, shop):
+        """The shop's reduced rate, if it hasn't set one and the list leaves no doubt."""
+        lower = [Decimal(rate) for rate in self.vat_rates() if 0 < Decimal(rate) < shop.tax_rate]
+        return lower[0] if len(lower) == 1 else None
+
+    def vat_reader(self, shop):
+        """A function that says whether a cell means the reduced rate."""
+        rates = [Decimal(rate) for rate in self.vat_rates()]
+        normal = shop.tax_rate if shop else 0
+        reduced = shop and (shop.reduced_tax_rate or self.new_reduced_rate(shop))
+
+        def read(text):
+            rate = parse_vat(text)
+            if rate in {"reduced", "normal"}:
+                return rate == "reduced"
+            if not normal:  # The shop has no rates yet: compare with the rest of the list.
+                return rate < max(rates, default=rate)
+            if rate not in {normal, reduced}:
+                raise ValueError(
+                    _("The VAT rate “%(text)s” isn't one of your shop's rates") % {"text": text[:40]}
+                )
+            return rate != normal
+
+        return read
+
     def check(self, shop=None):
         """Every product in the list, with what's wrong with it, if anything."""
         if self.missing_fields():
@@ -333,6 +407,7 @@ class ProductList:
         by_name = {identity(p["name"], p["option"]): p["sku"] for p in existing}
         mark = find_decimal_mark(cell(cells, "price") for _line, cells in self.rows)
         has_categories = self.mapping.get("category") is not None
+        read_vat = self.vat_reader(None if shop and shop.small_business else shop)
 
         result, seen, heading = [], {}, ""
         for line, cells in self.rows:
@@ -345,7 +420,7 @@ class ProductList:
                 continue
             if len(result) >= MAX_ROWS:
                 raise BadFile(_("The file has more than %(limit)s products. Split it up.") % {"limit": MAX_ROWS})
-            row = self.check_row(line, lambda name, cells=cells: cell(cells, name), mark)
+            row = self.check_row(line, lambda name, cells=cells: cell(cells, name), mark, read_vat)
             if heading and not has_categories:
                 row.values["category"] = heading
             key = identity(row.name, row.values.get("option", ""))
@@ -369,7 +444,7 @@ class ProductList:
         self.group_options(result)
         return result
 
-    def check_row(self, line, cell, mark):
+    def check_row(self, line, cell, mark, read_vat):
         row = Row(line=line, sku=cell("sku"), name=" ".join(cell("name").split()))
         row.values = {"sku": row.sku, "name": row.name}
         if not row.name:
@@ -411,6 +486,16 @@ class ProductList:
                 row.values["image_url"] = text
             except ValidationError as error:
                 row.errors.append(_("The photo link doesn't work. %(reason)s") % {"reason": error.message})
+        if text := cell("vat"):
+            try:
+                row.values["reduced_vat"] = read_vat(text)
+            except ValueError as error:
+                row.errors.append(str(error))
+        # Anything else in this column, such as "3 parts", has no price per kg or litre.
+        if (text := cell("content")) and (
+            content := parse_content(text, self.headers[self.mapping["content"]])
+        ):
+            row.values["content_amount"], row.values["content_unit"] = content
         if text := cell("featured").lower():
             row.values["is_featured"] = text in YES
         if row.values.get("group") and not row.values.get("option"):
@@ -517,11 +602,13 @@ def export_products(shop, file):
     writer = csv.writer(file)
     writer.writerow(
         ["sku", "name", "category", "price", "stock", "description", "image_url", "featured",
-         "compare_at_price", "group", "option"]
+         "compare_at_price", "group", "option", "vat", "content"]
     )  # fmt: skip
     for p in shop.products.select_related("category").order_by("sku"):
         row = [p.sku, p.name, p.category.name, p.price, p.stock, p.description, p.image_url,
-               "yes" if p.is_featured else "no", p.compare_at_price, p.group, p.option]  # fmt: skip
+               "yes" if p.is_featured else "no", p.compare_at_price, p.group, p.option,
+               "reduced" if p.has_reduced_vat else "normal",
+               content_text(p.content_amount, p.content_unit)]  # fmt: skip
         writer.writerow([safe_cell(cell) for cell in row])
 
 

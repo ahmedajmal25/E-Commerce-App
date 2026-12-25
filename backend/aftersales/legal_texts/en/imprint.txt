@@ -1,0 +1,19 @@
+## Who runs this shop
+{name}
+{address}
+
+[representative] Represented by: {representative}
+
+## Contact
+Email: {email}
+
+[phone] Phone: {phone}
+
+[register] Register entry: {register}
+
+[vat_id] VAT identification number: {vat_id}
+
+[small_business] As a small business we do not charge VAT.
+
+## Consumer disputes
+We are neither obliged nor willing to take part in dispute resolution before a consumer arbitration board.

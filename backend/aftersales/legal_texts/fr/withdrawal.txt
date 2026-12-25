@@ -1,0 +1,41 @@
+## Droit de rétractation
+Vous avez le droit de vous rétracter du présent contrat sans donner de motif dans un délai de quatorze jours. Le délai de rétractation expire quatorze jours après le jour où vous-même, ou un tiers autre que le transporteur et désigné par vous, prenez physiquement possession du bien (pour plusieurs biens d'une même commande livrés séparément : du dernier bien).
+
+Pour exercer le droit de rétractation, vous devez nous notifier ({name}, {address}, e-mail : {email}) votre décision de rétractation du présent contrat au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). Vous pouvez utiliser le modèle de formulaire ci-dessous, mais ce n'est pas obligatoire.
+
+Vous pouvez également exercer votre droit de rétractation en ligne sur {withdraw_url}. Si vous utilisez cette fonctionnalité en ligne, nous vous enverrons, sans retard excessif, un accusé de réception de la rétractation sur un support durable (par exemple, par courriel), y compris son contenu ainsi que la date et l'heure de sa soumission.
+
+Pour que le délai de rétractation soit respecté, il suffit que vous transmettiez votre communication relative à l'exercice du droit de rétractation avant l'expiration du délai.
+
+## Effets de la rétractation
+En cas de rétractation de votre part, nous vous rembourserons tous les paiements reçus de vous, y compris les frais de livraison (à l'exception des frais supplémentaires découlant du choix d'un mode de livraison autre que le mode moins coûteux de livraison standard proposé par nous), sans retard excessif et au plus tard quatorze jours à compter du jour où nous sommes informés de votre décision. Nous procéderons au remboursement en utilisant le même moyen de paiement que celui de la transaction initiale, sauf accord exprès différent ; ce remboursement n'occasionnera pas de frais pour vous. Nous pouvons différer le remboursement jusqu'à ce que nous ayons reçu le bien ou jusqu'à ce que vous ayez fourni une preuve d'expédition, la date retenue étant celle du premier de ces faits.
+
+Vous devrez renvoyer ou rendre le bien à {return_address}, sans retard excessif et au plus tard quatorze jours après nous avoir communiqué votre décision. Ce délai est réputé respecté si vous renvoyez le bien avant son expiration.
+
+[pays_return] Nous prendrons en charge les frais de renvoi du bien.
+
+[!pays_return] Vous devrez prendre en charge les frais directs de renvoi du bien.
+
+Votre responsabilité n'est engagée qu'à l'égard de la dépréciation du bien résultant de manipulations autres que celles nécessaires pour établir la nature, les caractéristiques et le bon fonctionnement de ce bien.
+
+## Exceptions
+Le droit de rétractation ne s'applique pas aux biens confectionnés selon vos spécifications, aux biens qui se détériorent rapidement, aux biens scellés ne pouvant être renvoyés pour des raisons d'hygiène ou de santé une fois descellés, aux biens mélangés de façon indissociable, aux enregistrements audio, vidéo ou logiciels descellés, ni aux journaux et magazines.
+
+## Modèle de formulaire de rétractation
+(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)
+
+À l'attention de {name}, {address}, {email} :
+
+Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente des biens ci-dessous :
+
+Commandé le (*) / reçu le (*) :
+
+Nom du (des) consommateur(s) :
+
+Adresse du (des) consommateur(s) :
+
+Signature du (des) consommateur(s) (uniquement en cas de notification sur papier) :
+
+Date :
+
+(*) Rayez la mention inutile.

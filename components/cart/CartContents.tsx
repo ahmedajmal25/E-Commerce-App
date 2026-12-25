@@ -1,55 +1,47 @@
 "use client";
 
-import Message from "@/components/store/Message";
+import { useTranslations } from "next-intl";
 import { useStore } from "@/components/store/StoreProvider";
-import Link from "next/link";
+import { useCountryName } from "@/components/store/formats";
+import { DeliveryEstimate } from "@/components/store/DeliveryCost";
+import CartGate from "./CartGate";
 import CartItem from "./CartItem";
-import CartSummary from "./CartSummary";
+import CheckoutLink from "./CheckoutLink";
+import DiscountCode from "./DiscountCode";
+import FreeShipping from "./FreeShipping";
+import { useCartProblems } from "./heldOrder";
+import Totals from "./Totals";
 
 const CartContents = () => {
-  const { cart, loadError, reload } = useStore();
-
-  if (!cart && loadError) {
-    return (
-      <Message title="We couldn't load your cart.">
-        <button className="default-btn" onClick={reload}>Try again</button>
-      </Message>
-    );
-  }
-  if (!cart) return <Message title="Loading…" />;
-  if (!cart.items.length) {
-    return (
-      <Message title="Your cart is empty.">
-        <Link href="/products" className="default-btn">Browse products</Link>
-      </Message>
-    );
-  }
-
-  const allAvailable = cart.items.every((item) => item.available);
+  const t = useTranslations("shop");
+  const { shop } = useStore();
+  const countryName = useCountryName();
+  const problemWith = useCartProblems();
   return (
-    <div className="main-max-width padding-x mx-auto py-9">
-      <h1 className="font-semibold text-2xl text-gray-800 mb-6">Cart</h1>
-
-      <div className="flex flex-wrap items-start gap-6 lg:gap-8 justify-between w-full">
-        <div className="w-[600px] max-lg:w-full border border-gray-200 shadow-sm rounded-lg bg-white lg:flex-1 px-6 py-4">
-          {cart.items.map((item) => (
-            <CartItem key={item.id} item={item} />
-          ))}
+    <CartGate>
+      {(cart) => (
+        <div className="container-shop py-10">
+          <h1 className="sign mb-6 text-3xl sm:text-4xl">{t("cart.title")}</h1>
+          <div className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[1fr_24rem]">
+            <ul className="border-t border-line">
+              {cart.items.map((item) => (
+                <CartItem key={item.id} item={item} problem={problemWith(item)} />
+              ))}
+            </ul>
+            <div className="space-y-6 rounded-shop bg-wash p-5 sm:p-6">
+              <FreeShipping cart={cart} />
+              <DiscountCode key={cart.discount_code} cart={cart} />
+              <Totals of={cart} discountCode={cart.discount_code} />
+              <p className="text-sm text-ink-soft">
+                {shop.ships_to.length > 1 && <span className="block">{t("cart.atHome", { country: countryName(shop.ships_to[0]) })}</span>}
+                <DeliveryEstimate shop={shop} />
+              </p>
+              <CheckoutLink hasProblems={cart.items.some(problemWith)} />
+            </div>
+          </div>
         </div>
-
-        <CartSummary cart={cart}>
-          {allAvailable ? (
-            <Link href="/checkout" className="checkout-btn block text-center">
-              Proceed to Checkout
-            </Link>
-          ) : (
-            <p className="mt-5 text-sm text-red-600">
-              Change or remove the unavailable items to check out.
-            </p>
-          )}
-        </CartSummary>
-      </div>
-    </div>
+      )}
+    </CartGate>
   );
 };
 

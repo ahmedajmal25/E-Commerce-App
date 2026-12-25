@@ -1,0 +1,348 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 01:36+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+#: access.py:15
+msgid "Owner"
+msgstr ""
+
+#: access.py:17
+msgid "Manager"
+msgstr "Responsable"
+
+#: access.py:19
+msgid "Helper"
+msgstr "Assistant"
+
+#: access.py:54
+msgid "Your role in this shop doesn't allow this."
+msgstr "Votre rôle dans cette boutique ne le permet pas."
+
+#: customer_views.py:123
+msgid "This password isn't right."
+msgstr "Ce mot de passe n'est pas correct."
+
+#: customer_views.py:125
+msgid "This account runs a shop. Contact support to close it."
+msgstr "Ce compte gère une boutique. Contactez l'assistance pour le fermer."
+
+#: customer_views.py:132
+msgid "This account can't be deleted here. Contact support."
+msgstr "Ce compte ne peut pas être supprimé ici. Contactez l'assistance."
+
+#: customers.py:182
+#, python-format
+msgid "Finish or cancel these orders first: %(numbers)s"
+msgstr "Terminez ou annulez d'abord ces commandes : %(numbers)s"
+
+#: emails.py:15
+#, python-format
+msgid "Work with %(shop)s on %(platform)s"
+msgstr "Travaillez avec %(shop)s sur %(platform)s"
+
+#: emails.py:17
+#, python-format
+msgid "%(shop)s invites you to help run their online shop on %(platform)s."
+msgstr "%(shop)s vous invite à aider à gérer sa boutique en ligne sur %(platform)s."
+
+#: emails.py:18
+#, python-format
+msgid "Your role: %(role)s"
+msgstr "Votre rôle : %(role)s"
+
+#: emails.py:19
+#, python-format
+msgid "Accept the invitation: %(link)s"
+msgstr "Accepter l'invitation : %(link)s"
+
+#: emails.py:20
+msgid ""
+"The link works for 7 days. If you don't know this shop, you can ignore this "
+"email."
+msgstr "Le lien est valable 7 jours. Si vous ne connaissez pas cette boutique, ignorez cet e-mail."
+
+#: emails.py:29
+#, python-format
+msgid "%(product)s: %(stock)s left"
+msgstr "%(product)s : plus que %(stock)s"
+
+#: emails.py:31
+#, python-format
+msgid "%(product)s: sold out"
+msgstr "%(product)s : épuisé"
+
+#: emails.py:35
+#, python-format
+msgid "And %(count)s more."
+msgstr "Et %(count)s autres."
+
+#: emails.py:38
+#, python-format
+msgid "Running low at %(shop)s"
+msgstr "Stock bas chez %(shop)s"
+
+#: emails.py:40
+msgid "These products are almost or completely sold out:"
+msgstr "Ces produits sont presque ou totalement épuisés :"
+
+#: emails.py:42
+#, python-format
+msgid "See your stock: %(link)s"
+msgstr "Voir votre stock : %(link)s"
+
+#: emails.py:44
+msgid "You can change the level or turn this email off in your stock settings."
+msgstr "Vous pouvez modifier le seuil ou désactiver cet e-mail dans les réglages du stock."
+
+#: models.py:66
+msgid "Order placed"
+msgstr "Commande passée"
+
+#: models.py:67
+msgid "Paid"
+msgstr "Payée"
+
+#: models.py:68
+msgid "Shipped"
+msgstr "Expédiée"
+
+#: models.py:69
+msgid "Delivered"
+msgstr "Livrée"
+
+#: models.py:70
+msgid "Cancelled"
+msgstr "Annulée"
+
+#: models.py:71
+msgid "Never paid, so it was closed"
+msgstr "Jamais payée, donc fermée"
+
+#: models.py:72
+msgid "Refunded"
+msgstr "Remboursée"
+
+#: models.py:73
+msgid "Returned"
+msgstr "Retournée"
+
+#: models.py:74
+msgid "Note"
+msgstr "Note"
+
+#: models.py:75
+msgid "Customer's data erased"
+msgstr "Données du client effacées"
+
+#: models.py:95
+msgid "In the shop"
+msgstr "En boutique"
+
+#: models.py:96
+msgid "By phone"
+msgstr "Par téléphone"
+
+#: models.py:122
+msgid "Sale"
+msgstr "Vente"
+
+#: models.py:123
+msgid "Order cancelled"
+msgstr "Commande annulée"
+
+#: models.py:124
+msgid "Return"
+msgstr "Retour"
+
+#: models.py:125
+msgid "Delivery received"
+msgstr "Livraison reçue"
+
+#: models.py:126
+msgid "Correction"
+msgstr "Correction"
+
+#: models.py:127
+msgid "Stocktaking"
+msgstr "Inventaire"
+
+#: models.py:128
+msgid "Product list"
+msgstr "Liste de produits"
+
+#: models.py:129
+msgid "New product"
+msgstr "Nouveau produit"
+
+#: offline.py:28
+msgid "Subscribe to keep taking orders."
+msgstr "Abonnez-vous pour continuer à prendre des commandes."
+
+#: offline.py:33
+msgid "You don't have a code like this."
+msgstr "Vous n'avez pas de code de ce type."
+
+#: offline.py:89
+msgid "This order isn't waiting for a later payment."
+msgstr "Cette commande n'attend pas de paiement ultérieur."
+
+#: order_views.py:63 tracking.py:126
+msgid "You have no order with this number."
+msgstr "Vous n'avez aucune commande avec ce numéro."
+
+#: order_views.py:76
+msgid "Choose the file from your carrier."
+msgstr "Choisissez le fichier de votre transporteur."
+
+#: order_views.py:144 serializers.py:114
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+#: report_views.py:29
+msgid "Choose a start and an end date."
+msgstr "Choisissez une date de début et une date de fin."
+
+#: report_views.py:31
+msgid "Choose at most three years."
+msgstr "Choisissez trois ans au maximum."
+
+#: serializers.py:56
+msgid "Enter a number for every product."
+msgstr "Saisissez un nombre pour chaque produit."
+
+#: serializers.py:58
+msgid "A delivery only adds stock."
+msgstr "Une livraison ne fait qu'ajouter du stock."
+
+#: serializers.py:60
+msgid "A product is listed twice."
+msgstr "Un produit figure deux fois."
+
+#: serializers.py:101 stock_views.py:30
+msgid "Choose products from your own list."
+msgstr "Choisissez des produits de votre propre liste."
+
+#: serializers.py:109
+msgid "Say who has to pay later."
+msgstr "Indiquez qui doit payer plus tard."
+
+#: serializers.py:121
+msgid "This shop doesn't deliver to this country."
+msgstr "Cette boutique ne livre pas dans ce pays."
+
+#: staff.py:26
+msgid "This person already works in your shop."
+msgstr "Cette personne travaille déjà dans votre boutique."
+
+#: staff.py:30
+#, python-format
+msgid "A shop can have up to %(limit)s people."
+msgstr "Une boutique peut compter au maximum %(limit)s personnes."
+
+#: staff.py:48 staff.py:59
+msgid "This invitation has expired or was already used. Ask for a new one."
+msgstr "Cette invitation a expiré ou a déjà été utilisée. Demandez-en une nouvelle."
+
+#: staff.py:62
+#, python-format
+msgid ""
+"This invitation is for %(email)s. Sign in with that address to accept it."
+msgstr "Cette invitation est destinée à %(email)s. Connectez-vous avec cette adresse pour l'accepter."
+
+#: staff_views.py:49
+msgid "You don't work in this shop."
+msgstr "Vous ne travaillez pas dans cette boutique."
+
+#: texts.py:6
+msgid "Cash"
+msgstr "Espèces"
+
+#: texts.py:7
+msgid "Card terminal"
+msgstr "Terminal de paiement"
+
+#: texts.py:8
+msgid "Pays later"
+msgstr "Paiement ultérieur"
+
+#: texts.py:9
+msgid "Bank transfer"
+msgstr "Virement"
+
+#: texts.py:10
+msgid "Confirmed, not paid yet"
+msgstr "Confirmée, pas encore payée"
+
+#: texts.py:11
+msgid "Thank you! You pay later, as agreed."
+msgstr "Merci ! Vous paierez plus tard, comme convenu."
+
+#: texts.py:12
+msgid "Only the owner can close the shop."
+msgstr "Seul le propriétaire peut fermer la boutique."
+
+#: texts.py:13
+msgid "Only the owner can change how customers pay."
+msgstr "Seul le propriétaire peut modifier les moyens de paiement."
+
+#: tracking.py:18
+msgid "Tracking number"
+msgstr "Numéro de suivi"
+
+#: tracking.py:25
+msgid "Order number"
+msgstr "Numéro de commande"
+
+#: tracking.py:31
+msgid "Carrier"
+msgstr "Transporteur"
+
+#: tracking.py:51
+msgid "The file has no parcels in it."
+msgstr "Le fichier ne contient aucun colis."
+
+#: tracking.py:105
+#, python-format
+msgid "Column %(number)s"
+msgstr "Colonne %(number)s"
+
+#: tracking.py:124
+msgid "There is no order number on this line."
+msgstr "Cette ligne ne contient pas de numéro de commande."
+
+#: tracking.py:128
+#, python-format
+msgid "This order is already on line %(line)s."
+msgstr "Cette commande figure déjà à la ligne %(line)s."
+
+#: tracking.py:130
+#, python-format
+msgid "This order doesn't need to be shipped: %(status)s."
+msgstr "Cette commande n'a pas besoin d'être expédiée : %(status)s."
+
+#: tracking.py:132
+msgid "The tracking number is empty."
+msgstr "Le numéro de suivi est vide."
+
+#: tracking.py:134
+msgid "Excel shortened this tracking number. Use the carrier's original file."
+msgstr "Excel a raccourci ce numéro de suivi. Utilisez le fichier d'origine du transporteur."
+
+#: tracking.py:136
+msgid "This tracking number is too long."
+msgstr "Ce numéro de suivi est trop long."

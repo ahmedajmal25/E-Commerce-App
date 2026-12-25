@@ -1,24 +1,19 @@
-import CategorySection from "@/components/home/CategorySection";
-import Hero from "@/components/home/Hero";
-import ProductSection from "@/components/home/ProductSection";
-import { getCategories, getProducts, getShop } from "@/lib/api";
-import React from "react";
+import { readListing } from "@/components/catalogue/listing";
+import ProductBrowser from "@/components/catalogue/ProductBrowser";
+import ShelfHome from "@/components/home/ShelfHome";
+import ShowcaseHome from "@/components/home/ShowcaseHome";
+import { getShop } from "@/lib/api";
+import { getTranslations } from "next-intl/server";
 
 const HomePage = async () => {
   const shop = await getShop();
   if (!shop.is_open) return null; // The layout says "opening soon".
-  const [categories, featured] = await Promise.all([
-    getCategories(),
-    getProducts({ featured: "true", page_size: 8 }),
-  ]);
 
-  return (
-    <>
-      <Hero title={shop.tagline || shop.name} text={shop.description} />
-      <CategorySection categories={categories} />
-      <ProductSection id="product_section" title="Featured Products" products={featured.results} />
-    </>
-  );
+  if (shop.theme === "showcase") return <ShowcaseHome shop={shop} />;
+  if (shop.theme === "shelf") return <ShelfHome shop={shop} />;
+  const t = await getTranslations("shop.common");
+  // A catalogue opens on its first page.
+  return <ProductBrowser title={shop.tagline || t("allProducts")} intro={shop.description} listing={readListing({})} />;
 };
 
 export default HomePage;

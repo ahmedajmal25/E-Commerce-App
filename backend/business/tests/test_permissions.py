@@ -53,6 +53,17 @@ ALLOWED = {
     "manage/stock": {"post": HELPER},
     "manage/stock/history": {"get": HELPER},
     "manage/stock/settings": {"get": HELPER, "patch": MANAGER},
+    "manage/reports": {"get": MANAGER},
+    "manage/reports/<str:section>/csv": {"get": MANAGER},
+    "manage/seller": {"get": MANAGER, "patch": MANAGER},
+    "manage/orders/<str:number>/aftersales": {"get": HELPER},
+    "manage/orders/<str:number>/refund": {"post": MANAGER},
+    "manage/documents/export": {"get": MANAGER},
+    "manage/documents/<int:pk>": {"get": HELPER},
+    "manage/returns": {"get": HELPER},
+    "manage/returns/<int:pk>/<str:action>": {"post": HELPER},
+    "manage/legal": {"get": MANAGER},
+    "manage/legal/<str:kind>": {"get": MANAGER, "put": MANAGER, "delete": MANAGER},
 }
 # Without this, closing the shop is what is being asked for.
 BODIES = {"manage/shop/publish": {"published": True}}
@@ -72,7 +83,7 @@ def owner_views(resolver=None, prefix=""):
 
 
 def address(path):
-    for part, value in {"<int:pk>": "999999", "<str:number>": "SM-0", "<str:action>": "ship"}.items():
+    for part, value in {"<int:pk>": "999999", "<str:number>": "SM-0", "<str:action>": "ship", "<int:pk>": "999999", "<str:kind>": "terms", "<str:section>": "vat"}.items():
         path = path.replace(part, value)
     return f"/api/{path}"
 

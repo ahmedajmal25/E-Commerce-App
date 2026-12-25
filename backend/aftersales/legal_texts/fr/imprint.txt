@@ -1,0 +1,19 @@
+## Éditeur de la boutique
+{name}
+{address}
+
+[representative] Représenté par : {representative}
+
+## Contact
+E-mail : {email}
+
+[phone] Téléphone : {phone}
+
+[register] Immatriculation : {register}
+
+[vat_id] Numéro de TVA intracommunautaire : {vat_id}
+
+[small_business] TVA non applicable, en tant que petite entreprise.
+
+## Litiges de consommation
+Nous ne sommes ni tenus ni disposés à participer à une procédure de médiation de la consommation.

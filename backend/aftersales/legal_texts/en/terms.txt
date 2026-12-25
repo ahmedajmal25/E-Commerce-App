@@ -1,0 +1,29 @@
+## 1. Who you buy from
+These terms apply to all orders in the shop "{shop}" at {url}. Your contract is with {name}, {address}.
+
+## 2. How the contract is made
+Products shown in the shop are not yet a binding offer. You make a binding offer by placing your order with the button that says you have to pay. We accept it by sending you an order confirmation.
+
+## 3. Prices and payment
+[!small_business] All prices include VAT. Delivery costs are shown separately before you order.
+
+[small_business] As a small business we do not charge VAT. Delivery costs are shown separately before you order.
+
+[card] You can pay by card when you order.
+
+[cash] You can pay on delivery or when you collect your order.
+
+## 4. Delivery
+See our page on delivery and payment.
+
+## 5. Ownership
+The goods remain ours until you have paid for them in full.
+
+## 6. Legal guarantee
+The statutory rights for defective goods apply.
+
+## 7. Right of withdrawal
+If you are a consumer you can withdraw from the contract. See our page on the right of withdrawal.
+
+## 8. Applicable law
+The law of the country we are based in applies. Mandatory consumer protection in your country of residence is not affected.

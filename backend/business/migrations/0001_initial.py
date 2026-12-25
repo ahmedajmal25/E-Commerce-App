@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("store", "0008_alter_order_payment_method"),
+        ("store", "0007_languages_and_euro"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

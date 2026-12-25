@@ -11,6 +11,8 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
+from aftersales.models import Refund, ReturnRequest
+from aftersales.returns import OPEN as OPEN_RETURNS
 from store.models import Cart, Order, Review, StockAlert, WishlistItem
 from store.pricing import money
 
@@ -22,7 +24,7 @@ PAID = Q(paid_at__isnull=False, refunded_at=None)
 SORTING = {
     "name": [F("sort_name").asc(), "key"],
     "orders": [F("orders").desc(), "key"],
-    "spent": [F("spent").desc(nulls_last=True), "key"],
+    "spent": ["key"],  # Sorted after the refunds are taken off.
     "last_order": [F("last_order").desc(), "key"],
 }
 
@@ -50,7 +52,20 @@ def list_customers(shop, query="", sort="last_order"):
         last_order=Max("created_at"),
         sort_name=Max(Lower("full_name")),
     )
-    return rows.order_by(*SORTING.get(sort, SORTING["last_order"]))
+    rows = list(rows.order_by(*SORTING.get(sort, SORTING["last_order"])))
+    # Refunds of part of an order. Fully refunded orders aren't counted at all.
+    refunds = dict(
+        Refund.objects.filter(order__shop=shop, order__paid_at__isnull=False, order__refunded_at=None)
+        .annotate(key=Lower("order__email"))
+        .values_list("key")
+        .annotate(Sum("amount"))
+        .order_by()
+    )
+    for row in rows:
+        row["spent"] = money((row["spent"] or 0) - refunds.get(row["key"], 0))
+    if sort == "spent":
+        rows.sort(key=lambda row: (-row["spent"], row["key"]))
+    return rows
 
 
 def describe(shop, rows, with_money):
@@ -68,7 +83,7 @@ def describe(shop, rows, with_money):
             "email": row["key"],
             "name": names.get(row["key"], ""),
             "orders": row["orders"],
-            "total_spent": str(money(row["spent"] or 0)) if with_money else None,
+            "total_spent": str(row["spent"]) if with_money else None,
             "last_order": row["last_order"],
             "note": customers[row["key"]].note,
         }
@@ -134,6 +149,11 @@ def export_person(customer):
             }
             for order in orders
         ],
+        "returns": list(
+            ReturnRequest.objects.filter(order__in=orders_of(customer)).values(
+                "name", "email", "comment", "message", "reason", "status", "created_at"
+            )
+        ),
         "reviews": list(
             left["reviews"].values("rating", "content", "created_at", product_name=F("product__name"))
         ),
@@ -152,7 +172,10 @@ def export_person(customer):
 def erase(customer, by):
     """Forget a person, except what the shop's books need. See the top of this file."""
     orders = list(orders_of(customer).select_for_update().order_by("pk"))
-    open_orders = [order.number for order in orders if is_open(order)]
+    waiting = set(
+        ReturnRequest.objects.filter(order__in=orders, status__in=OPEN_RETURNS).values_list("order_id", flat=True)
+    )
+    open_orders = [order.number for order in orders if is_open(order) or order.pk in waiting]
     if open_orders:
         raise ValidationError(
             {
@@ -170,6 +193,7 @@ def erase(customer, by):
         order.events.filter(kind=OrderEvent.Kind.SHIPPED).update(data={})  # The tracking number.
         record(order, OrderEvent.Kind.ERASED, by)
     OfflineSale.objects.filter(order__in=orders).update(phone="")
+    ReturnRequest.objects.filter(order__in=orders).update(email="", comment="")
     for things in in_this_shop(customer).values():
         things.delete()
     customer.delete()

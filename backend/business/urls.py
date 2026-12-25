@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import customer_views, order_views, staff_views, stock_views
+from . import customer_views, order_views, report_views, staff_views, stock_views
 
 # Before store/urls.py, because "manage/orders/<number>/<action>" there matches anything.
 urlpatterns = [
@@ -28,4 +28,6 @@ urlpatterns = [
     path("manage/stock", stock_views.StockView.as_view()),
     path("manage/stock/history", stock_views.StockHistoryView.as_view()),
     path("manage/stock/settings", stock_views.StockSettingsView.as_view()),
+    path("manage/reports", report_views.ReportView.as_view()),
+    path("manage/reports/<str:section>/csv", report_views.ReportExportView.as_view()),
 ]

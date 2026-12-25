@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
 from rest_framework.exceptions import APIException, ValidationError
 
+from aftersales import documents, refunds, returns
 from business.models import OrderEvent, StockChange
 from business.stock import return_stock, take_stock
 from business.timeline import record
@@ -107,19 +108,21 @@ def create_order(cart, user, details, method, expected_total=None, by=None):
         raise ValidationError({"detail": _("Your cart is empty.")})
 
     # Always lock in the same order, so two checkouts can't block each other.
-    locked = Product.objects.select_for_update().filter(pk__in=[i.product_id for i in items])
-    products = {product.pk: product for product in locked.order_by("pk")}
+    locked = Product.objects.select_for_update(of=["self"]).select_related("category")
+    locked = locked.filter(pk__in=[item.product_id for item in items]).order_by("pk")
+    products = {product.pk: product for product in locked}
 
-    lines, subtotal = [], Decimal(0)
+    lines = []
     for item in items:
         product = products[item.product_id]
         check_stock(product, item.quantity)
         lines.append(
             OrderItem(
-                product=product, name=str(product), price=product.price, quantity=item.quantity
+                product=product, name=str(product), price=product.price, quantity=item.quantity,
+                tax_rate=shop.vat_rate(product),
             )
         )
-        subtotal += product.price * item.quantity
+    subtotal = sum(line.subtotal for line in lines)
 
     discount = None
     if cart.discount_id:
@@ -129,7 +132,8 @@ def create_order(cart, user, details, method, expected_total=None, by=None):
         discount.used += 1
         discount.save(update_fields=["used"])
 
-    totals = calculate(shop, subtotal, discount, details.get("country"), details.get("pickup"))
+    amounts = [(line.subtotal, line.tax_rate) for line in lines]
+    totals = calculate(shop, amounts, discount, details.get("country"), details.get("pickup"))
     if expected_total is not None and totals.total != expected_total:
         raise ValidationError(
             {
@@ -153,6 +157,7 @@ def create_order(cart, user, details, method, expected_total=None, by=None):
         cart=cart,
         currency=shop.currency,
         language=language(),
+        small_business=shop.small_business,
         payment_method=method,
         status=Status.CONFIRMED if method == Payment.DELIVERY else Status.PENDING,
         discount_code=discount,
@@ -285,8 +290,12 @@ def mark_paid(order, payment_id=""):
     order_placed(order)
 
 
-def undo_reservation(order, by=None):
-    return_stock(order.items.all(), StockChange.Reason.CANCELLED, order, by)
+def undo_reservation(order, already_back=None, by=None):
+    """`already_back` holds how many of each order item are in stock again."""
+    items = list(order.items.all())
+    for item in items:
+        item.quantity -= (already_back or {}).get(item.pk, 0)
+    return_stock(items, StockChange.Reason.CANCELLED, order, by)
     if order.discount_code_id:
         DiscountCode.objects.filter(pk=order.discount_code_id, used__gt=0).update(
             used=F("used") - 1
@@ -312,10 +321,14 @@ def ship(order, carrier="", tracking_number="", tracking_url="", by=None):
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status not in {Status.PAID, Status.CONFIRMED}:
         raise ValidationError({"detail": _("Only paid or confirmed orders can be shipped.")})
+    if order.refunded_at:
+        raise ValidationError({"detail": _("This order was refunded. Cancel it instead.")})
+    returns.check_can_ship(order)
     order.status, order.shipped_at = Status.SHIPPED, timezone.now()
     order.carrier = carrier
     order.tracking_number, order.tracking_url = tracking_number, tracking_url
     order.save(update_fields=["status", "shipped_at", "carrier", "tracking_number", "tracking_url"])
+    documents.invoice(order)
     record(order, OrderEvent.Kind.SHIPPED, by, carrier=carrier, tracking_number=tracking_number)
     transaction.on_commit(lambda: emails.quietly(emails.send_shipped, order))
 
@@ -325,37 +338,44 @@ def deliver(order, by=None):
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status != Status.SHIPPED:
         raise ValidationError({"detail": _("Mark the order as shipped first.")})
-    order.status = Status.DELIVERED
+    order.status, order.delivered_at = Status.DELIVERED, timezone.now()
     if order.payment_method == Payment.DELIVERY:
         order.paid_at = timezone.now()  # The customer paid at the door.
-    order.save(update_fields=["status", "paid_at"])
+    order.save(update_fields=["status", "paid_at", "delivered_at"])
     record(order, OrderEvent.Kind.DELIVERED, by)
 
 
-@transaction.atomic
+def refund_card(order, amount, is_everything, key):
+    """Give money back through Stripe. The same key never refunds twice."""
+    params = {"payment_intent": order.stripe_payment_id}
+    if not is_everything:
+        params["amount"] = int(amount * 100)
+    try:
+        stripe_client().v1.refunds.create(
+            params=params, options=for_account(order.stripe_account_id, idempotency_key=key)
+        )
+    except stripe.StripeError as error:
+        if error.code != "charge_already_refunded" or not is_everything:
+            logger.exception("Could not refund %s", order.number)
+            raise
+
+
 def cancel(order, by=None):
     """Cancel an order that hasn't shipped: refund the card and return the stock."""
+    message = _("Stripe couldn't refund this order, so it wasn't cancelled.")
+    with refunds.stripe_problems(order, message):
+        cancel_locked(order, by)
+
+
+@transaction.atomic
+def cancel_locked(order, by=None):
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status not in {Status.PAID, Status.CONFIRMED}:
         raise ValidationError({"detail": _("Only orders that haven't shipped can be cancelled.")})
-    if order.stripe_payment_id and not order.refunded_at:
-        try:
-            stripe_client().v1.refunds.create(
-                params={"payment_intent": order.stripe_payment_id},
-                options=for_account(
-                    order.stripe_account_id, idempotency_key=f"refund-{order.number}"
-                ),
-            )
-        except stripe.StripeError as error:
-            if error.code != "charge_already_refunded":
-                logger.exception("Could not refund %s", order.number)
-                raise PaymentUnavailable(
-                    _("Stripe couldn't refund this order, so it wasn't cancelled.")
-                ) from error
-    if order.paid_at and not order.refunded_at:
-        order.refunded_at = timezone.now()
+    refunds.refund_the_rest(order, by)
     order.status = Status.CANCELLED
     order.save(update_fields=["status", "refunded_at"])
-    undo_reservation(order, by)
+    undo_reservation(order, returns.already_restocked(order), by)
+    returns.close_all(order)
     record(order, OrderEvent.Kind.CANCELLED, by, refunded=bool(order.refunded_at))
     transaction.on_commit(lambda: emails.quietly(emails.send_cancelled, order))
