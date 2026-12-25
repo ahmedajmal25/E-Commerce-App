@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import manage_views, views
 
 # No trailing slashes: Next.js strips them when it passes requests along.
 urlpatterns = [
@@ -8,9 +8,11 @@ urlpatterns = [
     path("categories", views.CategoryListView.as_view()),
     path("products", views.ProductListView.as_view()),
     path("products/<slug:slug>", views.ProductDetailView.as_view()),
+    path("products/<slug:slug>/stock-alert", views.StockAlertView.as_view()),
     path("products/<slug:slug>/reviews", views.ReviewListView.as_view()),
     path("reviews/<int:pk>", views.ReviewDetailView.as_view()),
     path("cart", views.CartView.as_view()),
+    path("cart/discount", views.CartDiscountView.as_view()),
     path("cart/items", views.CartItemListView.as_view()),
     path("cart/items/<int:pk>", views.CartItemView.as_view()),
     path("wishlist", views.WishlistView.as_view()),
@@ -18,7 +20,36 @@ urlpatterns = [
     path("checkout", views.CheckoutView.as_view()),
     path("orders", views.OrderListView.as_view()),
     path("orders/<str:number>", views.OrderDetailView.as_view()),
+    path("orders/<str:number>/lookup", views.OrderLookupView.as_view()),
+    path("orders/<str:number>/reorder", views.ReorderView.as_view()),
     path("orders/<str:number>/refresh", views.OrderRefreshView.as_view()),
     path("orders/<str:number>/demo-payment", views.DemoPaymentView.as_view()),
     path("stripe/webhook", views.stripe_webhook),
+    # For shop owners. These use the signed-in owner's shop, whatever the subdomain.
+    path("list", manage_views.ListView.as_view()),
+    path("platform", manage_views.PlatformView.as_view()),
+    path("manage/shop", manage_views.ManageShopView.as_view()),
+    path("manage/shop/address", manage_views.AddressCheckView.as_view()),
+    path("manage/shop/publish", manage_views.PublishView.as_view()),
+    path("manage/shop/preview", manage_views.PreviewView.as_view()),
+    path("manage/overview", manage_views.OverviewView.as_view()),
+    path("manage/products", manage_views.ProductsView.as_view()),
+    path("manage/products/<int:pk>", manage_views.ProductView.as_view()),
+    path("manage/categories", manage_views.CategoriesView.as_view()),
+    path("manage/categories/<int:pk>", manage_views.CategoryView.as_view()),
+    path("manage/import/confirm", manage_views.ImportConfirmView.as_view()),
+    path("manage/import/sample", manage_views.ImportSampleView.as_view()),
+    path("manage/export/products", manage_views.ProductExportView.as_view()),
+    path("manage/export/orders", manage_views.OrderExportView.as_view()),
+    path("manage/orders", manage_views.OrdersView.as_view()),
+    path("manage/orders/<str:number>", manage_views.OrderView.as_view()),
+    path("manage/orders/<str:number>/<str:action>", manage_views.OrderActionView.as_view()),
+    path("manage/discounts", manage_views.DiscountsView.as_view()),
+    path("manage/discounts/<int:pk>", manage_views.DiscountView.as_view()),
+    path("manage/reviews", manage_views.ReviewsView.as_view()),
+    path("manage/reviews/<int:pk>", manage_views.ReviewView.as_view()),
+    path("manage/billing/subscribe", manage_views.SubscribeView.as_view()),
+    path("manage/billing/portal", manage_views.BillingPortalView.as_view()),
+    path("manage/payments/connect", manage_views.ConnectView.as_view()),
+    path("manage/payments/refresh", manage_views.ConnectRefreshView.as_view()),
 ]

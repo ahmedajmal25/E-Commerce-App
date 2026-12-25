@@ -1,0 +1,114 @@
+# Everything on one server. Settings come from .env; see DEPLOY.md.
+x-api: &api
+  build: ./backend
+  image: shopmind-api
+  restart: unless-stopped
+  environment: &api-environment
+    SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+    DATABASE_URL: postgres://shopmind:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/shopmind
+    # "api" is how the other containers call it.
+    ALLOWED_HOSTS: api,localhost,api.${DOMAIN:?Set DOMAIN in .env}
+    FRONTEND_URL: https://${DOMAIN}
+    SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+    EMAIL_HOST: ${EMAIL_HOST:-console}
+    EMAIL_PORT: ${EMAIL_PORT:-587}
+    EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+    EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-ShopMind <noreply@localhost>}
+    STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+    STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    STRIPE_PLAN_PRICE: ${STRIPE_PLAN_PRICE:-}
+  volumes:
+    - media:/app/media
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shopmind
+      POSTGRES_DB: shopmind
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopmind"]
+      interval: 5s
+      retries: 20
+
+  # Brings the database up to date, then exits.
+  migrate:
+    <<: *api
+    restart: "no"
+    command: sh -c "python manage.py migrate --noinput && python manage.py createcachetable"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=5)"]
+      interval: 30s
+
+  jobs:
+    <<: *api
+    command: sh -c "while true; do python manage.py run_jobs || true; sleep 300; done"
+
+  web:
+    build:
+      context: .
+      args:
+        ROOT_DOMAIN: ${DOMAIN}
+    restart: unless-stopped
+    environment:
+      OPERATOR_NAME: ${OPERATOR_NAME:-}
+      OPERATOR_ADDRESS: ${OPERATOR_ADDRESS:-}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:-}
+      OPERATOR_VAT_ID: ${OPERATOR_VAT_ID:-}
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: shopmind
+      PGDATABASE: shopmind
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_DIR: /backups
+      MEDIA_DIR: /media
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./backups:/backups
+      - media:/media
+    command: sh -c "while true; do sh /scripts/backup.sh || echo 'Backup failed'; sleep 86400; done"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  database:
+  media:
+  caddy_data:
+  caddy_config:

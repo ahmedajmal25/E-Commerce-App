@@ -1,4 +1,4 @@
-from store.models import Category, Product, Review, Shop
+from store.models import AUTO_SKU, Category, Product, Review
 
 from .base import StoreTestCase
 
@@ -19,13 +19,20 @@ class CatalogueTests(StoreTestCase):
 
     def test_hidden_and_other_shops_products_do_not_show(self):
         self.make_product("Hidden", is_active=False)
-        other = Shop.objects.create(name="Other", slug="other")
+        other = self.make_shop("other")
         category = Category.objects.create(shop=other, name="Books")
         foreign = self.make_product("Foreign", shop=other, category=category)
         self.assertEqual(self.names(), {"Red Book"})
         self.assertEqual(self.client.get("/api/products/hidden").status_code, 404)
         self.assertEqual(self.client.get("/api/products/foreign").status_code, 404)
         self.assertEqual(self.add(foreign).status_code, 404)
+
+    def test_lists_show_the_shops_codes_but_not_ours(self):
+        self.make_product("Pen", sku=f"{AUTO_SKU}1a2b")
+        self.make_product("Ink", sku="INK-7")
+        found = self.client.get("/api/products").json()["results"]
+        codes = {p["name"]: p["sku"] for p in found}
+        self.assertEqual((codes["Pen"], codes["Ink"]), ("", "INK-7"))
 
     def test_same_name_gets_its_own_slug(self):
         twin = self.make_product("Red Book", sku="OTHER")

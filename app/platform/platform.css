@@ -1,0 +1,257 @@
+/* The platform's own look: a greengrocer's stall. Aubergine ink, lemon price
+   cards and hand-lettered-looking headings. Everything sits under .platform so
+   that it can't reach the shops. Layered, so Tailwind's utilities still win. */
+
+.platform {
+  --ink: #2e1538;
+  --aubergine: #4a1f5c;
+  --aubergine-dark: #361544;
+  --muted-ink: #66566f;
+  --lemon: #ffdc2e;
+  --lemon-soft: #fff5bf;
+  --leaf: #1c7444;
+  --leaf-soft: #e0f2e7;
+  --tomato: #b3271a;
+  --tomato-soft: #fce9e6;
+  --ground: #f4f2f6;
+  --tint: #ece6f0;
+  --line: #ddd5e3;
+  --edge: #8c7d95; /* Borders of controls: 3:1 on white. */
+
+  min-height: 100dvh;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .platform {
+    & .display {
+      font-family: var(--font-display), "Arial Narrow", sans-serif;
+      font-weight: 800;
+      line-height: 0.98;
+      letter-spacing: -0.005em;
+      text-wrap: balance;
+    }
+
+    & :focus-visible {
+      outline: 3px solid var(--aubergine);
+      outline-offset: 2px;
+    }
+
+    & .on-dark :focus-visible {
+      outline-color: var(--lemon);
+    }
+
+    & a.link,
+    & button.link {
+      color: var(--aubergine);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+
+    /* Buttons */
+    & .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0.4rem 1.1rem;
+      border: 1.5px solid transparent;
+      border-radius: 6px;
+      font-weight: 650;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.12s, border-color 0.12s;
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+    }
+    & .btn-primary {
+      background: var(--aubergine);
+      color: #fff;
+      &:hover:not(:disabled) { background: var(--aubergine-dark); }
+    }
+    & .btn-secondary {
+      background: #fff;
+      border-color: var(--edge);
+      &:hover:not(:disabled) { border-color: var(--ink); background: var(--ground); }
+    }
+    & .btn-danger {
+      background: var(--tomato);
+      color: #fff;
+      &:hover:not(:disabled) { background: #8f1d12; }
+    }
+    & .btn-quiet {
+      padding-inline: 0.7rem;
+      color: var(--aubergine);
+      &:hover:not(:disabled) { background: var(--tint); }
+    }
+
+    /* Form controls */
+    & .control {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      border: 1.5px solid var(--edge);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1rem; /* Smaller text makes iOS zoom in. */
+
+      &::placeholder { color: var(--muted-ink); opacity: 0.75; }
+      &:focus-visible { outline-offset: 0; border-color: var(--aubergine); }
+      &[aria-invalid="true"] { border-color: var(--tomato); }
+      &:disabled { background: var(--ground); color: var(--muted-ink); }
+    }
+    & textarea.control { min-height: 6.5rem; line-height: 1.45; }
+    & select.control { appearance: auto; }
+    & input[type="checkbox"],
+    & input[type="radio"] {
+      width: 1.2rem;
+      height: 1.2rem;
+      flex: none;
+      margin-top: 0.15rem;
+      accent-color: var(--aubergine);
+    }
+
+    & .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    /* Tables */
+    & .table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+
+      & th {
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted-ink);
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+      & td {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      @media (width < 40rem) {
+        & th, & td { padding-inline: 0.5rem; }
+      }
+      & tbody tr:last-child td { border-bottom: 0; }
+      & .num { text-align: right; font-variant-numeric: tabular-nums; }
+    }
+
+    /* A price card from a market stall: one clipped corner and a pin hole. */
+    & .price-card {
+      position: relative;
+      background: var(--lemon);
+      color: var(--ink);
+      clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 0 100%);
+    }
+
+    & .skeleton {
+      border-radius: 6px;
+      background: var(--tint);
+      animation: pf-breathe 1.4s ease-in-out infinite alternate;
+    }
+
+    /* The shopfront */
+    & .shopfront {
+      --paint: #1f6f54;
+      --lettering: #fff;
+      container-type: inline-size;
+      position: relative;
+    }
+    & .fascia {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      height: clamp(5.6rem, 24cqi, 8rem);
+      padding: 0.35rem 1.1rem;
+      background: var(--paint);
+      color: var(--lettering);
+      box-shadow: inset 0 0 0 5px var(--paint), inset 0 0 0 7px color-mix(in srgb, var(--lettering) 45%, transparent);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    & .awning {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: calc(100% + 1.2rem);
+      margin-inline: -0.6rem;
+      filter: drop-shadow(0 5px 0 rgb(46 21 56 / 0.18));
+
+    }
+    & .shop-body {
+      display: grid;
+      grid-template-columns: 1fr 27%;
+      gap: 0.9rem;
+      padding: 1.5rem 0.9rem 0;
+      margin-top: -0.6rem;
+      background: color-mix(in srgb, var(--paint) 82%, #000);
+    }
+    & .pane {
+      background: #fff;
+      border: 5px solid color-mix(in srgb, var(--paint) 60%, #fff);
+    }
+    & .door-sign {
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+
+      & > span {
+        backface-visibility: hidden;
+        display: grid;
+        place-items: center;
+        position: absolute;
+        inset: 0;
+        border: 2px solid currentColor;
+      }
+      & > span:last-child { transform: rotateY(180deg); }
+      &[data-open="true"] { transform: rotateY(180deg); }
+    }
+  }
+}
+
+@keyframes pf-breathe {
+  to { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform *,
+  .platform *::before,
+  .platform *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.print-only { display: none; }
+
+@media print {
+  .platform .no-print { display: none !important; }
+  .print-only { display: block; }
+}

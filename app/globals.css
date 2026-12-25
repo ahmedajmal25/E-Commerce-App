@@ -3,6 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The platform's colours, plus the storefront's. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -41,6 +42,19 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-edge: var(--brand-edge);
+  --color-brand-text: var(--brand-text);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-edge: var(--edge);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+  --color-tile: var(--tile);
+  --color-problem: #b3261e;
 }
 
 :root {
@@ -78,40 +92,6 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -122,57 +102,125 @@
   }
 }
 
+/* --- Storefront ----------------------------------------------------------- */
 
-@layer utilities {
-  .search-form {
-    @apply w-[300px] max-sm:w-[250px] max-sm:h-[40px] max-sm:text-[14px] h-[50px] bg-white border-3 border-black rounded-[80px] px-5 max-sm:px-3 flex flex-row items-center gap-5;
-  }
+/* components/store/ShopTheme.tsx sets the colours and font on :root, so menus
+   that open outside .shop get them too. */
+@layer base {
+  :root:has(.shop) {
+    body {
+      font-family: var(--shop-font), sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
 
-  .nav-btn {
-    @apply px-4 py-2 bg-gray-900 text-white border border-gray-900 rounded-md hover:bg-gray-700 transition cursor-pointer;
-  }
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
 
-  .nav-link {
-    @apply text-lg font-medium text-gray-900 hover:text-gray-600 transition;
-  }
+    ::selection {
+      background: var(--brand);
+      color: var(--on-brand);
+    }
 
-  .flex-center {
-    @apply flex items-center justify-center;
+    button:not(:disabled),
+    summary,
+    label:has(input:is([type="radio"], [type="checkbox"])) {
+      cursor: pointer;
+    }
   }
+}
 
-  .main-max-width {
-    @apply max-w-[1440px];
-  }
+@utility container-shop {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
 
-  .padding-x {
-    @apply px-24 max-sm:px-10;
+  @variant sm {
+    padding-inline: 2rem;
   }
+}
 
-  .default-btn {
-    @apply cursor-pointer w-[200px] max-md:w-full h-[42px] bg-black text-white border-2 border-black font-medium rounded-md text-[14px] flex items-center justify-center transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-800
-  }
+/* The lettering on the shop's sign. Each theme cuts it differently. */
+@utility sign {
+  font-family: var(--sign-font), sans-serif;
+  font-stretch: var(--sign-width);
+  font-weight: var(--sign-weight);
+  letter-spacing: var(--sign-spacing);
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
 
-  .wish-btn {
-    @apply cursor-pointer w-[200px] max-md:w-full h-[42px] bg-white border-2 border-black text-black font-medium rounded-md flex items-center justify-center text-[14px] transition-all duration-300 hover:bg-black hover:text-white disabled:opacity-50 disabled:cursor-not-allowed
-  }
+@utility rounded-shop {
+  border-radius: var(--shop-radius);
+}
 
-  .checkout-btn {
-    @apply w-full mt-5 py-3 bg-black text-white font-semibold text-sm rounded-lg hover:bg-gray-900 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
-  }
+@utility rounded-t-shop {
+  border-radius: var(--shop-radius) var(--shop-radius) 0 0;
+}
 
-  .update-item-btn {
-    @apply px-4 py-2 bg-black text-white rounded-md hover:bg-gray-900 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer
-  }
+@utility rounded-b-shop {
+  border-radius: 0 0 var(--shop-radius) var(--shop-radius);
+}
 
-  .field {
-    @apply w-full h-[42px] px-3 border border-gray-300 rounded-md bg-white outline-none focus:border-black focus:ring-1 focus:ring-black aria-invalid:border-red-500
-  }
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 
-  .custom-overflow {
-    @apply overflow-x-auto whitespace-nowrap
+  &:hover {
+    text-decoration-thickness: 2px;
   }
+}
 
-  .cat-btn {
-    @apply w-[250px] max-md:w-full h-[50px] rounded-lg bg-gradient-to-r from-gray-100 to-gray-200 shadow-md flex items-center gap-4 px-4 transition-all duration-300 hover:shadow-lg hover:scale-105 active:scale-100
+/* Waits a moment, so pages that load quickly don't flash a loading bar. */
+@utility loading-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: var(--brand-edge);
+  transform-origin: left;
+  animation: loading-bar 6s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms both;
+}
+
+@keyframes loading-bar {
+  from {
+    transform: scaleX(0);
   }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.shop) *,
+  :root:has(.shop) ::before,
+  :root:has(.shop) ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Cut corners along the top, and a hole for the string. */
+@utility tag-shape {
+  clip-path: polygon(3.5rem 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%, 0 3.5rem);
+  mask-image: radial-gradient(circle at 3.6rem 3.4rem, transparent 0.7rem, #000 0.75rem);
+}
+
+@keyframes swing {
+  0% { transform: rotate(4deg); }
+  35% { transform: rotate(-2deg); }
+  70% { transform: rotate(0.8deg); }
+  100% { transform: none; }
+}
+
+/* A shop's closed roller shutter, visible in any colour. */
+@utility shutter {
+  --slat: color-mix(in srgb, var(--brand), var(--on-brand) 20%);
+  background: repeating-linear-gradient(var(--brand) 0 1.9rem, var(--slat) 1.9rem 2.1rem);
 }

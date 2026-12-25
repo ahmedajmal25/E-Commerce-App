@@ -1,0 +1,208 @@
+{
+  "price": {
+    "per": "{price} je {unit}",
+    "content": "Inhalt: {content}",
+    "withVat": "Preis inkl. MwSt., zzgl. <link>Versand</link>.",
+    "plusVat": "Preis zzgl. MwSt. und <link>Versand</link>.",
+    "noVat": "Keine MwSt. (Kleinunternehmer), zzgl. <link>Versand</link>.",
+    "delivery": "Zzgl. <link>Versand</link>.",
+    "vatIncluded": "Enthält {rate} MwSt.",
+    "vatAdded": "MwSt. {rate}",
+    "smallBusiness": "Es wird keine MwSt. berechnet (Kleinunternehmer)."
+  },
+  "legal": {
+    "title": "Rechtliches",
+    "withdraw": "Vertrag widerrufen",
+    "withdrawText": "Geben Sie Bestellnummer und E-Mail-Adresse ein und wählen Sie dann die Artikel. Ein Grund ist nicht nötig.",
+    "pages": {
+      "imprint": "Impressum",
+      "terms": "AGB",
+      "privacy": "Datenschutz",
+      "withdrawal": "Widerrufsbelehrung",
+      "delivery": "Versand und Zahlung",
+      "guarantee": "Gesetzliche Gewährleistung"
+    }
+  },
+  "order": {
+    "documents": "Rechnungen",
+    "invoice": "Rechnung {number} (PDF)",
+    "credit_note": "Gutschrift {number} (PDF)",
+    "refunded": "{amount} am {date} erstattet.",
+    "withdrawalFrom": "Ihr Widerruf vom {date}",
+    "returnFrom": "Ihre Rückgabeanfrage vom {date}",
+    "shopSays": "Nachricht des Shops: {message}",
+    "withdraw": "Vertrag widerrufen",
+    "askReturn": "Artikel zurückgeben",
+    "until": "Sie können bis zum {date} widerrufen. Ein Grund ist nicht nötig.",
+    "noReasonNeeded": "Ein Grund ist nicht nötig.",
+    "name": "Ihr Name",
+    "email": "E-Mail für die Bestätigung",
+    "reason": "Grund",
+    "choose": "Bitte wählen",
+    "comment": "Noch etwas?",
+    "confirmWithdrawal": "Widerruf bestätigen",
+    "send": "Anfrage senden"
+  },
+  "owner": {
+    "smallBusiness": "Kleinunternehmer ohne Umsatzsteuer",
+    "smallBusinessHint": "Nur, wenn das Finanzamt Sie so führt (§ 19 UStG). Die Rechnungen weisen darauf hin.",
+    "reducedRate": "Ermäßigter Satz",
+    "reducedRateHint": "Für Waren wie Lebensmittel oder Bücher (7 %). 0, wenn Sie keine verkaufen.",
+    "categoryReduced": "Für diese Waren gilt der ermäßigte Steuersatz",
+    "productVat": "Steuersatz",
+    "likeCategory": "Wie die Kategorie",
+    "normalRate": "Normaler Satz",
+    "content": "Inhalt",
+    "contentHint": "Bei Waren nach Gewicht oder Volumen; der Grundpreis wird dann angezeigt.",
+    "unit": "Einheit",
+    "seller": "Angaben zum Unternehmen",
+    "sellerText": "Sie erscheinen auf Rechnungen und in den Rechtstexten.",
+    "sellerSaved": "Gespeichert.",
+    "sellerSavedInvoices": "Gespeichert. {count, plural, one {# offene Rechnung wurde} other {# offene Rechnungen wurden}} erstellt.",
+    "waitingInvoices": "{count, plural, one {# Bestellung wartet} other {# Bestellungen warten}} auf eine Rechnung.",
+    "paysReturn": "Ich übernehme die Rücksendekosten",
+    "fields": {
+      "legal_name": "Rechtlicher Name",
+      "representative": "Vertreten durch",
+      "address": "Straße und Hausnummer",
+      "postal_code": "Postleitzahl",
+      "city": "Ort",
+      "country": "Ländercode (z. B. DE)",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "vat_id": "USt-IdNr.",
+      "tax_number": "Steuernummer",
+      "register_entry": "Registereintrag",
+      "return_address": "Rücksendeadresse, falls abweichend"
+    },
+    "legalPages": "Rechtstexte",
+    "editLegal": "Rechtstexte bearbeiten",
+    "templateTitle": "Vorlagen als Ausgangspunkt, keine Rechtsberatung",
+    "templateText": "Prüfen Sie jede Seite selbst oder lassen Sie sie anwaltlich prüfen, bevor Sie verkaufen. Sie sind für den Inhalt verantwortlich.",
+    "language": "Sprache",
+    "draft": "Vorlage aus Ihren Einstellungen",
+    "yourText": "Ihr Text",
+    "textHint": "Absätze durch eine Leerzeile trennen. „## “ beginnt eine Überschrift. Ein gespeicherter Text folgt Ihren Einstellungen nicht mehr.",
+    "saveText": "Text speichern",
+    "textSaved": "Text gespeichert.",
+    "useDraft": "Zur Vorlage zurückkehren",
+    "useDraftText": "Ihr eigener Text für diese Seite und Sprache wird gelöscht.",
+    "afterSale": "Rechnungen, Rückgaben und Erstattungen",
+    "invoice": "Rechnung {number}",
+    "credit_note": "Gutschrift {number}",
+    "withdrawal": "Widerruf",
+    "return": "Rückgabeanfrage",
+    "message": "Nachricht an den Kunden",
+    "exemption": "Gesetzliche Ausnahme (nur beim Ablehnen)",
+    "exemptionHint": "Ein Widerruf kann nur bei solchen Waren abgelehnt werden.",
+    "exemptions": {
+      "custom": "Nach Kundenwunsch angefertigt",
+      "perishable": "Schnell verderblich",
+      "hygiene": "Hygieneversiegelung geöffnet",
+      "media": "Versiegelte Datenträger geöffnet",
+      "mixed": "Untrennbar vermischt",
+      "press": "Zeitung oder Zeitschrift"
+    },
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "restock": "Artikel wieder ins Lager nehmen",
+    "received": "Ware eingegangen",
+    "refundAmount": "Erstattungsbetrag",
+    "method": {
+      "card": "Geht auf die Karte des Kunden zurück.",
+      "by_hand": "Zahlen Sie selbst zurück (bar oder Überweisung).",
+      "not_paid": "Es wurde nichts bezahlt; nur die Rechnung wird berichtigt."
+    },
+    "paidBack": "Ich habe das Geld zurückgezahlt",
+    "refund": "Erstatten",
+    "refundSome": "Betrag erstatten",
+    "refundedOn": "{amount} am {date} erstattet",
+    "noReturns": "Nichts zu tun",
+    "noReturnsText": "Rückgaben und Widerrufe Ihrer Kunden erscheinen hier.",
+    "export": "Rechnungen für die Buchhaltung",
+    "exportText": "Eine ZIP-Datei mit allen Rechnungen und Gutschriften eines Monats und einer Steuertabelle.",
+    "month": "Monat",
+    "download": "Herunterladen"
+  },
+  "guarantee": {
+    "alt": "EU-Mitteilung: mindestens zwei Jahre gesetzliche Gewährleistung für Waren. Ist etwas mangelhaft oder nicht wie beschrieben, muss der Verkäufer kostenlos nachbessern oder Ersatz liefern, in bestimmten Fällen den Preis mindern oder erstatten. Melden Sie das Problem so bald wie möglich und legen Sie einen Kaufnachweis vor.",
+    "fullSize": "In voller Größe ansehen",
+    "yourEurope": "Ihre Rechte auf Your Europe"
+  },
+  "operator": {
+    "common": {
+      "imprint": "Impressum",
+      "terms": "Nutzungsbedingungen",
+      "privacy": "Datenschutzerklärung",
+      "draft": "Dies ist eine Vorlage. Angaben zum Betreiber fehlen noch. Lassen Sie den Text prüfen, bevor Sie sich darauf verlassen.",
+      "blankName": "[Name des Betreibers]",
+      "blankAddress": "[Straße, PLZ, Ort, Land]",
+      "blankEmail": "[Kontakt-E-Mail]",
+      "vatId": "USt-IdNr."
+    },
+    "imprint": {
+      "who": {
+        "h": "Anbieter",
+        "p": "<name></name>\n<address></address>"
+      },
+      "contact": {
+        "h": "Kontakt",
+        "p": "E-Mail: <email></email>"
+      }
+    },
+    "terms": {
+      "service": {
+        "h": "Die Leistung",
+        "p": "{product} ist eine Software zum Betrieb eines Online-Shops. Anbieter ist <name></name>, <address></address>."
+      },
+      "price": {
+        "h": "Preis und Kündigung",
+        "p": "Ein Shop ist {days} Tage kostenlos und kostet danach {price} im Monat. Sie können jederzeit kündigen; der Shop bleibt bis zum Ende des bezahlten Zeitraums offen."
+      },
+      "duties": {
+        "h": "Ihre Verantwortung",
+        "p": "In Ihrem Shop sind Sie der Verkäufer. Sie sind für Waren, Preise, Steuern, Rechtstexte und Kunden verantwortlich. Die Vorlagen in der Software sind ein Ausgangspunkt, keine Rechts- oder Steuerberatung."
+      },
+      "rules": {
+        "h": "Was nicht erlaubt ist",
+        "p": "Keine rechtswidrigen Waren oder Inhalte, keine Täuschung, kein Missbrauch des Dienstes. Wir können einen Shop sperren, der gegen diese Regeln verstößt; wir nennen dem Inhaber den Grund, und er kann per Antwort widersprechen. Kunden behalten Zugang zu ihren Bestellungen."
+      },
+      "liability": {
+        "h": "Haftung und Änderungen",
+        "p": "Wir haften nach den gesetzlichen Vorschriften. Änderungen dieser Bedingungen kündigen wir vorab per E-Mail an. Es gilt das Recht des Landes, in dem der Anbieter sitzt; Verbraucherrechte bleiben unberührt."
+      }
+    },
+    "privacy": {
+      "who": {
+        "h": "Verantwortlicher",
+        "p": "<name></name>, <address></address>, <email></email>."
+      },
+      "data": {
+        "h": "Was wir verarbeiten und wozu",
+        "p": "Ihr Konto (Name, E-Mail-Adresse, verschlüsseltes Passwort) und die Daten Ihres Shops, um den Dienst zu erbringen (Art. 6 Abs. 1 lit. b DSGVO). Technische Protokolle der Anfragen zur Sicherheit (lit. f). Rechnungen so lange, wie das Steuerrecht es verlangt."
+      },
+      "customers": {
+        "h": "Kunden der Shops",
+        "p": "Ihre Bestellungen verarbeiten wir im Auftrag des Shops, der dafür verantwortlich ist. Bitte lesen Sie dessen Datenschutzerklärung."
+      },
+      "cookies": {
+        "h": "Cookies",
+        "p": "Nur notwendige Cookies: Anmeldung, Schutz vor gefälschten Anfragen, gewählte Sprache und Shop-Vorschau. Keine Werbung, kein Tracking."
+      },
+      "others": {
+        "h": "Empfänger",
+        "p": "Unsere Anbieter für Hosting und E-Mail sowie Stripe für Kartenzahlungen und Abonnements. Verlassen Daten die EU, sind sie durch die von der DSGVO verlangten Garantien geschützt."
+      },
+      "rights": {
+        "h": "Ihre Rechte",
+        "p": "Sie können Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragung verlangen, widersprechen und sich bei einer Aufsichtsbehörde beschweren. Schreiben Sie an <email></email>."
+      }
+    }
+  },
+  "crossBorder": {
+    "nearTitle": "Verkäufe in andere EU-Länder nähern sich {limit}",
+    "overTitle": "Verkäufe in andere EU-Länder haben {limit} überschritten",
+    "near": "{year} haben Sie für {amount} (netto) an Verbraucher in anderen EU-Ländern verkauft. Über {limit} im Jahr gilt statt Ihrer Umsatzsteuer die des Ziellandes. Fragen Sie jetzt eine Steuerberatung, auch nach dem „One-Stop-Shop“ für die Meldung.",
+    "over": "{year} haben Sie für {amount} (netto) an Verbraucher in anderen EU-Ländern verkauft. Nun gilt die Umsatzsteuer des Ziellandes, Ihr Shop berechnet aber weiter Ihren eigenen Satz. Fragen Sie eine Steuerberatung, was zu tun ist, auch nach dem „One-Stop-Shop“."
+  }
+}

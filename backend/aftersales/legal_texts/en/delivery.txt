@@ -1,0 +1,15 @@
+## Delivery
+We deliver within {country} for {shipping_fee}.
+
+[free_shipping] Delivery within {country} is free for orders over {free_over}.
+
+[abroad] We also deliver to: {countries}. Delivery there costs {abroad_fee}.
+
+[days] Delivery usually takes {days} working days after your order.
+
+[pickup] You can also collect your order free of charge at: {pickup_address}
+
+## Payment
+[card] Card payment when you order.
+
+[cash] Payment on delivery or when you collect your order.

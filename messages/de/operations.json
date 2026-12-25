@@ -1,0 +1,204 @@
+{
+  "admin": {
+    "title": "{name}-Verwaltung",
+    "overview": "Übersicht",
+    "shops": "Shops",
+    "help": "Fragen",
+    "reports": "Meldungen",
+    "log": "Protokoll",
+    "jobsLate": "Die Hintergrundaufgaben laufen nicht",
+    "jobsLast": "Zuletzt erfolgreich am {when}.",
+    "jobsNever": "Sie sind noch nie gelaufen.",
+    "jobsError": "Letzter Fehler: {error}."
+  },
+  "overview": {
+    "title": "Übersicht",
+    "income": "Monatliche Einnahmen",
+    "unpaid": "Weitere {amount} sind überfällig.",
+    "newShops": "Neue Shops in 30 Tagen",
+    "before": "{count} in den 30 Tagen davor.",
+    "allShops": "Shops insgesamt",
+    "plans": "Shops nach Tarif",
+    "setup": "Wo die Einrichtung stockt",
+    "setupNote": "Shops der letzten 90 Tage.",
+    "stopped": "{count} sind hier stehen geblieben",
+    "steps": {
+      "created": "Angelegt",
+      "products": "Produkte hinzugefügt",
+      "payments": "Zahlung eingerichtet",
+      "published": "Veröffentlicht",
+      "first_order": "Erste Bestellung"
+    },
+    "trials": "Testphasen, die diese Woche enden",
+    "noTrials": "Diese Woche endet keine Testphase.",
+    "failed": "Fehlgeschlagene Zahlungen",
+    "noFailed": "Alle Zahlungen sind eingegangen."
+  },
+  "shops": {
+    "title": "Shops",
+    "search": "Name, Adresse oder E-Mail des Inhabers",
+    "plan": "Tarif",
+    "anyPlan": "Alle Tarife",
+    "state": "Status",
+    "anyState": "Alle Status",
+    "none": "Keine Shops gefunden",
+    "noOwner": "ohne Inhaber",
+    "since": "seit {date}",
+    "published": "Veröffentlicht",
+    "unpublished": "Nicht veröffentlicht",
+    "suspended": "Gesperrt",
+    "plans": {
+      "trialing": "Testphase",
+      "trial_ended": "Testphase beendet",
+      "active": "Zahlend",
+      "past_due": "Zahlung überfällig",
+      "cancelled": "Gekündigt",
+      "complimentary": "Kostenlos"
+    }
+  },
+  "shop": {
+    "back": "Shops",
+    "facts": "Angaben",
+    "address": "Adresse",
+    "owner": "Inhaber",
+    "contact": "Kontakt-E-Mail",
+    "created": "Angelegt",
+    "trialEnds": "Testphase endet",
+    "products": "Produkte",
+    "productCount": "{all} ({hidden} ausgeblendet, {soldOut} ausverkauft)",
+    "orders": "Bestellungen",
+    "recent": "Letzte 30 Tage",
+    "recentValue": "{count, plural, one {# Bestellung} other {# Bestellungen}} über {amount}",
+    "problems": "Probleme",
+    "noProblems": "Nichts hindert diesen Shop am Verkaufen.",
+    "problemList": {
+      "suspended": "Von uns gesperrt",
+      "past_due": "Die letzte Tarifzahlung ist fehlgeschlagen",
+      "plan_ended": "Der Tarif ist beendet, deshalb keine Bestellungen",
+      "no_products": "Keine sichtbaren Produkte",
+      "no_payment": "Kunden können nicht bezahlen",
+      "stripe_unfinished": "Die Stripe-Einrichtung ist nicht abgeschlossen",
+      "unpublished": "Nicht veröffentlicht",
+      "slow_to_ship": "Bestellungen warten länger als fünf Tage",
+      "no_contact": "Keine Kontakt-E-Mail"
+    },
+    "latest": "Neueste Bestellungen",
+    "noOrders": "Noch keine Bestellungen.",
+    "questions": "Fragen",
+    "noQuestions": "Keine Fragen.",
+    "history": "Was wir getan haben",
+    "suspendedOn": "Gesperrt am {date}.",
+    "openReports": "{count, plural, one {# offene Meldung} other {# offene Meldungen}} zu diesem Shop.",
+    "seeReports": "Meldungen ansehen"
+  },
+  "orderStatus": {
+    "pending": "Zahlung ausstehend",
+    "paid": "Bezahlt",
+    "confirmed": "Bestätigt",
+    "shipped": "Versendet",
+    "delivered": "Zugestellt",
+    "cancelled": "Storniert"
+  },
+  "actions": {
+    "trial": "Testphase ändern",
+    "trialText": "Der Shop kann bis zum Ende dieses Tages Bestellungen annehmen.",
+    "lastDay": "Letzter Testtag",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "done": "Erledigt.",
+    "complimentary": "Kostenlos stellen",
+    "complimentaryText": "Der Shop muss nie wieder bezahlen.",
+    "complimentaryStops": "Der Shop muss nie wieder bezahlen. Das laufende Abo wird gekündigt.",
+    "suspend": "Shop sperren",
+    "suspendText": "Besucher können den Shop nicht öffnen, und es werden keine Bestellungen angenommen. Der Inhaber erhält Ihre Begründung per E-Mail.",
+    "ground": "Grundlage",
+    "terms": "Verstoß gegen unsere Nutzungsbedingungen",
+    "illegal": "Rechtswidrige Inhalte oder Produkte",
+    "reason": "Begründung",
+    "reasonHint": "Der Inhaber liest das. Beschreiben Sie, was passiert ist und was das Problem behebt.",
+    "reopen": "Shop freigeben",
+    "reopenText": "Die Sperre wird aufgehoben und der Inhaber per E-Mail informiert."
+  },
+  "help": {
+    "title": "Fragen",
+    "filter": "Status",
+    "all": "Alle Fragen",
+    "none": "Keine Fragen",
+    "close": "Frage schließen"
+  },
+  "status": {
+    "waiting": "Wartet auf Antwort",
+    "answered": "Beantwortet",
+    "closed": "Geschlossen"
+  },
+  "thread": {
+    "you": "Sie",
+    "support": "Support",
+    "reply": "Ihre Antwort",
+    "send": "Antwort senden"
+  },
+  "reports": {
+    "title": "Meldungen zu Shops",
+    "filter": "Status",
+    "open": "Wartet auf Entscheidung",
+    "decided": "Entschieden",
+    "none": "Keine Meldungen",
+    "page": "Seite: {page}",
+    "anonymous": "Anonym",
+    "decidedOn": "Entschieden am {date}",
+    "decision": "Ihre Entscheidung",
+    "decisionHint": "Geht an die meldende Person. Zum Sperren öffnen Sie zuerst den Shop.",
+    "send": "Entscheidung senden"
+  },
+  "kinds": {
+    "illegal": "Rechtswidrige Inhalte oder Produkte",
+    "counterfeit": "Gefälschte Waren",
+    "scam": "Betrug",
+    "privacy": "Missbrauch personenbezogener Daten",
+    "child_safety": "Gefährdung von Kindern",
+    "other": "Etwas anderes"
+  },
+  "log": {
+    "title": "Protokoll",
+    "note": "Alles, was das Team getan hat. Einträge können weder geändert noch gelöscht werden.",
+    "none": "Noch nichts",
+    "until": "Testphase bis {date}",
+    "actions": {
+      "trial_set": "Testphase geändert",
+      "made_complimentary": "Kostenlos gestellt",
+      "suspended": "Gesperrt",
+      "reopened": "Freigegeben",
+      "help_answered": "Frage beantwortet",
+      "help_closed": "Frage geschlossen",
+      "report_decided": "Meldung entschieden"
+    }
+  },
+  "ownerHelp": {
+    "title": "Hilfe",
+    "intro": "Fragen Sie uns alles zu Ihrem Shop. Wir antworten hier und per E-Mail.",
+    "subject": "Betreff",
+    "question": "Ihre Frage",
+    "send": "Frage senden",
+    "none": "Sie haben noch nichts gefragt"
+  },
+  "suspended": {
+    "title": "Ihr Shop ist gesperrt",
+    "text": "Besucher können den Shop nicht öffnen und nichts bestellen. Bereits eingegangene Bestellungen können Sie weiter versenden.",
+    "write": "Schreiben Sie uns"
+  },
+  "report": {
+    "title": "{shop} melden",
+    "intro": "Sagen Sie uns, was nicht stimmt. Ein Mensch liest jede Meldung. Sie geht an uns, nicht an den Shop.",
+    "kind": "Worum geht es?",
+    "explanation": "Was ist passiert?",
+    "explanationHint": "Erklären Sie, warum Sie das für rechtswidrig oder unredlich halten.",
+    "page": "Link zur Seite",
+    "anonymous": "Diese Meldung können Sie ohne Name und E-Mail senden. Mit E-Mail-Adresse teilen wir Ihnen unsere Entscheidung mit.",
+    "name": "Ihr Name",
+    "email": "Ihre E-Mail-Adresse",
+    "goodFaith": "Ich bin in gutem Glauben davon überzeugt, dass meine Angaben richtig und vollständig sind.",
+    "send": "Meldung senden",
+    "sent": "Danke, Ihre Meldung ist bei uns",
+    "sentText": "Falls Sie eine E-Mail-Adresse angegeben haben, erhalten Sie eine Bestätigung und später unsere Entscheidung."
+  }
+}

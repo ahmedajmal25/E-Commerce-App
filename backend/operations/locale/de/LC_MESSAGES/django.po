@@ -1,0 +1,116 @@
+# ShopMind operations
+msgid ""
+msgstr ""
+"Project-Id-Version: ShopMind VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 00:35+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "This shop already has a plan."
+msgstr "Dieser Shop hat bereits einen Tarif."
+
+msgid "Choose a day within the next year."
+msgstr "Wählen Sie einen Tag innerhalb des nächsten Jahres."
+
+msgid "Stripe couldn't cancel the shop's subscription, so nothing was changed."
+msgstr "Stripe konnte das Abo des Shops nicht kündigen. Es wurde nichts geändert."
+
+#, python-format
+msgid "Question from %(shop)s: %(subject)s"
+msgstr "Frage von %(shop)s: %(subject)s"
+
+#, python-format
+msgid "%(shop)s was reported"
+msgstr "%(shop)s wurde gemeldet"
+
+#, python-format
+msgid "Answer to your question: %(subject)s"
+msgstr "Antwort auf Ihre Frage: %(subject)s"
+
+#, python-format
+msgid "Write back in your dashboard: %(link)s"
+msgstr "Antworten können Sie in Ihrem Dashboard: %(link)s"
+
+#, python-format
+msgid "%(shop)s has been suspended"
+msgstr "%(shop)s wurde gesperrt"
+
+#, python-format
+msgid ""
+"We have suspended %(shop)s. Visitors can't open it, and it takes no orders. You can still use "
+"your dashboard and send orders you already have."
+msgstr ""
+"Wir haben %(shop)s gesperrt. Besucher können den Shop nicht öffnen und nichts bestellen. Ihr "
+"Dashboard können Sie weiter nutzen und bereits eingegangene Bestellungen verschicken."
+
+msgid "A person made this decision, not a program."
+msgstr "Diese Entscheidung hat ein Mensch getroffen, kein Programm."
+
+#, python-format
+msgid "If you disagree, or have fixed the problem, tell us here: %(link)s"
+msgstr "Wenn Sie nicht einverstanden sind oder das Problem behoben haben, schreiben Sie uns hier: %(link)s"
+
+msgid "You can also take the decision to court."
+msgstr "Sie können die Entscheidung auch gerichtlich überprüfen lassen."
+
+#, python-format
+msgid "%(shop)s is no longer suspended"
+msgstr "%(shop)s ist wieder freigegeben"
+
+#, python-format
+msgid "We have lifted the suspension of %(shop)s."
+msgstr "Wir haben die Sperre von %(shop)s aufgehoben."
+
+msgid "It isn't published yet. You can do that in your dashboard."
+msgstr "Der Shop ist noch nicht veröffentlicht. Das können Sie in Ihrem Dashboard tun."
+
+msgid "We have received your report"
+msgstr "Wir haben Ihre Meldung erhalten"
+
+#, python-format
+msgid ""
+"Thank you for telling us about %(shop)s. A person will look at your report, and we'll email you "
+"what we decide."
+msgstr ""
+"Vielen Dank für Ihren Hinweis zu %(shop)s. Ein Mensch prüft Ihre Meldung, und wir teilen Ihnen "
+"unsere Entscheidung per E-Mail mit."
+
+msgid "If you didn't report anything, you can ignore this email."
+msgstr "Wenn Sie nichts gemeldet haben, können Sie diese E-Mail ignorieren."
+
+msgid "Our decision about your report"
+msgstr "Unsere Entscheidung zu Ihrer Meldung"
+
+#, python-format
+msgid "We have looked at your report about %(shop)s."
+msgstr "Wir haben Ihre Meldung zu %(shop)s geprüft."
+
+msgid ""
+"If you disagree, you can report the shop again with more details, or go to the authorities or a "
+"court."
+msgstr ""
+"Wenn Sie nicht einverstanden sind, können Sie den Shop mit weiteren Angaben erneut melden oder "
+"sich an die Behörden oder ein Gericht wenden."
+
+msgid "Illegal content or products"
+msgstr "Rechtswidrige Inhalte oder Produkte"
+
+msgid "Against our terms"
+msgstr "Verstoß gegen unsere Nutzungsbedingungen"
+
+msgid "Please confirm this to send your report."
+msgstr "Bitte bestätigen Sie das, um Ihre Meldung abzuschicken."
+
+msgid "We need this to look into your report."
+msgstr "Das brauchen wir, um Ihrer Meldung nachzugehen."
+
+msgid "There is no shop at this address."
+msgstr "Unter dieser Adresse gibt es keinen Shop."
+

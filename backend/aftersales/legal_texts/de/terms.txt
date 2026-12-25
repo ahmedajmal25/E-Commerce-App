@@ -1,0 +1,29 @@
+## 1. Vertragspartner
+Diese Bedingungen gelten für alle Bestellungen im Shop „{shop}“ unter {url}. Ihr Vertragspartner ist {name}, {address}.
+
+## 2. Vertragsschluss
+Die Darstellung der Produkte im Shop ist noch kein verbindliches Angebot. Mit dem Klick auf die Schaltfläche zur zahlungspflichtigen Bestellung geben Sie ein verbindliches Angebot ab. Wir nehmen es durch die Bestellbestätigung an.
+
+## 3. Preise und Zahlung
+[!small_business] Alle Preise enthalten die Umsatzsteuer. Versandkosten werden vor der Bestellung gesondert angezeigt.
+
+[small_business] Als Kleinunternehmer erheben wir keine Umsatzsteuer. Versandkosten werden vor der Bestellung gesondert angezeigt.
+
+[card] Sie können bei der Bestellung mit Karte bezahlen.
+
+[cash] Sie können bei Lieferung oder bei Abholung bezahlen.
+
+## 4. Lieferung
+Siehe unsere Seite „Versand und Zahlung“.
+
+## 5. Eigentumsvorbehalt
+Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.
+
+## 6. Gewährleistung
+Es gelten die gesetzlichen Mängelrechte.
+
+## 7. Widerrufsrecht
+Als Verbraucher haben Sie ein Widerrufsrecht. Siehe unsere Widerrufsbelehrung.
+
+## 8. Anwendbares Recht
+Es gilt das Recht des Staates, in dem wir unseren Sitz haben. Zwingende Verbraucherschutzvorschriften Ihres Wohnsitzstaates bleiben unberührt.

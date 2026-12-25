@@ -1,0 +1,15 @@
+## Versand
+Lieferung innerhalb von {country}: {shipping_fee}.
+
+[free_shipping] Ab einem Bestellwert von {free_over} liefern wir innerhalb von {country} kostenlos.
+
+[abroad] Wir liefern auch nach: {countries}. Versandkosten dorthin: {abroad_fee}.
+
+[days] Die Lieferung dauert in der Regel {days} Werktage ab Bestellung.
+
+[pickup] Sie können Ihre Bestellung auch kostenlos abholen: {pickup_address}
+
+## Zahlung
+[card] Kartenzahlung bei der Bestellung.
+
+[cash] Zahlung bei Lieferung oder Abholung.

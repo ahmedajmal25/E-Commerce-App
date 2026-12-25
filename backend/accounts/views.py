@@ -1,8 +1,10 @@
 import hashlib
+import logging
 
 from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -10,8 +12,20 @@ from rest_framework.throttling import ScopedRateThrottle, SimpleRateThrottle
 from rest_framework.views import APIView
 
 from store.cart import find_cart, merge_guest_cart
+from store.emails import send_password_reset
+from store.shop import find_shop
 
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
+from .models import User
+from .serializers import (
+    LoginSerializer,
+    NewPasswordSerializer,
+    PasswordResetSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
+
+
+logger = logging.getLogger(__name__)
 
 
 class AccountThrottle(SimpleRateThrottle):
@@ -26,6 +40,12 @@ class AccountThrottle(SimpleRateThrottle):
             return None
         digest = hashlib.sha256(email.strip().lower().encode()).hexdigest()
         return self.cache_format % {"scope": self.scope, "ident": digest}
+
+
+class PasswordResetThrottle(AccountThrottle):
+    """Stops someone flooding another person's inbox."""
+
+    scope = "password_reset"
 
 
 def sign_in(request, user):
@@ -76,10 +96,48 @@ class LoginView(APIView):
         user = authenticate(request, **serializer.validated_data)
         if user is None:
             return Response(
-                {"detail": "Wrong email or password."}, status=status.HTTP_400_BAD_REQUEST
+                {"detail": _("Wrong email or password.")}, status=status.HTTP_400_BAD_REQUEST
             )
         sign_in(request, user)
         return Response({"user": UserSerializer(user).data})
+
+
+class PasswordResetView(APIView):
+    """Answers the same way whether or not the account exists."""
+
+    throttle_classes = [ScopedRateThrottle, PasswordResetThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = PasswordResetSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"].lower()
+        user = User.objects.filter(email=email, is_active=True).first()
+        if user and user.has_usable_password():
+            try:
+                send_password_reset(find_shop(request), user)
+            except OSError:  # Includes every SMTP error.
+                logger.exception("Could not send a password reset email")
+                return Response(
+                    {"detail": _("We couldn't send the email. Please try again later.")},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class NewPasswordView(APIView):
+    """Sets a new password. Django then signs the user out everywhere."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        serializer = NewPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        user.set_password(serializer.validated_data["password"])
+        user.save(update_fields=["password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class LogoutView(APIView):

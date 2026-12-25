@@ -1,4 +1,5 @@
 // API calls made from the browser.
+import { connectionMessages } from "./connection-messages";
 
 export class ApiError extends Error {
   constructor(
@@ -15,20 +16,23 @@ function csrfToken() {
 }
 
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const isForm = body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`/api/${path}`, {
       method,
       headers: {
-        ...(body !== undefined && { "Content-Type": "application/json" }),
+        // The browser sets the type itself for forms with files.
+        ...(body !== undefined && !isForm && { "Content-Type": "application/json" }),
         ...(method !== "GET" && { "X-CSRFToken": csrfToken() }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("We couldn't reach the store. Check your connection and try again.", 0);
+    throw new ApiError(connectionMessages().unreachable, 0);
   }
   if (response.status === 204) return undefined as T;
+  if (response.status === 429) throw new ApiError(connectionMessages().tooMany, 429);
 
   const data = await response.json().catch(() => null);
   if (response.ok && data !== null) return data;
@@ -39,18 +43,23 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
     for (const [key, value] of Object.entries(data)) fields[key] = [value].flat().join(" ");
   }
   const message =
-    data?.detail ??
+    (data?.detail && [data.detail].flat().join(" ")) ||
     (Object.keys(fields).length
-      ? "Please check the highlighted fields."
-      : "Something went wrong. Please try again.");
+      ? connectionMessages().fields
+      : connectionMessages().unknown);
   throw new ApiError(message, response.status, fields);
 }
 
 export function errorMessage(error: unknown) {
-  return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
+  return error instanceof ApiError ? error.message : connectionMessages().unknown;
 }
 
 /** Only allow paths on this site, so a crafted link can't send people elsewhere. */
 export function safePath(path: string | string[] | undefined) {
-  return typeof path === "string" && /^\/(?![/\\])/.test(path) ? path : "/";
+  if (typeof path !== "string" || !path.startsWith("/")) return "/";
+  // Parsed the way browsers do, because "//evil.com" and "/<tab>/evil.com" leave the site.
+  const site = "http://this.site";
+  if (!URL.canParse(path, site)) return "/";
+  const { origin, pathname } = new URL(path, site);
+  return origin === site && !pathname.startsWith("//") ? path : "/";
 }

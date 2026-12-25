@@ -37,7 +37,13 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
-CSRF_TRUSTED_ORIGINS = [FRONTEND_URL, *env_list("CSRF_TRUSTED_ORIGINS")]
+PLATFORM_NAME = "ShopMind"
+# Each shop lives on its own subdomain of FRONTEND_URL.
+CSRF_TRUSTED_ORIGINS = [
+    FRONTEND_URL,
+    FRONTEND_URL.replace("://", "://*.", 1),
+    *env_list("CSRF_TRUSTED_ORIGINS"),
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -49,11 +55,15 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "store",
+    "aftersales",
+    "business",
+    "operations",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "config.middleware.LanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -95,7 +105,9 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+LANGUAGES = [("en", "English"), ("de", "Deutsch"), ("fr", "Français"), ("es", "Español")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
@@ -110,17 +122,73 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "account": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": "20/min",
+        "account": "10/min",
+        "password_reset": "5/hour",
+        "lookup": "10/min",
+        "checkout": "10/min",
+        "typing": "60/min",
+        "upload": "40/hour",
+        "invite": "20/hour",
+        "help": "20/hour",
+        "report": "10/hour",
+    },
     # Next.js sits in front of the API and adds the visitor's address.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "1")),
 }
 
+# --- Email ----------------------------------------------------------------
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "store@localhost")
+# "console" prints them too, to try a production set-up without an email provider.
+if (DEBUG and not EMAIL_HOST) or EMAIL_HOST == "console":
+    # Print emails in the API's terminal instead of sending them.
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Gets questions from shops and reports about them, and the answers to our emails.
+# Without it, every staff account is told.
+SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "")
+PASSWORD_RESET_TIMEOUT = 60 * 60  # One hour; the email says so too.
+
 # --- Payments -------------------------------------------------------------
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
+# The recurring price that shop owners subscribe to, e.g. price_123.
+STRIPE_PLAN_PRICE = os.environ.get("STRIPE_PLAN_PRICE", "")
+PLAN_PRICE = os.environ.get("PLAN_PRICE", "19.00")  # For a month.
+PLAN_CURRENCY = os.environ.get("PLAN_CURRENCY", "EUR")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 # Without a Stripe key, local development gets a pretend payment page.
 # This can never be on in production.
 DEMO_PAYMENTS = DEBUG and not STRIPE_SECRET_KEY
+
+# Largest request with a file: a product photo or a CSV.
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+# --- Logs -----------------------------------------------------------------
+# In production, one line of JSON each and no personal data (operations/logs.py).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json": {"()": "operations.logs.JsonFormatter"},
+        "plain": {"format": "%(levelname)s %(name)s: %(message)s"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain" if DEBUG else "json"}
+    },
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    # Django's own set-up would print errors a second time, with their data.
+    "loggers": {
+        "django": {"handlers": [], "level": "INFO" if DEBUG else "WARNING"},
+        "django.request": {"level": "ERROR"},  # A wrong address isn't a problem of ours.
+    },
+}
 
 # --- Production hardening -------------------------------------------------
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
@@ -130,3 +198,10 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Shared by all API processes, so that sign-in limits count correctly.
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "cache",
+        }
+    }

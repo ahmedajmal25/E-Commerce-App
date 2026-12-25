@@ -1,0 +1,208 @@
+{
+  "price": {
+    "per": "{price} por {unit}",
+    "content": "Contenido: {content}",
+    "withVat": "Precio con IVA, más <link>envío</link>.",
+    "plusVat": "Precio sin IVA ni <link>envío</link>.",
+    "noVat": "Sin IVA (pequeña empresa), más <link>envío</link>.",
+    "delivery": "Más <link>envío</link>.",
+    "vatIncluded": "Incluye IVA {rate}",
+    "vatAdded": "IVA {rate}",
+    "smallBusiness": "No se cobra IVA (pequeña empresa)."
+  },
+  "legal": {
+    "title": "Información legal",
+    "withdraw": "Desistir del contrato aquí",
+    "withdrawText": "Indique el número de pedido y su correo y elija los artículos. No hace falta dar ningún motivo.",
+    "pages": {
+      "imprint": "Aviso legal",
+      "terms": "Condiciones generales",
+      "privacy": "Privacidad",
+      "withdrawal": "Derecho de desistimiento",
+      "delivery": "Envío y pago",
+      "guarantee": "Garantía legal"
+    }
+  },
+  "order": {
+    "documents": "Facturas",
+    "invoice": "Factura {number} (PDF)",
+    "credit_note": "Factura rectificativa {number} (PDF)",
+    "refunded": "{amount} reembolsados el {date}.",
+    "withdrawalFrom": "Su desistimiento del {date}",
+    "returnFrom": "Su solicitud de devolución del {date}",
+    "shopSays": "Mensaje de la tienda: {message}",
+    "withdraw": "Desistir del contrato aquí",
+    "askReturn": "Devolver artículos",
+    "until": "Puede desistir hasta el {date}, sin dar ningún motivo.",
+    "noReasonNeeded": "No hace falta dar ningún motivo.",
+    "name": "Su nombre",
+    "email": "Correo para la confirmación",
+    "reason": "Motivo",
+    "choose": "Elija",
+    "comment": "¿Algo más?",
+    "confirmWithdrawal": "Confirmar desistimiento",
+    "send": "Enviar solicitud"
+  },
+  "owner": {
+    "smallBusiness": "Pequeña empresa sin IVA",
+    "smallBusinessHint": "Solo si Hacienda le aplica este régimen. Las facturas lo indican.",
+    "reducedRate": "Tipo reducido",
+    "reducedRateHint": "Para alimentos o libros, por ejemplo. 0 si no vende.",
+    "categoryReduced": "Estos artículos tienen IVA reducido",
+    "productVat": "Tipo de IVA",
+    "likeCategory": "Como la categoría",
+    "normalRate": "Tipo general",
+    "content": "Contenido",
+    "contentHint": "Para productos por peso o volumen; se muestra el precio por kg o litro.",
+    "unit": "Unidad",
+    "seller": "Datos de su empresa",
+    "sellerText": "Aparecen en las facturas y en las páginas legales.",
+    "sellerSaved": "Guardado.",
+    "sellerSavedInvoices": "Guardado. {count, plural, one {# factura pendiente creada} other {# facturas pendientes creadas}}.",
+    "waitingInvoices": "{count, plural, one {# pedido espera} other {# pedidos esperan}} factura.",
+    "paysReturn": "Yo pago los gastos de devolución",
+    "fields": {
+      "legal_name": "Nombre legal",
+      "representative": "Representada por",
+      "address": "Calle y número",
+      "postal_code": "Código postal",
+      "city": "Localidad",
+      "country": "Código de país (p. ej. ES)",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "vat_id": "NIF-IVA",
+      "tax_number": "Número fiscal",
+      "register_entry": "Inscripción registral",
+      "return_address": "Dirección de devolución, si es otra"
+    },
+    "legalPages": "Páginas legales",
+    "editLegal": "Editar páginas legales",
+    "templateTitle": "Plantillas de partida, no asesoramiento legal",
+    "templateText": "Revise cada página, o que la revise un abogado, antes de vender. Usted responde de su contenido.",
+    "language": "Idioma",
+    "draft": "plantilla según sus ajustes",
+    "yourText": "su texto",
+    "textHint": "Deje una línea vacía entre párrafos. «## » inicia un título. Un texto guardado ya no sigue sus ajustes.",
+    "saveText": "Guardar texto",
+    "textSaved": "Texto guardado.",
+    "useDraft": "Volver a la plantilla",
+    "useDraftText": "Se borra su texto para esta página e idioma.",
+    "afterSale": "Facturas, devoluciones y reembolsos",
+    "invoice": "Factura {number}",
+    "credit_note": "Rectificativa {number}",
+    "withdrawal": "Desistimiento",
+    "return": "Solicitud de devolución",
+    "message": "Mensaje al cliente",
+    "exemption": "Excepción legal (solo para rechazar)",
+    "exemptionHint": "Solo puede rechazarse un desistimiento para estos bienes.",
+    "exemptions": {
+      "custom": "Hecho a medida",
+      "perishable": "Perecedero",
+      "hygiene": "Precinto de higiene abierto",
+      "media": "Soporte precintado abierto",
+      "mixed": "Mezclado de forma inseparable",
+      "press": "Prensa o revista"
+    },
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "restock": "Devolver los artículos al stock",
+    "received": "Artículos recibidos",
+    "refundAmount": "Importe a reembolsar",
+    "method": {
+      "card": "Vuelve a la tarjeta del cliente.",
+      "by_hand": "Devuelva usted el dinero (efectivo o transferencia).",
+      "not_paid": "No se pagó nada; solo se corrige la factura."
+    },
+    "paidBack": "Ya he devuelto el dinero",
+    "refund": "Reembolsar",
+    "refundSome": "Reembolsar un importe",
+    "refundedOn": "{amount} reembolsados el {date}",
+    "noReturns": "Nada pendiente",
+    "noReturnsText": "Aquí aparecen las devoluciones y desistimientos.",
+    "export": "Facturas para su contabilidad",
+    "exportText": "Un ZIP con las facturas y rectificativas de un mes y una tabla del IVA.",
+    "month": "Mes",
+    "download": "Descargar"
+  },
+  "guarantee": {
+    "alt": "Aviso de la UE: garantía legal mínima de dos años para los bienes. Si algo está defectuoso o no es como se describe, el vendedor debe repararlo o sustituirlo gratis, o en algunos casos rebajar el precio o reembolsar. Avise cuanto antes y aporte el justificante de compra.",
+    "fullSize": "Ver a tamaño completo",
+    "yourEurope": "Sus derechos en Your Europe"
+  },
+  "operator": {
+    "common": {
+      "imprint": "Aviso legal",
+      "terms": "Condiciones de uso",
+      "privacy": "Política de privacidad",
+      "draft": "Esto es una plantilla. Aún faltan los datos del titular. Haga revisar el texto antes de fiarse de él.",
+      "blankName": "[Nombre del titular]",
+      "blankAddress": "[Calle, código postal, localidad, país]",
+      "blankEmail": "[Correo de contacto]",
+      "vatId": "NIF-IVA"
+    },
+    "imprint": {
+      "who": {
+        "h": "Titular del servicio",
+        "p": "<name></name>\n<address></address>"
+      },
+      "contact": {
+        "h": "Contacto",
+        "p": "Correo: <email></email>"
+      }
+    },
+    "terms": {
+      "service": {
+        "h": "El servicio",
+        "p": "{product} es un programa para llevar una tienda en línea. Lo ofrece <name></name>, <address></address>."
+      },
+      "price": {
+        "h": "Precio y cancelación",
+        "p": "La tienda es gratis durante {days} días y después cuesta {price} al mes. Puede cancelar cuando quiera; la tienda sigue abierta hasta el final del periodo pagado."
+      },
+      "duties": {
+        "h": "Su responsabilidad",
+        "p": "Usted es el vendedor en su tienda. Responde de sus productos, precios, impuestos, textos legales y clientes. Las plantillas del programa son un punto de partida, no asesoramiento legal ni fiscal."
+      },
+      "rules": {
+        "h": "Lo que no está permitido",
+        "p": "No se admiten productos o contenidos ilícitos, engaños ni abusos del servicio. Podemos suspender una tienda que incumpla estas normas; explicamos el motivo al propietario, que puede oponerse respondiendo. Los clientes conservan el acceso a sus pedidos."
+      },
+      "liability": {
+        "h": "Responsabilidad y cambios",
+        "p": "Respondemos según la ley. Avisamos por correo antes de que cambien estas condiciones. Se aplica el derecho del país del proveedor, sin privar a los consumidores de sus derechos."
+      }
+    },
+    "privacy": {
+      "who": {
+        "h": "Responsable",
+        "p": "<name></name>, <address></address>, <email></email>."
+      },
+      "data": {
+        "h": "Qué datos tratamos y para qué",
+        "p": "Su cuenta (nombre, correo, contraseña cifrada) y los datos de su tienda, para prestar el servicio (art. 6.1.b del RGPD). Registros técnicos por seguridad (f). Las facturas durante el plazo que exige la ley fiscal."
+      },
+      "customers": {
+        "h": "Clientes de las tiendas",
+        "p": "Tratamos sus pedidos por cuenta de la tienda, que es la responsable. Consulte su política de privacidad."
+      },
+      "cookies": {
+        "h": "Cookies",
+        "p": "Solo las cookies necesarias: inicio de sesión, protección contra peticiones falsificadas, idioma elegido y vista previa de la tienda. Sin publicidad ni seguimiento."
+      },
+      "others": {
+        "h": "Destinatarios",
+        "p": "Nuestros proveedores de alojamiento y correo, y Stripe para pagos y suscripciones. Si los datos salen de la UE, se protegen con las garantías que exige el RGPD."
+      },
+      "rights": {
+        "h": "Sus derechos",
+        "p": "Puede pedir acceso, rectificación, supresión, limitación o una copia de sus datos, oponerse y reclamar ante una autoridad de control. Escriba a <email></email>."
+      }
+    }
+  },
+  "crossBorder": {
+    "nearTitle": "Las ventas a otros países de la UE se acercan a {limit}",
+    "overTitle": "Las ventas a otros países de la UE han superado {limit}",
+    "near": "En {year} ha vendido {amount} (sin IVA) a consumidores de otros países de la UE. Por encima de {limit} al año se aplica el IVA del país del cliente, no el suyo. Consulte ya a un asesor fiscal, también sobre la «ventanilla única» (OSS).",
+    "over": "En {year} vendió {amount} (sin IVA) a consumidores de otros países de la UE. Ahora se aplica el IVA del país del cliente, pero su tienda sigue cobrando el suyo. Consulte a un asesor fiscal, también sobre la «ventanilla única» (OSS)."
+  }
+}

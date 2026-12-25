@@ -1,0 +1,204 @@
+{
+  "admin": {
+    "title": "Administración de {name}",
+    "overview": "Resumen",
+    "shops": "Tiendas",
+    "help": "Preguntas",
+    "reports": "Denuncias",
+    "log": "Registro",
+    "jobsLate": "Las tareas en segundo plano no se están ejecutando",
+    "jobsLast": "La última vez que funcionaron fue el {when}.",
+    "jobsNever": "Nunca se han ejecutado.",
+    "jobsError": "Último error: {error}."
+  },
+  "overview": {
+    "title": "Resumen",
+    "income": "Ingresos mensuales",
+    "unpaid": "Hay {amount} más pendientes de pago.",
+    "newShops": "Tiendas nuevas en 30 días",
+    "before": "{count} en los 30 días anteriores.",
+    "allShops": "Tiendas en total",
+    "plans": "Tiendas por plan",
+    "setup": "Dónde se detiene la configuración",
+    "setupNote": "Tiendas creadas en los últimos 90 días.",
+    "stopped": "{count} se quedaron aquí",
+    "steps": {
+      "created": "Creada",
+      "products": "Con productos",
+      "payments": "Puede cobrar",
+      "published": "Publicada",
+      "first_order": "Primer pedido"
+    },
+    "trials": "Pruebas que terminan esta semana",
+    "noTrials": "Ninguna prueba termina esta semana.",
+    "failed": "Pagos fallidos",
+    "noFailed": "Todos los pagos se han realizado."
+  },
+  "shops": {
+    "title": "Tiendas",
+    "search": "Nombre, dirección o correo del propietario",
+    "plan": "Plan",
+    "anyPlan": "Cualquier plan",
+    "state": "Estado",
+    "anyState": "Cualquier estado",
+    "none": "No se han encontrado tiendas",
+    "noOwner": "sin propietario",
+    "since": "desde el {date}",
+    "published": "Publicada",
+    "unpublished": "No publicada",
+    "suspended": "Suspendida",
+    "plans": {
+      "trialing": "Prueba gratuita",
+      "trial_ended": "Prueba terminada",
+      "active": "De pago",
+      "past_due": "Pago pendiente",
+      "cancelled": "Cancelado",
+      "complimentary": "Gratuito"
+    }
+  },
+  "shop": {
+    "back": "Tiendas",
+    "facts": "Datos",
+    "address": "Dirección",
+    "owner": "Propietario",
+    "contact": "Correo de contacto",
+    "created": "Creada",
+    "trialEnds": "Fin de la prueba",
+    "products": "Productos",
+    "productCount": "{all} ({hidden} ocultos, {soldOut} agotados)",
+    "orders": "Pedidos",
+    "recent": "Últimos 30 días",
+    "recentValue": "{count, plural, one {# pedido} other {# pedidos}} por {amount}",
+    "problems": "Problemas",
+    "noProblems": "Nada impide vender a esta tienda.",
+    "problemList": {
+      "suspended": "Suspendida por nosotros",
+      "past_due": "Ha fallado el último pago del plan",
+      "plan_ended": "El plan ha terminado, así que no admite pedidos",
+      "no_products": "No hay productos visibles",
+      "no_payment": "Los clientes no pueden pagar",
+      "stripe_unfinished": "La configuración de Stripe no está terminada",
+      "unpublished": "Sin publicar",
+      "slow_to_ship": "Hay pedidos esperando más de cinco días",
+      "no_contact": "Sin correo de contacto"
+    },
+    "latest": "Últimos pedidos",
+    "noOrders": "Todavía no hay pedidos.",
+    "questions": "Preguntas",
+    "noQuestions": "No hay preguntas.",
+    "history": "Lo que hemos hecho",
+    "suspendedOn": "Suspendida el {date}.",
+    "openReports": "{count, plural, one {# denuncia abierta} other {# denuncias abiertas}} sobre esta tienda.",
+    "seeReports": "Ver denuncias"
+  },
+  "orderStatus": {
+    "pending": "Pendiente de pago",
+    "paid": "Pagado",
+    "confirmed": "Confirmado",
+    "shipped": "Enviado",
+    "delivered": "Entregado",
+    "cancelled": "Cancelado"
+  },
+  "actions": {
+    "trial": "Cambiar la prueba",
+    "trialText": "La tienda puede recibir pedidos hasta el final de ese día.",
+    "lastDay": "Último día de prueba",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "done": "Hecho.",
+    "complimentary": "Hacer gratuita",
+    "complimentaryText": "La tienda no tendrá que pagar nunca.",
+    "complimentaryStops": "La tienda no tendrá que pagar nunca. Se cancela su suscripción actual.",
+    "suspend": "Suspender tienda",
+    "suspendText": "Nadie puede visitarla ni hacer pedidos. El propietario recibe su motivo por correo.",
+    "ground": "Fundamento",
+    "terms": "Incumplimiento de nuestras condiciones",
+    "illegal": "Contenidos o productos ilegales",
+    "reason": "Motivo",
+    "reasonHint": "El propietario lo leerá. Explique qué ha pasado y cómo solucionarlo.",
+    "reopen": "Reabrir tienda",
+    "reopenText": "Se levanta la suspensión y se avisa al propietario por correo."
+  },
+  "help": {
+    "title": "Preguntas",
+    "filter": "Estado",
+    "all": "Todas las preguntas",
+    "none": "No hay preguntas",
+    "close": "Cerrar la pregunta"
+  },
+  "status": {
+    "waiting": "Esperando respuesta",
+    "answered": "Respondida",
+    "closed": "Cerrada"
+  },
+  "thread": {
+    "you": "Usted",
+    "support": "Soporte",
+    "reply": "Su respuesta",
+    "send": "Enviar respuesta"
+  },
+  "reports": {
+    "title": "Denuncias sobre tiendas",
+    "filter": "Estado",
+    "open": "Pendientes de decisión",
+    "decided": "Resueltas",
+    "none": "No hay denuncias",
+    "page": "Página: {page}",
+    "anonymous": "Anónimo",
+    "decidedOn": "Resuelta el {date}",
+    "decision": "Su decisión",
+    "decisionHint": "Se envía a quien denunció. Para suspender la tienda, ábrala primero.",
+    "send": "Enviar decisión"
+  },
+  "kinds": {
+    "illegal": "Contenidos o productos ilegales",
+    "counterfeit": "Falsificaciones",
+    "scam": "Fraude o estafa",
+    "privacy": "Uso indebido de datos personales",
+    "child_safety": "Peligro para menores",
+    "other": "Otra cosa"
+  },
+  "log": {
+    "title": "Registro",
+    "note": "Todo lo que ha hecho el equipo. Las entradas no se pueden modificar ni borrar.",
+    "none": "Todavía nada",
+    "until": "Prueba hasta el {date}",
+    "actions": {
+      "trial_set": "Prueba modificada",
+      "made_complimentary": "Hecha gratuita",
+      "suspended": "Suspendida",
+      "reopened": "Reabierta",
+      "help_answered": "Pregunta respondida",
+      "help_closed": "Pregunta cerrada",
+      "report_decided": "Denuncia resuelta"
+    }
+  },
+  "ownerHelp": {
+    "title": "Ayuda",
+    "intro": "Pregúntenos lo que quiera sobre su tienda. Respondemos aquí y por correo.",
+    "subject": "Asunto",
+    "question": "Su pregunta",
+    "send": "Enviar pregunta",
+    "none": "Todavía no ha preguntado nada"
+  },
+  "suspended": {
+    "title": "Su tienda está suspendida",
+    "text": "Nadie puede visitarla ni hacer pedidos. Todavía puede enviar los pedidos que ya tiene.",
+    "write": "Escríbanos"
+  },
+  "report": {
+    "title": "Denunciar {shop}",
+    "intro": "Cuéntenos qué ocurre. Una persona lee cada denuncia. Nos llega a nosotros, no a la tienda.",
+    "kind": "¿De qué se trata?",
+    "explanation": "¿Qué ha pasado?",
+    "explanationHint": "Explique por qué cree que es ilegal o deshonesto.",
+    "page": "Enlace a la página",
+    "anonymous": "Puede enviar esta denuncia sin nombre ni correo. Con un correo podemos comunicarle nuestra decisión.",
+    "name": "Su nombre",
+    "email": "Su correo",
+    "goodFaith": "Creo de buena fe que la información que doy es exacta y completa.",
+    "send": "Enviar denuncia",
+    "sent": "Gracias, hemos recibido su denuncia",
+    "sentText": "Si ha dado un correo, le hemos enviado una confirmación y le comunicaremos nuestra decisión."
+  }
+}
