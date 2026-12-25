@@ -1,0 +1,21 @@
+## Verantwortlich
+{name}, {address}, E-Mail: {email}.
+
+## Welche Daten wir wozu verarbeiten
+Zur Abwicklung Ihrer Bestellung verarbeiten wir Name, E-Mail-Adresse, Lieferanschrift, die bestellten Waren und die Zahlungsart (Art. 6 Abs. 1 Buchst. b DSGVO). Ohne diese Angaben können wir nicht liefern.
+
+Wenn Sie ein Konto anlegen, speichern wir auch Ihre Anmeldedaten, Ihre Merkliste und Ihre Bewertungen.
+
+## Empfänger
+Name und Anschrift geben wir an den Versanddienstleister weiter, der Ihre Bestellung zustellt. Der Shop läuft auf einer Plattform, die ihn für uns betreibt und Daten in unserem Auftrag verarbeitet.
+
+[card] Kartenzahlungen wickelt Stripe ab. Stripe erhält Ihre Zahlungsdaten; wir sehen Ihre vollständige Kartennummer nie.
+
+## Cookies
+Wir verwenden nur Cookies, die für den Betrieb des Shops nötig sind: für Warenkorb, Anmeldung und Sprache. Werbe- oder Tracking-Cookies setzen wir nicht ein.
+
+## Speicherdauer
+Bestell- und Rechnungsdaten bewahren wir so lange auf, wie es das Steuer- und Handelsrecht verlangt. Andere Daten löschen wir, sobald sie nicht mehr gebraucht werden.
+
+## Ihre Rechte
+Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie auf Beschwerde bei einer Datenschutzaufsichtsbehörde. Schreiben Sie an {email}.

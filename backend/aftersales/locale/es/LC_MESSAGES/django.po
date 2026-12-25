@@ -1,0 +1,367 @@
+# Spanish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-25 02:19+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(amount)s of this order was already refunded. Please check again."
+msgstr "Ya se han reembolsado %(amount)s de este pedido. Vuelva a comprobarlo."
+
+#, python-format
+msgid "%(name)s wants to return:"
+msgstr "%(name)s quiere devolver:"
+
+msgid "A withdrawal can only be declined if the goods are exempt by law."
+msgstr "Un desistimiento solo puede rechazarse si la ley excluye esos bienes."
+
+msgid "Accepted"
+msgstr "Aceptada"
+
+msgid "Amount"
+msgstr "Importe"
+
+msgid "Another reason"
+msgstr "Otro motivo"
+
+msgid ""
+"By ordering you accept our terms and conditions. Please read our privacy policy and your right of"
+" withdrawal."
+msgstr ""
+"Al pedir acepta nuestras condiciones generales. Lea nuestra política de privacidad y su derecho "
+"de desistimiento."
+
+msgid "Can't be separated from other goods any more"
+msgstr "Mezclado de forma inseparable con otros bienes"
+
+msgid "Choose a month, such as 2026-12."
+msgstr "Elija un mes, por ejemplo 2026-12."
+
+msgid "Choose how many of each item you want to return."
+msgstr "Indique cuántas unidades de cada artículo quiere devolver."
+
+#, python-format
+msgid "Confirmation sent to: %(email)s"
+msgstr "Confirmación enviada a: %(email)s"
+
+msgid "Content, such as 500 g"
+msgstr "Contenido, por ejemplo 500 g"
+
+msgid "Credit note"
+msgstr "Factura rectificativa"
+
+msgid "Credited amount"
+msgstr "Importe abonado"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Declined"
+msgstr "Rechazada"
+
+msgid "Delivery and payment"
+msgstr "Envío y pago"
+
+msgid "Delivery date"
+msgstr "Fecha de entrega"
+
+msgid "Email address"
+msgstr "Correo electrónico"
+
+msgid "Enter an amount and a unit, such as 500 g."
+msgstr "Indique una cantidad y una unidad, por ejemplo 500 g."
+
+msgid "Enter your VAT rate, or say that you're a small business without VAT."
+msgstr "Indique su tipo de IVA o que es una pequeña empresa sin IVA."
+
+msgid "Exempt from VAT as a small business (Article 284 of Directive 2006/112/EC)."
+msgstr "Exento de IVA por el régimen de pequeñas empresas (artículo 284 de la Directiva 2006/112/CE)."
+
+msgid "Exempt from VAT as a small business (§ 19 UStG)."
+msgstr "Exento de IVA por el régimen de pequeñas empresas (§ 19 UStG)."
+
+msgid "For invoice"
+msgstr "De la factura"
+
+msgid "Goes off quickly"
+msgstr "Perecedero"
+
+msgid "Gross"
+msgstr "Total con IVA"
+
+msgid "I changed my mind"
+msgstr "He cambiado de opinión"
+
+msgid "I received the wrong item"
+msgstr "He recibido el artículo equivocado"
+
+msgid "I withdraw from the contract for these items:"
+msgstr "Desisto del contrato por estos artículos:"
+
+msgid "I would like to return these items:"
+msgstr "Quiero devolver estos artículos:"
+
+msgid "Invoice"
+msgstr "Factura"
+
+msgid "Invoice date"
+msgstr "Fecha de la factura"
+
+msgid "It arrived damaged or doesn't work"
+msgstr "Llegó dañado o no funciona"
+
+msgid "It doesn't fit"
+msgstr "No me queda bien"
+
+msgid "It's not as described"
+msgstr "No es como se describe"
+
+msgid "Item"
+msgstr "Artículo"
+
+msgid "Items received"
+msgstr "Artículos recibidos"
+
+msgid "Legal notice"
+msgstr "Aviso legal"
+
+msgid "Made to the customer's own specifications"
+msgstr "Fabricado según las especificaciones del cliente"
+
+#, python-format
+msgid "Missing: %(detail)s"
+msgstr "Falta: %(detail)s"
+
+#, python-format
+msgid "Name: %(name)s"
+msgstr "Nombre: %(name)s"
+
+msgid "Net"
+msgstr "Base"
+
+msgid "Newspapers or magazines"
+msgstr "Prensa o revistas"
+
+msgid "Nothing was paid yet"
+msgstr "Aún no se ha pagado nada"
+
+msgid "Number"
+msgstr "Número"
+
+msgid "Order"
+msgstr "Pedido"
+
+msgid "Order and pay"
+msgstr "Pedido con obligación de pago"
+
+#, python-format
+msgid "Order: %(number)s"
+msgstr "Pedido: %(number)s"
+
+msgid "Ordered on"
+msgstr "Pedido el"
+
+#, python-format
+msgid "Page %(number)s"
+msgstr "Página %(number)s"
+
+msgid "Paid back by the shop"
+msgstr "Devuelto por la tienda"
+
+msgid "Paid by card."
+msgstr "Pagado con tarjeta."
+
+msgid "Pay the customer back first, then confirm it here."
+msgstr "Primero devuelva el dinero al cliente y luego confírmelo aquí."
+
+msgid "Payment on delivery or at pickup."
+msgstr "Pago contra reembolso o al recoger."
+
+msgid "Phone number"
+msgstr "Número de teléfono"
+
+msgid "Postal code"
+msgstr "Código postal"
+
+msgid "Prices for consumers in the EU have to include VAT. Yours don't yet."
+msgstr "Los precios para consumidores en la UE deben incluir el IVA. Los suyos aún no."
+
+msgid "Privacy policy"
+msgstr "Política de privacidad"
+
+msgid "Quantity"
+msgstr "Cantidad"
+
+#, python-format
+msgid "Reason: %(reason)s"
+msgstr "Motivo: %(reason)s"
+
+#, python-format
+msgid "Received on: %(moment)s"
+msgstr "Recibido el: %(moment)s"
+
+#, python-format
+msgid "Refund for your %(shop)s order"
+msgstr "Reembolso de su pedido en %(shop)s"
+
+msgid "Refunded"
+msgstr "Reembolsada"
+
+#, python-format
+msgid "Return request for order %(number)s"
+msgstr "Solicitud de devolución del pedido %(number)s"
+
+msgid "Returned"
+msgstr "Devuelto"
+
+msgid "Right of withdrawal"
+msgstr "Derecho de desistimiento"
+
+msgid "Sealed for health or hygiene reasons, and opened"
+msgstr "Precintado por higiene o salud y abierto"
+
+msgid "Sealed music, films or software, and opened"
+msgstr "Música, películas o programas precintados y abiertos"
+
+msgid "Street and number"
+msgstr "Calle y número"
+
+msgid "Stripe couldn't make this refund, so nothing was changed."
+msgstr "Stripe no ha podido hacer este reembolso, no se ha cambiado nada."
+
+#, python-format
+msgid "Tax number: %(number)s"
+msgstr "Número fiscal: %(number)s"
+
+msgid "Terms and conditions"
+msgstr "Condiciones generales"
+
+#, python-format
+msgid "The VAT rate “%(text)s” isn't a percentage"
+msgstr "El tipo de IVA «%(text)s» no es un porcentaje"
+
+#, python-format
+msgid "The VAT rate “%(text)s” isn't one of your shop's rates"
+msgstr "El tipo de IVA «%(text)s» no es uno de los de su tienda"
+
+msgid "The customer has withdrawn. Handle the return or cancel the order first."
+msgstr "El cliente ha desistido. Gestione primero la devolución o cancele el pedido."
+
+#, python-format
+msgid "These goods have no right of withdrawal: %(reason)s"
+msgstr "Estos bienes no tienen derecho de desistimiento: %(reason)s"
+
+msgid "These items can't be marked as received."
+msgstr "Estos artículos no pueden marcarse como recibidos."
+
+#, python-format
+msgid "This corrects invoice %(number)s of %(date)s. The amounts below are deducted from it."
+msgstr ""
+"Esta factura rectificativa corrige la factura %(number)s del %(date)s. Los importes siguientes se"
+" deducen de ella."
+
+msgid "This is a legal withdrawal. You can't refuse it."
+msgstr "Es un desistimiento legal. No puede rechazarlo."
+
+msgid "This order can't be returned any more."
+msgstr "Este pedido ya no se puede devolver."
+
+msgid "This order hasn't been paid."
+msgstr "Este pedido no se ha pagado."
+
+msgid "This order was refunded. Cancel it instead."
+msgstr "Este pedido se ha reembolsado. Cancélelo."
+
+msgid "This request has already been answered."
+msgstr "Esta solicitud ya ha sido respondida."
+
+msgid "This request is already closed."
+msgstr "Esta solicitud ya está cerrada."
+
+msgid "This should be lower than the normal rate."
+msgstr "Debe ser inferior al tipo normal."
+
+msgid "To the card"
+msgstr "A la tarjeta"
+
+msgid "Town"
+msgstr "Localidad"
+
+msgid "Unit price"
+msgstr "Precio unitario"
+
+msgid "VAT"
+msgstr "IVA"
+
+msgid "VAT ID or tax number"
+msgstr "NIF-IVA o número fiscal"
+
+#, python-format
+msgid "VAT ID: %(number)s"
+msgstr "NIF-IVA: %(number)s"
+
+msgid "VAT rate"
+msgstr "Tipo de IVA"
+
+msgid "Waiting for the shop's answer"
+msgstr "Esperando la respuesta de la tienda"
+
+#, python-format
+msgid "We received your return request for order %(number)s"
+msgstr "Hemos recibido su solicitud de devolución del pedido %(number)s"
+
+#, python-format
+msgid "We received your withdrawal for order %(number)s"
+msgstr "Hemos recibido su desistimiento del pedido %(number)s"
+
+msgid "We'll be in touch about what happens next."
+msgstr "Le informaremos de los siguientes pasos."
+
+#, python-format
+msgid "We've recorded a refund of %(amount)s for order %(number)s."
+msgstr "Hemos anotado un reembolso de %(amount)s del pedido %(number)s."
+
+#, python-format
+msgid "We've refunded %(amount)s for order %(number)s. It can take a few days to arrive."
+msgstr "Hemos reembolsado %(amount)s del pedido %(number)s. Puede tardar unos días."
+
+#, python-format
+msgid "You can refund %(amount)s at most."
+msgstr "Puede reembolsar como máximo %(amount)s."
+
+msgid "You can't restock more than was returned."
+msgstr "No puede reponer más de lo devuelto."
+
+msgid "Your full legal name"
+msgstr "Su nombre legal completo"
+
+#, python-format
+msgid "Your invoice for order %(number)s"
+msgstr "Su factura del pedido %(number)s"
+
+msgid "Your invoice is attached."
+msgstr "Encontrará su factura adjunta."
+
+#, python-format
+msgid "Your return for order %(number)s was accepted"
+msgstr "Su devolución del pedido %(number)s ha sido aceptada"
+
+#, python-format
+msgid "Your return for order %(number)s was declined"
+msgstr "Su devolución del pedido %(number)s ha sido rechazada"
+

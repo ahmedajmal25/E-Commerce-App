@@ -1,0 +1,19 @@
+## Titular de la tienda
+{name}
+{address}
+
+[representative] Representado por: {representative}
+
+## Contacto
+Correo electrónico: {email}
+
+[phone] Teléfono: {phone}
+
+[register] Inscripción registral: {register}
+
+[vat_id] Número de IVA intracomunitario: {vat_id}
+
+[small_business] Como pequeña empresa no repercutimos IVA.
+
+## Litigios de consumo
+No estamos obligados ni dispuestos a participar en procedimientos ante una entidad de resolución de litigios de consumo.

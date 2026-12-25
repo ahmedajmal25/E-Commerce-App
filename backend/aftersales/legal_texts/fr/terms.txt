@@ -1,0 +1,29 @@
+## 1. Vendeur
+Les présentes conditions s'appliquent à toutes les commandes passées sur la boutique « {shop} » à l'adresse {url}. Votre contrat est conclu avec {name}, {address}.
+
+## 2. Conclusion du contrat
+La présentation des produits ne constitue pas encore une offre ferme. En cliquant sur le bouton de commande avec obligation de paiement, vous faites une offre ferme. Nous l'acceptons en vous envoyant la confirmation de commande.
+
+## 3. Prix et paiement
+[!small_business] Tous les prix comprennent la TVA. Les frais de livraison sont indiqués séparément avant la commande.
+
+[small_business] En tant que petite entreprise, nous ne facturons pas de TVA. Les frais de livraison sont indiqués séparément avant la commande.
+
+[card] Vous pouvez payer par carte au moment de la commande.
+
+[cash] Vous pouvez payer à la livraison ou au retrait.
+
+## 4. Livraison
+Voir notre page Livraison et paiement.
+
+## 5. Réserve de propriété
+Les marchandises restent notre propriété jusqu'au paiement intégral.
+
+## 6. Garanties légales
+Les garanties légales de conformité et contre les vices cachés s'appliquent.
+
+## 7. Droit de rétractation
+En tant que consommateur, vous disposez d'un droit de rétractation. Voir notre page sur le droit de rétractation.
+
+## 8. Droit applicable
+Le droit du pays de notre siège s'applique, sans préjudice des règles impératives de protection des consommateurs de votre pays de résidence.

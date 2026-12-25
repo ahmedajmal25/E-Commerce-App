@@ -23,6 +23,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from aftersales.seller import seller_warnings
+
 from . import billing, checkout, jobs
 from .manage_serializers import (
     CategorySettingsSerializer,
@@ -49,6 +51,7 @@ from .serializers import shown_sku
 from .shipping import CARRIERS, COUNTRIES
 from .shop import preview_token
 from .tables import MAX_BYTES, BadFile
+from .unit_price import content_text
 
 SAMPLE_CSV = Path(__file__).parent / "sample_data" / "products.csv"
 LOW_STOCK = 5
@@ -150,7 +153,8 @@ class PublishView(OwnerView):
             raise ValidationError({"detail": _("Add at least one product before you open.")})
         self.shop.is_published = publish
         self.shop.save(update_fields=["is_published"])
-        return Response(ShopSettingsSerializer(self.shop).data)
+        warnings = seller_warnings(self.shop) if publish else []
+        return Response({**ShopSettingsSerializer(self.shop).data, "warnings": warnings})
 
 
 class PreviewView(OwnerView):
@@ -225,6 +229,7 @@ class OverviewView(OwnerView):
                     or self.shop.accepts_pay_on_delivery
                     or settings.DEMO_PAYMENTS,
                     "published": self.shop.is_published,
+                    "legal": not seller_warnings(self.shop),
                 },
             }
         )
@@ -383,6 +388,7 @@ def preview(products, shop):
         "missing_fields": products.missing_fields(),
         "default_stock": products.default_stock,
         "currency": products.currency(),
+        "vat_rates": products.vat_rates(),
         "suggested_theme": products.suggest_theme(good),
         "to_add": sum(row.is_new for row in good),
         "to_update": sum(not row.is_new for row in good),
@@ -409,6 +415,10 @@ def preview(products, shop):
                 "compare_at_price": str(row.values.get("compare_at_price") or "") or None,
                 "stock": row.values.get("stock"),
                 "image": row.values.get("image_url", ""),
+                "reduced_vat": row.values.get("reduced_vat"),
+                "content": content_text(
+                    row.values.get("content_amount"), row.values.get("content_unit")
+                ),
             }
             for row in good[:50]
         ],
@@ -433,7 +443,9 @@ class ImportConfirmView(OwnerView):
         hide = products.not_in_list(self.shop, rows) if request.data.get("hide_missing") is True else []
         added, updated, hidden = save_products(self.shop, rows, hide)
         self.shop.list_columns = products.remember()
-        self.shop.save(update_fields=["list_columns"])
+        if self.shop.reduced_tax_rate is None:
+            self.shop.reduced_tax_rate = products.new_reduced_rate(self.shop)
+        self.shop.save(update_fields=["list_columns", "reduced_tax_rate"])
         draft.delete()
         del request.session[DRAFT_KEY]
         transaction.on_commit(lambda: jobs.send_stock_alerts(self.shop))
