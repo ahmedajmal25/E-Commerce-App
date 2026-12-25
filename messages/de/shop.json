@@ -239,7 +239,8 @@
     "quoteFailed": "Der Gesamtbetrag konnte nicht berechnet werden.",
     "demoText": "Kartenzahlungen sind noch nicht eingerichtet, deshalb wird nichts abgebucht. Diese Schaltfläche markiert die Bestellung als bezahlt.",
     "demoPay": "Diese Bestellung bezahlen",
-    "backToCart": "Zurück zum Warenkorb"
+    "backToCart": "Zurück zum Warenkorb",
+    "who": "Wer holt ab?"
   },
   "order": {
     "pending": "Wir warten auf Ihre Zahlung",

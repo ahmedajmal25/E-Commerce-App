@@ -239,7 +239,8 @@
     "quoteFailed": "No hemos podido calcular el total.",
     "demoText": "El pago con tarjeta aún no está configurado, así que no se cobra nada. Este botón marca el pedido como pagado.",
     "demoPay": "Pagar este pedido",
-    "backToCart": "Volver a la cesta"
+    "backToCart": "Volver a la cesta",
+    "who": "¿Quién lo recoge?"
   },
   "order": {
     "pending": "Estamos esperando su pago",

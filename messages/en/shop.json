@@ -239,7 +239,8 @@
     "quoteFailed": "We couldn’t work out the total.",
     "demoText": "Card payments aren’t set up yet, so no money is taken. This button marks the order as paid.",
     "demoPay": "Pay for this order",
-    "backToCart": "Go back to your cart"
+    "backToCart": "Go back to your cart",
+    "who": "Who’s collecting?"
   },
   "order": {
     "pending": "We’re waiting for your payment",

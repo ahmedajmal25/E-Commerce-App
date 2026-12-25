@@ -56,7 +56,7 @@ const AddressFields = ({ shop, user, errors, pickup, onPickupChange, country, on
       )}
       <fieldset className="grid grid-cols-6 gap-4">
         <legend className="mb-4 text-xl font-semibold">
-          {pickup ? t("checkout.contact") : t("checkout.address")}
+          {pickup ? t("checkout.who") : t("checkout.address")}
         </legend>
         <Field
           label={t("checkout.fullName")}

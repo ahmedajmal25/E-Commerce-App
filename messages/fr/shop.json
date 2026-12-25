@@ -239,7 +239,8 @@
     "quoteFailed": "Le total n’a pas pu être calculé.",
     "demoText": "Le paiement par carte n’est pas encore configuré : aucun montant n’est prélevé. Ce bouton marque la commande comme payée.",
     "demoPay": "Payer cette commande",
-    "backToCart": "Revenir au panier"
+    "backToCart": "Revenir au panier",
+    "who": "Qui vient retirer la commande ?"
   },
   "order": {
     "pending": "Nous attendons votre paiement",
