@@ -241,6 +241,23 @@ class RefundTests(AftersalesTestCase):
 
 
 class LegalTests(AftersalesTestCase):
+    def test_no_template_code_is_left_in_any_page(self):
+        for small_business in [False, True]:
+            self.set_shop(small_business=small_business)
+            for lang in ["en", "de", "fr", "es"]:
+                for kind in ["imprint", "terms", "privacy", "withdrawal", "delivery"]:
+                    text = self.client.get(f"/api/legal/{kind}", HTTP_X_LANGUAGE=lang).json()["text"]
+                    self.assertNotRegex(text, r"\[!?[a-z_]+\]", (lang, kind))
+            terms = self.client.get("/api/legal/terms", HTTP_X_LANGUAGE="en").json()["text"]
+            self.assertIn("## 3. Prices and payment", terms)
+            self.assertEqual("All prices include VAT" in terms, not small_business)
+            self.assertEqual("we do not charge VAT" in terms, small_business)
+
+    def test_what_is_missing_is_named_in_the_visitors_language(self):
+        self.shop.seller.delete()
+        for lang, words in [("de", "bitte ergänzen"), ("fr", "à compléter"), ("es", "por completar")]:
+            self.assertIn(f"[{words}]", self.client.get("/api/legal/imprint", HTTP_X_LANGUAGE=lang).json()["text"])
+
     def test_pages_in_four_languages_and_editing(self):
         for lang in ["en", "de", "fr", "es"]:
             for kind in ["imprint", "terms", "privacy", "withdrawal", "delivery"]:

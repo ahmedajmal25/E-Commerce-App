@@ -20,8 +20,8 @@ const GuaranteeNotice = () => {
         <img src={image} alt={t("alt")} className="h-auto w-full" />
       </a>
       <p className="flex flex-wrap gap-x-5 text-sm">
-        <a className="link" href={image} target="_blank" rel="noreferrer">{t("fullSize")}</a>
-        <a className="link" href={`https://europa.eu/youreurope/${YOUR_EUROPE[locale]}`} target="_blank" rel="noreferrer">
+        <a className="link py-1.5" href={image} target="_blank" rel="noreferrer">{t("fullSize")}</a>
+        <a className="link py-1.5" href={`https://europa.eu/youreurope/${YOUR_EUROPE[locale]}`} target="_blank" rel="noreferrer">
           {t("yourEurope")}
         </a>
       </p>

@@ -105,7 +105,7 @@ const LookStep = ({ shop, platform, host, list, sketch, onSketch, onDone }: Prop
   const categories = draft?.rows.length
     ? draft.categories
     : [...new Set(mockProducts.map((p) => p.category))];
-  const address = `${slug || "your-shop"}.${host}`;
+  const address = `${slug || t("exampleAddress")}.${host}`;
 
   return (
     <form method="post" onSubmit={save} noValidate className="flex flex-col gap-7">

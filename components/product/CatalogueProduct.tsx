@@ -13,7 +13,7 @@ const CatalogueProduct = ({ product, shop, breadcrumb }: ProductLayoutProps) => 
   return (
     <div className="container-shop py-5 lg:py-8">
       {breadcrumb}
-      <div className="grid items-start gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
+      <div className="grid grid-cols-1 items-start gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
         <div className="space-y-2">
           <h1 className="sign text-2xl text-pretty wrap-anywhere sm:text-4xl">{name}</h1>
           {sku && <p className="text-lg break-all text-ink-soft">{sku}</p>}

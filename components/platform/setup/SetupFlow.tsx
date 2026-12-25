@@ -199,7 +199,7 @@ const Frame = ({ platform, shop, current, sketch, host, currency, children }: Fr
         <Shopfront
           {...sketch}
           currency={currency}
-          address={shop ? shop.url.replace(/^https?:\/\//, "") : `${suggestAddress(sketch.name) || "your-shop"}.${host}`}
+          address={shop ? shop.url.replace(/^https?:\/\//, "") : `${suggestAddress(sketch.name) || t("exampleAddress")}.${host}`}
           isOpen={isOpen}
         />
         <div aria-hidden className="-mx-7 h-5 bg-(--ink) lg:-mx-10" />

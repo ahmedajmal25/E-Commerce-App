@@ -65,7 +65,7 @@ const DiscountsPage = () => {
                     <p>{describe(discount, shop.currency)}</p>
                     <p className="text-[0.9375rem] text-(--muted-ink)">{usage(discount)}</p>
                   </div>
-                  <div className="-ml-2 flex">
+                  <div className="-ml-2 flex flex-wrap">
                     <Button variant="quiet" aria-label={t("editName", { code: discount.code })} onClick={() => setEditing(discount)}>{t("edit")}</Button>
                     <Button variant="quiet" aria-label={t(discount.is_active ? "offName" : "onName", { code: discount.code })} onClick={() => toggle(discount)}>{discount.is_active ? t("turnOff") : t("turnOn")}</Button>
                     <Button variant="quiet" aria-label={t("deleteName", { code: discount.code })} onClick={() => setDeleting(discount)}>{t("delete")}</Button>

@@ -89,7 +89,7 @@ const ShopPage = ({ id }: { id: string }) => {
           {shop.questions.length ? (
             <ul className="divide-y divide-(--line)">
               {shop.questions.map((question) => (
-                <li key={question.id} className="flex justify-between gap-3 px-4 py-2">
+                <li key={question.id} className="flex items-start justify-between gap-3 px-4 py-2">
                   <Link href={`/admin/help/${question.id}`} className="link [overflow-wrap:anywhere]">{question.subject}</Link>
                   <QuestionStatus status={question.status} />
                 </li>

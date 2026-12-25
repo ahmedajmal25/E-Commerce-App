@@ -231,6 +231,7 @@
     "create": "Crear una cuenta"
   },
   "setup": {
+    "exampleAddress": "su-tienda",
     "steps": {
       "list": {
         "label": "Lista",

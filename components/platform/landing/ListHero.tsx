@@ -24,6 +24,7 @@ interface Props {
 /** Drop in a product list and see your own shop, before signing up. */
 const ListHero = ({ platform, host, signedIn }: Props) => {
   const t = useTranslations("platform.landing");
+  const setup = useTranslations("platform.setup");
   const { planPrice } = useFormat();
   const router = useRouter();
   const list = useList();
@@ -83,7 +84,7 @@ const ListHero = ({ platform, host, signedIn }: Props) => {
           <Shopfront
             name={look.name}
             accent={look.accent}
-            address={`${suggestAddress(look.name) || "your-shop"}.${host}`}
+            address={`${suggestAddress(look.name) || setup("exampleAddress")}.${host}`}
             isOpen={false}
           />
         </div>

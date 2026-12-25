@@ -365,3 +365,5 @@ msgstr "Su devolución del pedido %(number)s ha sido aceptada"
 msgid "Your return for order %(number)s was declined"
 msgstr "Su devolución del pedido %(number)s ha sido rechazada"
 
+msgid "please fill in"
+msgstr "por completar"

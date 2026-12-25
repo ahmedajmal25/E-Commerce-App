@@ -19,7 +19,7 @@ const Wishlist = () => {
         products={wishlist}
         action={(product) => (
           <button
-            className="link py-2"
+            className="link self-start py-2"
             disabled={busy}
             aria-label={t("common.removeNamed", { name: product.name })}
             onClick={() => submit(() => toggleWishlist(product))}

@@ -2,7 +2,8 @@
 own settings. They are starting templates, not legal advice.
 
 A template is plain text. A paragraph that starts with [flag] or [!flag] is only
-included when that is true or not true of the shop. Lines starting "## " are headings.
+included when that is true or not true of the shop. Lines starting "## " are headings;
+one directly above such a paragraph always stays.
 """
 
 import re
@@ -96,11 +97,11 @@ def template(kind):
 def fill(text, texts, flags):
     paragraphs = []
     for paragraph in re.split(r"\n\s*\n", text.strip()):
-        if condition := re.match(r"\[(!?)(\w+)\]\s*", paragraph):
-            if flags[condition[2]] == bool(condition[1]):
-                continue
-            paragraph = paragraph[condition.end() :]
-        paragraphs.append(paragraph.format_map(texts))
+        heading, body = re.match(r"(## [^\n]*\n?)?(.*)", paragraph, re.DOTALL).groups(default="")
+        if condition := re.match(r"\[(!?)(\w+)\]\s*", body):
+            body = "" if flags[condition[2]] == bool(condition[1]) else body[condition.end() :]
+        if paragraph := (heading + body).strip():
+            paragraphs.append(paragraph.format_map(texts))
     return "\n\n".join(paragraphs)
 
 

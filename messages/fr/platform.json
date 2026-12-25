@@ -231,6 +231,7 @@
     "create": "Créer un compte"
   },
   "setup": {
+    "exampleAddress": "votre-boutique",
     "steps": {
       "list": {
         "label": "Liste",

@@ -191,7 +191,7 @@ const Consent = ({ legal }: { legal: CheckoutLegal }) => (
     <p className="flex flex-wrap gap-x-4">
       {legal.links.map(({ kind, title }) => (
         // A new tab, so that the filled-in form stays.
-        <a key={kind} href={`/legal/${kind}`} target="_blank" className="link">{title}</a>
+        <a key={kind} href={`/legal/${kind}`} target="_blank" className="link py-1.5">{title}</a>
       ))}
     </p>
   </div>

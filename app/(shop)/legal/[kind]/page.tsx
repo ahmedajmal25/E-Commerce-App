@@ -14,7 +14,7 @@ export default async function Page({ params }: Props) {
   const { title, text } = await getLegalPage((await params).kind);
   return (
     <article className="container-shop py-10">
-      <h1 className="sign mb-8 text-3xl sm:text-4xl">{title}</h1>
+      <h1 className="sign mb-8 text-2xl hyphens-auto min-[26rem]:text-3xl sm:text-4xl">{title}</h1>
       <LegalText text={text} />
     </article>
   );

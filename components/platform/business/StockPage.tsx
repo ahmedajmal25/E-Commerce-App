@@ -72,13 +72,13 @@ const StockPage = () => {
                 <tbody>
                   {data.results.map((change) => (
                     <tr key={change.id}>
-                      <td className="[overflow-wrap:anywhere]">{change.product_name}</td>
+                      <td className="wrap-anywhere">{change.product_name}</td>
                       <td className="num font-semibold">{change.change > 0 ? `+${change.change}` : change.change}</td>
                       <td className="num max-sm:hidden">{change.stock_after}</td>
                       <td>
                         {change.reason_label}
                         <span className="block text-[0.9375rem] text-(--muted-ink) [overflow-wrap:anywhere]">
-                          {change.order && <Link href={`/dashboard/orders/${change.order}`} className="link">{change.order}</Link>} {change.by} {change.note}
+                          {change.order && <Link href={`/dashboard/orders/${change.order}`} className="link min-[23rem]:whitespace-nowrap">{change.order}</Link>} {change.by} {change.note}
                         </span>
                       </td>
                       <td className="max-md:hidden">{dateTime(change.created_at)}</td>

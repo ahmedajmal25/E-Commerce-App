@@ -154,6 +154,9 @@
         border-bottom: 1px solid var(--line);
         vertical-align: middle;
       }
+      @media (width < 40rem) {
+        & th, & td { padding-inline: 0.5rem; }
+      }
       & tbody tr:last-child td { border-bottom: 0; }
       & .num { text-align: right; font-variant-numeric: tabular-nums; }
     }

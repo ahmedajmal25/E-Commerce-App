@@ -365,3 +365,5 @@ msgstr "Votre retour pour la commande %(number)s a été accepté"
 msgid "Your return for order %(number)s was declined"
 msgstr "Votre retour pour la commande %(number)s a été refusé"
 
+msgid "please fill in"
+msgstr "à compléter"

@@ -367,3 +367,5 @@ msgstr "Ihre Rückgabe zur Bestellung %(number)s wurde angenommen"
 msgid "Your return for order %(number)s was declined"
 msgstr "Ihre Rückgabe zur Bestellung %(number)s wurde abgelehnt"
 
+msgid "please fill in"
+msgstr "bitte ergänzen"

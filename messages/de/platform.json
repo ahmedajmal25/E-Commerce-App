@@ -231,6 +231,7 @@
     "create": "Konto anlegen"
   },
   "setup": {
+    "exampleAddress": "ihr-shop",
     "steps": {
       "list": {
         "label": "Liste",

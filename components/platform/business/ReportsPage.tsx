@@ -125,7 +125,7 @@ const Section = ({ title, head, rows, onCsv }: { title: string; head: string[]; 
             </thead>
             <tbody>
               {rows.map((cells, i) => (
-                <tr key={i}>{cells.map((cell, j) => <td key={j} className={j ? "num whitespace-nowrap" : "[overflow-wrap:anywhere]"}>{cell}</td>)}</tr>
+                <tr key={i}>{cells.map((cell, j) => <td key={j} className={j ? "num whitespace-nowrap" : "break-words"}>{cell}</td>)}</tr>
               ))}
             </tbody>
           </table>

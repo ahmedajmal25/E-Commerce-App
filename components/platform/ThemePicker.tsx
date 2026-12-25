@@ -23,7 +23,7 @@ const ThemePicker = ({ value, onChange, note, onTry, ...mock }: Props) => {
     <fieldset>
       <legend className="mb-1.5 font-semibold leading-tight">{t("label")}</legend>
       {note && <p className="mb-2 text-[0.9375rem] text-(--muted-ink)">{note}</p>}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {THEMES.map((theme) => (
           <div key={theme} className="flex flex-col">
             <label className="relative block flex-1 cursor-pointer rounded-md border-2 border-(--line) p-2 has-checked:border-(--ink) has-checked:bg-(--lemon-soft) has-focus-visible:outline-3 has-focus-visible:outline-(--aubergine)">
