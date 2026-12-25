@@ -316,7 +316,11 @@
       "discounts": "Rabatte",
       "reviews": "Bewertungen",
       "payments": "Zahlungen",
-      "billing": "Abrechnung"
+      "billing": "Abrechnung",
+      "customers": "Kunden",
+      "staff": "Team",
+      "stock": "Lager",
+      "reports": "Berichte"
     },
     "groups": {
       "shop": "Ihr Shop",

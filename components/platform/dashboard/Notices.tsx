@@ -12,9 +12,11 @@ const REMIND_FROM = 5; // Days before the trial ends.
 
 /** Only speaks up when the plan needs attention. */
 export const PlanNotice = () => {
-  const { shop, platform } = useShop();
+  const { shop, platform, may } = useShop();
   const t = useTranslations("platform.notices");
   const { date, planPrice } = useFormat();
+  // Only the owner can do something about the plan.
+  if (!may("owner")) return null;
   const billing = (label: string) => (
     <Link href="/dashboard/billing" className="btn btn-primary">{label}</Link>
   );

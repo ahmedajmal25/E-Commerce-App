@@ -316,7 +316,11 @@
       "discounts": "Descuentos",
       "reviews": "Reseñas",
       "payments": "Pagos",
-      "billing": "Facturación"
+      "billing": "Facturación",
+      "customers": "Clientes",
+      "staff": "Equipo",
+      "stock": "Existencias",
+      "reports": "Informes"
     },
     "groups": {
       "shop": "Su tienda",

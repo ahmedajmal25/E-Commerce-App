@@ -8,6 +8,7 @@ import type { Page } from "@/lib/types";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
+import { useShop } from "../ShopContext";
 import Button from "../ui/Button";
 import { TextField } from "../ui/Field";
 import PageHeader from "../ui/PageHeader";
@@ -20,6 +21,7 @@ const ReturnsPage = () => {
   const nav = useTranslations("platform.nav.items");
   const { dateTime } = useFormat();
   const { sayError } = useToaster();
+  const { may } = useShop();
   const { data, error, reload } = useLoad<Page<ManagedReturn>>("manage/returns?status=requested,accepted,received");
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
 
@@ -48,14 +50,14 @@ const ReturnsPage = () => {
             )}
           </div>
         )}
-        <section className="panel flex flex-col gap-4 p-5">
+        {may("manager") && <section className="panel flex flex-col gap-4 p-5">
           <h2 className="display text-3xl">{t("export")}</h2>
           <p>{t("exportText")}</p>
           <div className="flex flex-wrap items-end gap-3">
             <TextField label={t("month")} type="month" value={month} onChange={setMonth} />
             <Button disabled={!month} onClick={() => void download(`manage/documents/export?month=${month}`).catch(sayError)}>{t("download")}</Button>
           </div>
-        </section>
+        </section>}
       </div>
     </div>
   );

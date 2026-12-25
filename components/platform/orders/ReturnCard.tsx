@@ -7,6 +7,7 @@ import { useForm } from "@/lib/platform/useForm";
 import { currencySymbol } from "@/lib/platform/shop";
 import { useFormat } from "@/lib/platform/useFormat";
 import { useTranslations } from "next-intl";
+import { useShop } from "../ShopContext";
 import Button from "../ui/Button";
 import { CheckField, SelectField, TextArea, TextField } from "../ui/Field";
 import Notice from "../ui/Notice";
@@ -22,6 +23,7 @@ interface Props {
 
 /** One return, with the next thing to do about it. */
 const ReturnCard = ({ request: found, refunded, refundMethod, onChange }: Props) => {
+  const { may } = useShop();
   const t = useTranslations("aftersales.owner");
   const { dateTime } = useFormat();
   const open = found.status === "requested" || found.status === "accepted" || found.status === "received";
@@ -38,7 +40,7 @@ const ReturnCard = ({ request: found, refunded, refundMethod, onChange }: Props)
       {found.comment && <p className="whitespace-pre-line [overflow-wrap:anywhere]">{found.comment}</p>}
       {found.status === "requested" && <Answer found={found} onChange={onChange} />}
       {open && !found.received_at && <Receive found={found} onChange={onChange} />}
-      {open && found.status !== "requested" && refundMethod && (
+      {may("manager") && open && found.status !== "requested" && refundMethod && (
         <RefundForm
           path={`manage/returns/${found.id}/refund`}
           suggested={found.suggested_refund}

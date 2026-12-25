@@ -8,6 +8,9 @@ import { request } from "@/lib/platform/request";
 import { useLoad } from "@/lib/platform/useLoad";
 import { Printer } from "lucide-react";
 import { useState } from "react";
+import OrderHistory from "../business/OrderHistory";
+import ReceivePayment from "../business/ReceivePayment";
+import { useShop } from "../ShopContext";
 import Button from "../ui/Button";
 import { ConfirmDialog } from "../ui/Dialog";
 import PageHeader from "../ui/PageHeader";
@@ -28,6 +31,7 @@ const OrderPage = ({ number }: { number: string }) => {
   const path = `manage/orders/${encodeURIComponent(number)}`;
   const { data: order, setData, error, reload } = useLoad<ManagedOrder>(path);
   const { say } = useToaster();
+  const { may } = useShop();
   const [dialog, setDialog] = useState<"ship" | "deliver" | "cancel" | null>(null);
   const close = () => setDialog(null);
 
@@ -55,7 +59,7 @@ const OrderPage = ({ number }: { number: string }) => {
           <Button variant="secondary" onClick={() => window.print()}>
             <Printer aria-hidden className="size-5" /> {t("printSlip")}
           </Button>
-          {isToShip(order) && <Button variant="quiet" className="text-(--tomato)" onClick={() => setDialog("cancel")}>{t("cancel")}</Button>}
+          {isToShip(order) && (may("manager") || !order.paid_at) && <Button variant="quiet" className="text-(--tomato)" onClick={() => setDialog("cancel")}>{t("cancel")}</Button>}
         </PageHeader>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -91,6 +95,9 @@ const OrderPage = ({ number }: { number: string }) => {
               <h2 className="sr-only">{t("status")}</h2>
               <OrderBadge order={order} />
               <p className="mt-2 font-semibold">{paymentSummary(order)}</p>
+              {order.payment_method === "later" && !order.paid_at && order.status !== "cancelled" && (
+                <ReceivePayment path={path} onPaid={setData} />
+              )}
               <p className="mt-2 text-(--muted-ink)">{t("orderedOn", { date: dateTime(order.created_at) })}</p>
               {order.shipped_at && <p className="text-(--muted-ink)">{t(order.pickup ? "readyOn" : "shippedOn", { date: dateTime(order.shipped_at) })}</p>}
               {(order.tracking_number || order.tracking_url) && (
@@ -120,9 +127,12 @@ const OrderPage = ({ number }: { number: string }) => {
                   </>
                 )}
               </address>
-              <p className="mt-3">
-                <a href={`mailto:${order.email}`} className="link [overflow-wrap:anywhere]">{order.email}</a>
-              </p>
+              {order.email && (
+                <p className="mt-3">
+                  <a href={`mailto:${order.email}`} className="link [overflow-wrap:anywhere]">{order.email}</a>
+                </p>
+              )}
+              {order.phone && <p><a href={`tel:${order.phone}`} className="link">{order.phone}</a></p>}
             </section>
             {order.note && (
               <section className="panel bg-(--lemon-soft)! p-5">
@@ -132,7 +142,8 @@ const OrderPage = ({ number }: { number: string }) => {
             )}
           </div>
         </div>
-        <AfterSalesPanel key={order.status} number={order.number} currency={order.currency} onChange={reload} />
+        <AfterSalesPanel key={`${order.status} ${order.paid_at}`} number={order.number} currency={order.currency} onChange={reload} />
+        <OrderHistory key={`${order.status} ${order.paid_at} ${order.refunded_at}`} number={order.number} />
       </div>
 
       <PackingSlip order={order} />

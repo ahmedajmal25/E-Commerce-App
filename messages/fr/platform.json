@@ -316,7 +316,11 @@
       "discounts": "Remises",
       "reviews": "Avis",
       "payments": "Paiements",
-      "billing": "Abonnement"
+      "billing": "Abonnement",
+      "customers": "Clients",
+      "staff": "Équipe",
+      "stock": "Stock",
+      "reports": "Rapports"
     },
     "groups": {
       "shop": "Votre boutique",

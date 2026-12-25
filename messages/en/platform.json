@@ -245,7 +245,11 @@
       "discounts": "Discounts",
       "reviews": "Reviews",
       "payments": "Payments",
-      "billing": "Billing"
+      "billing": "Billing",
+      "customers": "Customers",
+      "staff": "Staff",
+      "stock": "Stock",
+      "reports": "Reports"
     },
     "groups": {
       "shop": "Your shop",

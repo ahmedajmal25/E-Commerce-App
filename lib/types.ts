@@ -18,6 +18,8 @@ export interface Platform {
 export type Theme = "catalogue" | "shelf" | "showcase";
 
 export type PaymentMethod = "card" | "delivery";
+/** Orders can also hold how a sale in the shop or by phone is paid. */
+export type OrderPayment = PaymentMethod | "cash" | "terminal" | "later" | "transfer";
 
 export interface Shop {
   is_open: true;
@@ -159,7 +161,7 @@ export interface Order {
   number: string;
   status: "pending" | "paid" | "confirmed" | "shipped" | "delivered" | "cancelled";
   status_label: string;
-  payment_method: PaymentMethod;
+  payment_method: OrderPayment;
   currency: string;
   subtotal: string;
   discount: string;

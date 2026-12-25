@@ -50,7 +50,7 @@ class StockHistoryView(OwnerView):
         if query := params.get("query"):
             changes = changes.filter(Q(product_name__icontains=query) | Q(product__sku__icontains=query))
         pages = PageNumberPagination()
-        pages.page_size = 30
+        pages.page_size = 20
         rows = pages.paginate_queryset(changes, request, view=self)
         return pages.get_paginated_response(
             [

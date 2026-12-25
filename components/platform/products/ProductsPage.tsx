@@ -27,7 +27,9 @@ import StockInput from "./StockInput";
 const ProductsPage = () => {
   const t = useTranslations("platform.products");
   const ti = useTranslations("platform.import");
-  const { shop } = useShop();
+  const { shop, may } = useShop();
+  // Helpers only look. They change stock on the stock page.
+  const manager = may("manager");
   const { say, sayError } = useToaster();
   const { query, status, category, page, setFilters } = useFilters();
   const params = new URLSearchParams({ query, status, category, page: String(page) });
@@ -55,12 +57,14 @@ const ProductsPage = () => {
   return (
     <>
       <PageHeader title={t("title")}>
+        {manager && <>
         <Link href="/dashboard/products/import" className="btn btn-primary">{ti("fromList")}</Link>
         <Link href="/dashboard/products/new" className="btn btn-secondary">{t("add")}</Link>
         <Button variant="secondary" onClick={() => download("manage/export/products").catch(sayError)}>
           {t("csv")}
         </Button>
         <Link href="/dashboard/products/categories" className="btn btn-quiet">{t("categories")}</Link>
+        </>}
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap gap-3">
@@ -107,7 +111,7 @@ const ProductsPage = () => {
             ) : (
               <Empty
                 title={t("empty")}
-                action={
+                action={manager &&
                   <div className="flex flex-wrap gap-3">
                     <Link href="/dashboard/products/import" className="btn btn-primary">{ti("fromList")}</Link>
                     <Link href="/dashboard/products/new" className="btn btn-secondary">{t("byHand")}</Link>
@@ -127,7 +131,7 @@ const ProductsPage = () => {
                     <th scope="col" className="max-lg:hidden">{t("category")}</th>
                     <th scope="col" className="num max-sm:hidden">{t("price")}</th>
                     <th scope="col" className="num">{t("stock")}</th>
-                    <th scope="col" className="max-sm:hidden"><span className="sr-only">{t("actions")}</span></th>
+                    {manager && <th scope="col" className="max-sm:hidden"><span className="sr-only">{t("actions")}</span></th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -137,9 +141,13 @@ const ProductsPage = () => {
                         <div className="flex items-center gap-3">
                           <Thumb src={product.picture} className={product.is_active ? undefined : "opacity-50"} />
                           <div className="min-w-0">
-                            <Link href={`/dashboard/products/${product.id}`} className="link [overflow-wrap:anywhere]">
-                              {product.name}
-                            </Link>
+                            {manager ? (
+                              <Link href={`/dashboard/products/${product.id}`} className="link [overflow-wrap:anywhere]">
+                                {product.name}
+                              </Link>
+                            ) : (
+                              <span className="font-semibold [overflow-wrap:anywhere]">{product.name}</span>
+                            )}
                             {product.option && <span className="block text-(--muted-ink)">{product.option}</span>}
                             <span className="block sm:hidden"><Price product={product} currency={shop.currency} /></span>
                             {!product.is_active && <span className="mt-1 block"><Badge>{t("hidden")}</Badge></span>}
@@ -148,8 +156,12 @@ const ProductsPage = () => {
                       </td>
                       <td className="max-lg:hidden">{product.category_name}</td>
                       <td className="num max-sm:hidden"><Price product={product} currency={shop.currency} /></td>
-                      <td><div className="flex justify-end"><StockInput product={product} onSaved={replace} /></div></td>
-                      <td className="max-sm:hidden">
+                      {manager ? (
+                        <td><div className="flex justify-end"><StockInput product={product} onSaved={replace} /></div></td>
+                      ) : (
+                        <td className="num">{product.stock}</td>
+                      )}
+                      {manager && <td className="max-sm:hidden">
                         <div className="flex justify-end">
                           <IconButton label={t(product.is_active ? "hideName" : "showName", { name: fullName(product) })} onClick={() => toggle(product)}>
                             {product.is_active ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
@@ -158,7 +170,7 @@ const ProductsPage = () => {
                             <Trash2 aria-hidden className="size-5" />
                           </IconButton>
                         </div>
-                      </td>
+                      </td>}
                     </tr>
                   ))}
                 </tbody>
