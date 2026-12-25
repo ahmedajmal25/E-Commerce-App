@@ -47,7 +47,7 @@ def create(shop, by, data):
     else:
         order.status = Status.PAID if is_paid else Status.CONFIRMED
     order.save()
-    OfflineSale.objects.create(order=order, place=data["place"], phone=data.get("phone", ""))
+    OfflineSale.objects.create(order=order, place=data["place"])
     if is_paid:
         record(order, Kind.PAID, by, method=method)
     if data["handed_over"]:

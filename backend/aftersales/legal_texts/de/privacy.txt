@@ -2,7 +2,7 @@
 {name}, {address}, E-Mail: {email}.
 
 ## Welche Daten wir wozu verarbeiten
-Zur Abwicklung Ihrer Bestellung verarbeiten wir Name, E-Mail-Adresse, Lieferanschrift, die bestellten Waren und die Zahlungsart (Art. 6 Abs. 1 Buchst. b DSGVO). Ohne diese Angaben können wir nicht liefern.
+Zur Abwicklung Ihrer Bestellung verarbeiten wir Name, E-Mail-Adresse, Lieferanschrift, die bestellten Waren und die Zahlungsart (Art. 6 Abs. 1 Buchst. b DSGVO). Ohne diese Angaben können wir nicht liefern. Ihre Telefonnummer ist freiwillig; wir nutzen sie nur für Rückfragen zu Ihrer Bestellung.
 
 Wenn Sie ein Konto anlegen, speichern wir auch Ihre Anmeldedaten, Ihre Merkliste und Ihre Bewertungen.
 

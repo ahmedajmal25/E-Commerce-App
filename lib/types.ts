@@ -190,6 +190,8 @@ export interface Order {
   shipped_at: string | null;
   refunded_at: string | null;
   email: string;
+  /** Empty if they didn't give one. */
+  phone: string;
   full_name: string;
   address: string;
   city: string;

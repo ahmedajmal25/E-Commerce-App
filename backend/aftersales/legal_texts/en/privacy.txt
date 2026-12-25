@@ -2,7 +2,7 @@
 {name}, {address}, email: {email}.
 
 ## What we process and why
-To carry out your order we process your name, email address, delivery address, what you ordered and how you paid (Art. 6(1)(b) GDPR). Without them we cannot deliver.
+To carry out your order we process your name, email address, delivery address, what you ordered and how you paid (Art. 6(1)(b) GDPR). Without them we cannot deliver. Your phone number is optional; we only use it for questions about your order.
 
 If you create an account we also store your sign-in details, wishlist and reviews.
 

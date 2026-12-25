@@ -136,7 +136,7 @@ const OrderPage = ({ number }: { number: string }) => {
                     <a href={`mailto:${order.email}`} className="link [overflow-wrap:anywhere]">{order.email}</a>
                   </p>
                 )}
-                {order.phone && <p><a href={`tel:${order.phone}`} className="link">{order.phone}</a></p>}
+                {order.phone && <p><a href={`tel:${order.phone.replace(/[^+\d]/g, "")}`} className="link">{order.phone}</a></p>}
               </section>
             )}
             {order.note && (

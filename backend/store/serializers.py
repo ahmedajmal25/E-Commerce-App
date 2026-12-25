@@ -1,3 +1,5 @@
+import re
+
 from django.utils.translation import gettext as _
 
 from rest_framework import serializers
@@ -115,9 +117,14 @@ class CheckoutSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
-            "email", "full_name", "pickup", "address", "city", "postal_code", "country", "note",
+            "email", "phone", "full_name", "pickup", "address", "city", "postal_code", "country", "note",
             "expected_total",
         ]  # fmt: skip
+
+    def validate_phone(self, value):
+        if value and not re.fullmatch(r"\+?[\d\s()/.-]+", value) or 0 < len(re.sub(r"\D", "", value)) < 6:
+            raise serializers.ValidationError(_("Enter a phone number, such as +49 30 123456."))
+        return value
 
     def validate(self, data):
         shop = self.context["shop"]
@@ -137,6 +144,7 @@ class CheckoutSerializer(serializers.ModelSerializer):
                 {"country": _("This shop doesn't deliver to this country.")}
             )
         return data
+
 
 class OrderItemSerializer(serializers.ModelSerializer):
     subtotal = serializers.DecimalField(max_digits=12, decimal_places=2)
@@ -167,7 +175,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "discount", "shipping", "tax", "tax_included", "tax_lines", "small_business", "total", "note",
             "carrier_name", "tracking_number", "tracking_url", "shipped_at", "delivered_at", "refunded_at",
             "pickup", "pickup_address",
-            "email", "full_name", "address", "city", "postal_code", "country",
+            "email", "phone", "full_name", "address", "city", "postal_code", "country",
             "created_at", "paid_at", "items",
         ]
 

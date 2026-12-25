@@ -223,6 +223,8 @@
     "noAccountNeeded": "Sie brauchen kein Konto. Wenn Sie eines haben, <link>melden Sie sich an</link>, damit die Bestellung dort erscheint.",
     "contact": "Kontakt",
     "emailHint": "Hierhin senden wir die Bestätigung und Neuigkeiten zur Bestellung.",
+    "phone": "Telefon",
+    "phoneHint": "Nur für Rückfragen zu Ihrer Bestellung.",
     "fullName": "Vor- und Nachname",
     "how": "Wie möchten Sie die Ware erhalten?",
     "deliver": "Liefern lassen",

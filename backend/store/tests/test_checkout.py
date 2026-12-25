@@ -59,6 +59,14 @@ class DemoCheckoutTests(CheckoutTestCase):
         self.assertIn("city", self.checkout(city="").json())
         self.assertEqual(Order.objects.count(), 0)
 
+    def test_phone_number_is_optional_but_checked(self):
+        self.add()
+        for phone in ["call me", "123", "+49 30 <b>123456"]:
+            self.assertIn("phone", self.checkout(phone=phone).json(), phone)
+        number = self.checkout(phone=" +49 (0)30 / 123-456 ").json()["number"]
+        self.assertEqual(self.client.get(f"/api/orders/{number}").json()["phone"], "+49 (0)30 / 123-456")
+        self.assertEqual(self.checkout(phone="").status_code, 201)
+
     def test_nothing_changes_when_one_item_is_short(self):
         other = self.make_product("Rare", stock=1)
         self.add()

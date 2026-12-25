@@ -97,6 +97,7 @@ const OrderDetails = ({ order, onRefresh }: { order: Order; onRefresh: () => voi
           <div>
             <h2 className="font-semibold">{t("order.contact")}</h2>
             <p className="mt-1 break-all">{order.email}</p>
+            {order.phone && <p className="break-all">{order.phone}</p>}
           </div>
           {order.note && (
             <div>

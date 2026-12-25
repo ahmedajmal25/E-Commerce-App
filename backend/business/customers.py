@@ -16,7 +16,7 @@ from aftersales.returns import OPEN as OPEN_RETURNS
 from store.models import Cart, Order, Review, StockAlert, WishlistItem
 from store.pricing import money
 
-from .models import Customer, OfflineSale, OrderEvent
+from .models import Customer, OrderEvent
 from .timeline import record
 
 Status = Order.Status
@@ -43,7 +43,7 @@ def list_customers(shop, query="", sort="last_order"):
         matching = orders.filter(
             Q(email__icontains=query)
             | Q(full_name__icontains=query)
-            | Q(offline_sale__phone__icontains=query)
+            | Q(phone__icontains=query)
         )
         orders = orders.filter(key__in=matching.values("key"))
     rows = orders.values("key").annotate(
@@ -109,7 +109,7 @@ def in_this_shop(customer):
 
 def export_person(customer):
     """Everything the shop holds about one person, for a request under GDPR Art. 15."""
-    orders = orders_of(customer).select_related("offline_sale").prefetch_related("items", "events")
+    orders = orders_of(customer).prefetch_related("items", "events")
     left = in_this_shop(customer)
     return {
         "shop": customer.shop.name,
@@ -127,7 +127,7 @@ def export_person(customer):
                 "language": order.language,
                 "email": order.email,
                 "name": order.full_name,
-                "phone": order.offline_sale.phone if hasattr(order, "offline_sale") else "",
+                "phone": order.phone,
                 "address": order.address,
                 "postal_code": order.postal_code,
                 "city": order.city,
@@ -185,14 +185,13 @@ def erase(customer, by):
         )
     for order in orders:
         order.user = None
-        order.email = order.note = order.tracking_number = order.tracking_url = ""
+        order.email = order.phone = order.note = order.tracking_number = order.tracking_url = ""
         if not order.paid_at:  # Nothing was sold, so there is nothing to keep.
             order.full_name = order.address = order.postal_code = order.city = ""
         order.save()
         order.events.filter(kind=OrderEvent.Kind.NOTE).delete()
         order.events.filter(kind=OrderEvent.Kind.SHIPPED).update(data={})  # The tracking number.
         record(order, OrderEvent.Kind.ERASED, by)
-    OfflineSale.objects.filter(order__in=orders).update(phone="")
     ReturnRequest.objects.filter(order__in=orders).update(email="", comment="")
     for things in in_this_shop(customer).values():
         things.delete()

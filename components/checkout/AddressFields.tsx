@@ -31,6 +31,15 @@ const AddressFields = ({ shop, user, errors, pickup, onPickupChange, country, on
           required
           error={errors.email}
         />
+        <Field
+          label={t("checkout.phone")}
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          hint={t("checkout.phoneHint")}
+          maxLength={40}
+          error={errors.phone}
+        />
       </fieldset>
       {shop.offers_pickup && (
         <fieldset>

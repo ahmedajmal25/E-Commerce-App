@@ -223,6 +223,8 @@
     "noAccountNeeded": "You don’t need an account. If you have one, <link>sign in</link> to keep this order in it.",
     "contact": "Contact",
     "emailHint": "We’ll send your confirmation and updates here.",
+    "phone": "Phone",
+    "phoneHint": "Only used for questions about your order.",
     "fullName": "Full name",
     "how": "How would you like to get it?",
     "deliver": "Have it delivered",

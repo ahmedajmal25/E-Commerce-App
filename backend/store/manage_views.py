@@ -572,7 +572,10 @@ class OrdersView(OwnerView):
             orders = orders.filter(status=params["status"])
         if query := params.get("query"):
             orders = orders.filter(
-                Q(number__icontains=query) | Q(full_name__icontains=query) | Q(email__icontains=query)
+                Q(number__icontains=query)
+                | Q(full_name__icontains=query)
+                | Q(email__icontains=query)
+                | Q(phone__icontains=query)
             )
         orders = orders.select_related("discount_code", "offline_sale").prefetch_related("items__product")
         return self.page(orders, ManageOrderSerializer)

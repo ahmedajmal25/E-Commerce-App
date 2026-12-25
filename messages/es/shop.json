@@ -223,6 +223,8 @@
     "noAccountNeeded": "No necesita una cuenta. Si ya tiene una, <link>inicie sesión</link> para guardar en ella este pedido.",
     "contact": "Contacto",
     "emailHint": "Aquí le enviaremos la confirmación y las novedades del pedido.",
+    "phone": "Teléfono",
+    "phoneHint": "Solo para consultas sobre su pedido.",
     "fullName": "Nombre y apellidos",
     "how": "¿Cómo quiere recibirlo?",
     "deliver": "Recibirlo en casa",
