@@ -159,7 +159,9 @@ class OverviewView(OwnerView):
             days = 30
         today = timezone.now().date()
         start = today - timedelta(days=days - 1)
-        sales = self.shop.orders.exclude(status__in=["pending", "cancelled"])
+        sales = self.shop.orders.exclude(status__in=["pending", "cancelled"]).filter(
+            refunded_at=None
+        )
         recent = sales.filter(created_at__date__gte=start)
         before = sales.filter(
             created_at__date__gte=start - timedelta(days=days), created_at__date__lt=start

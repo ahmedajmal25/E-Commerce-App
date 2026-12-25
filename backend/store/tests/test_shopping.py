@@ -155,6 +155,25 @@ class ShoppingTests(StoreTestCase):
                 self.assertEqual(self.checkout(payment_method=method).status_code, 400)
         self.assertEqual(self.stock(), 5)
 
+    def test_a_price_change_is_never_silent(self):
+        self.add()
+        self.product.price = "12.00"
+        self.product.save()
+        old = self.checkout(expected_total="10.50")
+        self.assertEqual((old.status_code, self.stock()), (400, 5))
+        self.assertIn("12.60 USD", old.json()["detail"])
+        self.assertEqual(self.checkout(expected_total="12.60").status_code, 201)
+
+    def test_enormous_orders_are_refused(self):
+        self.product.price, self.product.stock = "99999999.99", 1000
+        self.product.save()
+        self.add(quantity=1000)
+        self.assertEqual(self.checkout().status_code, 400)
+
+    def test_checkout_is_rate_limited(self):
+        codes = [self.checkout().status_code for _ in range(11)]
+        self.assertEqual((codes[9], codes[10]), (400, 429))
+
     def test_order_again(self):
         self.sign_in()
         self.add(quantity=3)

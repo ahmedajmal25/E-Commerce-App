@@ -116,7 +116,14 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "account": "10/min", "password_reset": "5/hour", "lookup": "10/min", "typing": "60/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": "20/min",
+        "account": "10/min",
+        "password_reset": "5/hour",
+        "lookup": "10/min",
+        "checkout": "10/min",
+        "typing": "60/min",
+    },
     # Next.js sits in front of the API and adds the visitor's address.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "1")),
 }

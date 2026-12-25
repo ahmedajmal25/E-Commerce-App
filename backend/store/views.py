@@ -381,18 +381,24 @@ def remember_order(request, order):
 
 
 class CheckoutView(APIView):
+    throttle_classes = [ScopedRateThrottle]  # Every try sets stock aside.
+    throttle_scope = "checkout"
+
     def post(self, request):
         get_current_shop(request)
         user = request.user if request.user.is_authenticated else None
         data = {"email": user.email if user else "", **request.data}
         serializer = CheckoutSerializer(data=data)
         serializer.is_valid(raise_exception=True)
+        details = serializer.validated_data
+        expected_total = details.pop("expected_total", None)
         order, url = checkout.start_checkout(
             find_cart(request),
             user,
-            serializer.validated_data,
+            details,
             request.data.get("payment_method", Order.Payment.CARD),
             my_orders(request),
+            expected_total,
         )
         if user is None:
             remember_order(request, order)
@@ -500,6 +506,13 @@ def stripe_webhook(request):
             checkout.cancel_unpaid(order)
         elif order and thing.payment_status == "paid":
             checkout.mark_paid(order, thing.payment_intent)
+    elif event.type == "charge.refunded" and thing.refunded and thing.payment_intent:
+        # Refunded in Stripe's dashboard. The owner still decides what to do here.
+        Order.objects.filter(
+            stripe_payment_id=thing.payment_intent, stripe_account_id=account, refunded_at=None
+        ).update(refunded_at=timezone.now())
+    elif event.type == "account.application.deauthorized" and account:
+        billing.disconnect(account)
     elif event.type.startswith("customer.subscription.") and not account:
         billing.sync_subscription(thing)
     elif event.type == "account.updated":

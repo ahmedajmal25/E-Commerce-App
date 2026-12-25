@@ -118,10 +118,10 @@ class StripeCheckoutTests(CheckoutTestCase):
         self.add(quantity=quantity)
         return self.checkout().json()["number"]
 
-    def webhook(self, kind, number, payment_status="paid", secret=SECRET, account="acct_1"):
+    def webhook(self, kind, number, payment_status="paid", secret=SECRET, account="acct_1", **extra):
         session = {
             "id": "cs_1", "object": "checkout.session",
-            "client_reference_id": number, "payment_status": payment_status, "payment_intent": "pi_1",
+            "client_reference_id": number, "payment_status": payment_status, "payment_intent": "pi_1", **extra,
         }
         body = json.dumps(
             {"id": "evt_1", "object": "event", "type": kind, "account": account, "data": {"object": session}}
@@ -197,6 +197,36 @@ class StripeCheckoutTests(CheckoutTestCase):
         refunds.create.side_effect = None
         checkout.cancel(Order.objects.get())
         self.assertEqual(refunds.create.call_args.kwargs["params"], {"payment_intent": "pi_1"})
+        self.assertEqual((Order.objects.get().status, self.stock()), ("cancelled", 5))
+
+    def test_refund_made_in_stripes_dashboard(self):
+        number = self.start()
+        self.webhook("checkout.session.completed", number)
+        self.webhook("charge.refunded", number, refunded=True, account="acct_2")
+        self.webhook("charge.refunded", number, refunded=False)  # Only part of it.
+        self.assertIsNone(Order.objects.get().refunded_at)
+        self.webhook("charge.refunded", number, refunded=True)
+        checkout.cancel(Order.objects.get())
+        self.client_mock.v1.refunds.create.assert_not_called()
+        self.assertEqual((Order.objects.get().status, self.stock()), ("cancelled", 5))
+
+    def test_refund_stripe_already_made_but_did_not_tell_us_about(self):
+        self.webhook("checkout.session.completed", self.start())
+        self.client_mock.v1.refunds.create.side_effect = stripe.InvalidRequestError(
+            "Already refunded", None, code="charge_already_refunded"
+        )
+        checkout.cancel(Order.objects.get())
+        self.assertEqual(Order.objects.get().status, "cancelled")
+
+    def test_shop_disconnects_stripe(self):
+        number = self.start()
+        Order.objects.update(created_at=timezone.now() - timedelta(hours=1))
+        self.assertEqual(self.webhook("account.application.deauthorized", number), 200)
+        self.shop.refresh_from_db()
+        self.assertEqual((self.shop.stripe_account_id, self.shop.payment_methods), ("", []))
+        self.stripe.retrieve.side_effect = stripe.PermissionError("No access")
+        with self.assertLogs("store.checkout", "WARNING"):
+            call_command("run_jobs")
         self.assertEqual((Order.objects.get().status, self.stock()), ("cancelled", 5))
 
     def test_expired_payment_returns_stock_once(self):

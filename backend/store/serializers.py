@@ -75,9 +75,14 @@ class QuantitySerializer(serializers.Serializer):
 
 
 class CheckoutSerializer(serializers.ModelSerializer):
+    expected_total = serializers.DecimalField(max_digits=12, decimal_places=2, required=False)
+
     class Meta:
         model = Order
-        fields = ["email", "full_name", "address", "city", "postal_code", "country", "note"]
+        fields = [
+            "email", "full_name", "address", "city", "postal_code", "country", "note",
+            "expected_total",
+        ]  # fmt: skip
 
 
 class OrderItemSerializer(serializers.ModelSerializer):

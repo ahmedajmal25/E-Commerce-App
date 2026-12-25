@@ -5,6 +5,7 @@ import logging
 
 import stripe
 from django.conf import settings
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from .checkout import PaymentUnavailable, stripe_client
@@ -106,7 +107,8 @@ def connect(shop):
         account = call_stripe(
             lambda api: api.accounts.create(
                 params={"type": "standard", "email": shop.owner.email},
-                options={"idempotency_key": f"account-{shop.pk}"},
+                # Stops a double click from making two accounts; reconnecting later still can.
+                options={"idempotency_key": f"account-{shop.pk}-{timezone.now():%Y%m%d}"},
             )
         )
         shop.stripe_account_id = account.id
@@ -128,6 +130,13 @@ def refresh_account(shop):
     if shop.stripe_account_id and settings.STRIPE_SECRET_KEY:
         sync_account(call_stripe(lambda api: api.accounts.retrieve(shop.stripe_account_id)))
         shop.refresh_from_db()
+
+
+def disconnect(account_id):
+    """The owner removed our access in Stripe, so cards can't be taken any more."""
+    Shop.objects.filter(stripe_account_id=account_id).update(
+        stripe_account_id="", stripe_ready=False
+    )
 
 
 def sync_account(account):

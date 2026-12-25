@@ -80,7 +80,8 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 The webhook address is `/api/stripe/webhook`. It needs the events
 `checkout.session.completed`, `checkout.session.expired`,
 `customer.subscription.created`, `customer.subscription.updated`,
-`customer.subscription.deleted` and `account.updated`. In production, add two
+`customer.subscription.deleted`, `charge.refunded`, `account.updated` and
+`account.application.deauthorized`. In production, add two
 webhooks: one for your account and one for connected accounts. With the Stripe
 CLI you can forward them to your machine and get a webhook secret:
 

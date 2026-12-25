@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 # Stripe's minimum is 30 minutes; the extra minutes allow for clock differences.
 PAYMENT_WINDOW = timedelta(minutes=35)
 STRIPE_MINIMUM = Decimal("0.50")
+LARGEST_ORDER = Decimal("999999.99")  # Also Stripe's limit.
 
 Status, Payment = Order.Status, Order.Payment
 
@@ -44,8 +45,12 @@ def for_account(account_id, **options):
     return {**options, **({"stripe_account": account_id} if account_id else {})}
 
 
-def start_checkout(cart, user, details, method, previous_orders):
-    """Create the order and return (order, address to send the shopper to)."""
+def start_checkout(cart, user, details, method, previous_orders, expected_total=None):
+    """Create the order and return (order, address to send the shopper to).
+
+    `expected_total` is what the shopper saw. If a price has changed since, they
+    get to look again instead of paying something they didn't agree to.
+    """
     if cart is None:
         raise ValidationError({"detail": "Your cart is empty."})
     shop = cart.shop
@@ -57,7 +62,7 @@ def start_checkout(cart, user, details, method, previous_orders):
     for old in previous_orders.filter(shop=shop, status=Status.PENDING):
         refresh_payment(old, abandon=True)
 
-    order = create_order(cart, user, details, method)
+    order = create_order(cart, user, details, method, expected_total)
     order_page = f"{shop.url}/orders/{order.number}"
     if method == Payment.DELIVERY:
         return order, order_page
@@ -87,7 +92,7 @@ def start_checkout(cart, user, details, method, previous_orders):
 
 
 @transaction.atomic
-def create_order(cart, user, details, method):
+def create_order(cart, user, details, method, expected_total=None):
     cart = Cart.objects.select_for_update().get(pk=cart.pk)
     shop = cart.shop
     items = list(cart.items.all())
@@ -120,6 +125,15 @@ def create_order(cart, user, details, method):
         discount.save(update_fields=["used"])
 
     totals = calculate(shop, subtotal, discount)
+    if expected_total is not None and totals.total != expected_total:
+        raise ValidationError(
+            {
+                "detail": f"The total is now {totals.total} {shop.currency}. "
+                "Please check your order and try again."
+            }
+        )
+    if totals.total > LARGEST_ORDER:
+        raise ValidationError({"detail": "This order is too large to place online."})
     if method == Payment.CARD and 0 < totals.total < STRIPE_MINIMUM:
         raise ValidationError(
             {"detail": f"Card payments start at {STRIPE_MINIMUM} {shop.currency}."}
@@ -213,6 +227,12 @@ def refresh_payment(order, abandon=False):
             return
         if session.status == "open" and abandon:
             session = sessions.expire(order.stripe_session_id, options=options)
+    except stripe.PermissionError:
+        # The shop disconnected its Stripe account, so we can never find out.
+        logger.warning("%s: no access to its Stripe account any more", order.number)
+        if abandon:
+            cancel_unpaid(order)
+        return
     except stripe.StripeError as error:
         raise PaymentUnavailable from error
     if session.status == "expired":
@@ -244,7 +264,7 @@ def mark_paid(order, payment_id=""):
     if order.status == Status.CANCELLED:
         # Paid at the very last moment, after the stock went back. Take it again.
         logger.warning("Order %s was paid after being cancelled; check its stock.", order.number)
-        for item in order.items.all():
+        for item in order.items.order_by("product_id"):
             product = Product.objects.select_for_update().filter(pk=item.product_id).first()
             if product:
                 product.stock = max(0, product.stock - item.quantity)
@@ -257,7 +277,8 @@ def mark_paid(order, payment_id=""):
 
 
 def undo_reservation(order):
-    return_stock(order.items.all())
+    # In the same order as create_order, so the two can't block each other.
+    return_stock(order.items.order_by("product_id"))
     if order.discount_code_id:
         DiscountCode.objects.filter(pk=order.discount_code_id, used__gt=0).update(
             used=F("used") - 1
@@ -304,7 +325,7 @@ def cancel(order):
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status not in {Status.PAID, Status.CONFIRMED}:
         raise ValidationError({"detail": "Only orders that haven't shipped can be cancelled."})
-    if order.stripe_payment_id:
+    if order.stripe_payment_id and not order.refunded_at:
         try:
             stripe_client().v1.refunds.create(
                 params={"payment_intent": order.stripe_payment_id},
@@ -313,11 +334,12 @@ def cancel(order):
                 ),
             )
         except stripe.StripeError as error:
-            logger.exception("Could not refund %s", order.number)
-            raise PaymentUnavailable(
-                "Stripe couldn't refund this order, so it wasn't cancelled."
-            ) from error
-    if order.paid_at:
+            if error.code != "charge_already_refunded":
+                logger.exception("Could not refund %s", order.number)
+                raise PaymentUnavailable(
+                    "Stripe couldn't refund this order, so it wasn't cancelled."
+                ) from error
+    if order.paid_at and not order.refunded_at:
         order.refunded_at = timezone.now()
     order.status = Status.CANCELLED
     order.save(update_fields=["status", "refunded_at"])
