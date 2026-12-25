@@ -1,12 +1,15 @@
 "use client";
 
 import type { ManagedOrder } from "@/lib/manage-types";
-import { formatDate, money } from "@/lib/platform/format";
+import { useFormat } from "@/lib/platform/useFormat";
+import { useTranslations } from "next-intl";
 import { useShop } from "../ShopContext";
 
 /** Goes in the parcel. Only shows on paper, without prices in case it's a gift. */
 const PackingSlip = ({ order }: { order: ManagedOrder }) => {
   const { shop } = useShop();
+  const t = useTranslations("platform.orders");
+  const { money, date, country } = useFormat();
   const isUnpaid = order.payment_method === "delivery" && !order.paid_at && order.status !== "cancelled";
   return (
     <article className="print-only text-black" aria-hidden>
@@ -18,20 +21,24 @@ const PackingSlip = ({ order }: { order: ManagedOrder }) => {
         </div>
         <div className="text-right">
           <p className="font-bold">{order.number}</p>
-          <p>{formatDate(order.created_at)}</p>
+          <p>{date(order.created_at)}</p>
         </div>
       </header>
       <div className="mt-6">
-        <p className="font-bold">Send to</p>
+        <p className="font-bold">{order.pickup ? t("collects") : t("sendTo")}</p>
         <p className="text-xl leading-snug">
           {order.full_name}<br />
-          {order.address}<br />
-          {order.postal_code} {order.city}<br />
-          {order.country}
+          {!order.pickup && (
+            <>
+              {order.address}<br />
+              {order.postal_code} {order.city}<br />
+              {country(order.country)}
+            </>
+          )}
         </p>
       </div>
       <table className="table mt-8">
-        <thead><tr><th>Item</th><th className="num">Quantity</th></tr></thead>
+        <thead><tr><th>{t("item")}</th><th className="num">{t("quantity")}</th></tr></thead>
         <tbody>
           {order.items.map((item) => (
             <tr key={item.id}><td>{item.name}</td><td className="num text-xl font-bold">{item.quantity}</td></tr>
@@ -40,13 +47,13 @@ const PackingSlip = ({ order }: { order: ManagedOrder }) => {
       </table>
       {isUnpaid && (
         <p className="mt-6 border-2 border-black p-3 text-xl font-bold">
-          To pay on delivery: {money(order.total, order.currency)}
+          {t(order.pickup ? "collectOnPickup" : "collectOnDelivery", { amount: money(order.total, order.currency) })}
         </p>
       )}
-      {order.note && <p className="mt-6"><strong>Note:</strong> {order.note}</p>}
+      {order.note && <p className="mt-6"><strong>{t("note")}:</strong> {order.note}</p>}
       <footer className="mt-10 border-t border-black pt-3">
         {shop.returns_policy && <p className="whitespace-pre-line">{shop.returns_policy}</p>}
-        {shop.contact_email && <p className="mt-2">Questions? {shop.contact_email}</p>}
+        {shop.contact_email && <p className="mt-2">{t("questions", { email: shop.contact_email })}</p>}
       </footer>
     </article>
   );

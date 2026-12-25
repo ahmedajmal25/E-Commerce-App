@@ -1,7 +1,8 @@
 "use client";
 
 import type { ManagedOrder } from "@/lib/manage-types";
-import { formatDate, money } from "@/lib/platform/format";
+import { useFormat } from "@/lib/platform/useFormat";
+import { useTranslations } from "next-intl";
 import { download } from "@/lib/platform/request";
 import { useFilters } from "@/lib/platform/useFilters";
 import { useLoad } from "@/lib/platform/useLoad";
@@ -15,17 +16,14 @@ import Pager from "../ui/Pager";
 import SearchBox from "../ui/SearchBox";
 import { Empty, LoadFailed, LoadingRows } from "../ui/States";
 import { useToaster } from "../ui/Toaster";
-import { OrderBadge, paymentSummary } from "./status";
+import { OrderBadge, usePaymentSummary } from "./status";
 
-const STATUSES = [
-  { value: "", label: "All orders" },
-  { value: "to_ship", label: "To ship" },
-  { value: "shipped", label: "Shipped" },
-  { value: "delivered", label: "Delivered" },
-  { value: "cancelled", label: "Cancelled" },
-];
+const STATUSES = ["", "to_ship", "shipped", "delivered", "cancelled"] as const;
 
 const OrdersPage = () => {
+  const t = useTranslations("platform.orders");
+  const { money, date } = useFormat();
+  const paymentSummary = usePaymentSummary();
   const { query, status, page, setFilters } = useFilters();
   const { sayError } = useToaster();
   const params = new URLSearchParams({ query, status, page: String(page) });
@@ -34,20 +32,23 @@ const OrdersPage = () => {
 
   return (
     <>
-      <PageHeader title="Orders">
+      <PageHeader title={t("title")}>
+        <Button variant="secondary" onClick={() => download("manage/export/orders?status=to_ship").catch(sayError)}>
+          {t("labels")}
+        </Button>
         <Button variant="secondary" onClick={() => download("manage/export/orders").catch(sayError)}>
-          Download as CSV
+          {t("csv")}
         </Button>
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-3">
-        <SearchBox label="Search by number, name or email" value={query} onSearch={search} />
+        <SearchBox label={t("search")} value={query} onSearch={search} />
         <select
-          aria-label="Status"
+          aria-label={t("status")}
           className="control w-auto! max-sm:w-full!"
           value={status}
           onChange={(event) => setFilters({ status: event.target.value })}
         >
-          {STATUSES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          {STATUSES.map((value) => <option key={value} value={value}>{t(`filter.${value || "all"}`)}</option>)}
         </select>
       </div>
 
@@ -61,27 +62,27 @@ const OrdersPage = () => {
           ) : !data.count ? (
             query || status ? (
               <Empty
-                title="No orders match"
-                action={<Button variant="secondary" onClick={() => setFilters({ query: "", status: "" })}>Show all orders</Button>}
+                title={t("noMatch")}
+                action={<Button variant="secondary" onClick={() => setFilters({ query: "", status: "" })}>{t("showAll")}</Button>}
               >
-                Try a different search, or another status.
+                {t("noMatchText")}
               </Empty>
             ) : (
-              <Empty title="No orders yet">
-                When someone buys from you, the order shows up here and you get an email.
+              <Empty title={t("none")}>
+                {t("noneText")}
               </Empty>
             )
           ) : (
             <>
               <table className="table">
-                <caption className="sr-only">Orders, newest first</caption>
+                <caption className="sr-only">{t("caption")}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Order</th>
-                    <th scope="col" className="max-md:hidden">Date</th>
-                    <th scope="col" className="max-md:hidden">Payment</th>
-                    <th scope="col" className="max-sm:hidden">Status</th>
-                    <th scope="col" className="num">Total</th>
+                    <th scope="col">{t("order")}</th>
+                    <th scope="col" className="max-md:hidden">{t("date")}</th>
+                    <th scope="col" className="max-md:hidden">{t("payment")}</th>
+                    <th scope="col" className="max-sm:hidden">{t("status")}</th>
+                    <th scope="col" className="num">{t("total")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -93,10 +94,10 @@ const OrdersPage = () => {
                           {order.full_name}
                         </Link>
                         <span className="block text-[0.9375rem] text-(--muted-ink) [overflow-wrap:anywhere]">{order.number}</span>
-                        <span className="block text-[0.9375rem] text-(--muted-ink) md:hidden">{formatDate(order.created_at)}</span>
+                        <span className="block text-[0.9375rem] text-(--muted-ink) md:hidden">{date(order.created_at)}</span>
                         <span className="mt-1.5 block sm:hidden"><OrderBadge order={order} /></span>
                       </td>
-                      <td className="whitespace-nowrap max-md:hidden">{formatDate(order.created_at)}</td>
+                      <td className="whitespace-nowrap max-md:hidden">{date(order.created_at)}</td>
                       <td className="max-md:hidden">{paymentSummary(order)}</td>
                       <td className="max-sm:hidden"><OrderBadge order={order} /></td>
                       <td className="num">{money(order.total, order.currency)}</td>
