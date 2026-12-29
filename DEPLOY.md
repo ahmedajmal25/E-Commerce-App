@@ -87,8 +87,9 @@ week, so more than 50 new shops in a week would have to wait
 ## A free live demo
 
 For showing the project to people, not for real customers. Vercel runs both the web
-app and the API, and Supabase keeps the database. **It was tested on a Mac with the
-same settings and Postgres, but has not been put online yet.**
+app and the API, and Supabase keeps the database. **It has been
+online since 29 December 2026:** [main site](https://shopmind-demo.vercel.app),
+[demo shop](https://linden-market-demo.vercel.app).
 
 Vercel's free Hobby plan is for
 [personal, non-commercial use](https://vercel.com/docs/limits/fair-use-guidelines).
@@ -211,6 +212,6 @@ admins, a backup, restoring it onto an empty server, and recovering after crashe
 Certificates were tried with a pretend domain and Caddy standing in for Let's
 Encrypt: every shop got one, and an address without a shop did not.
 
-Not tried yet: a real server and domain, Let's Encrypt itself, an Intel or AMD
+Not tried yet: this set-up on a real server and domain, Let's Encrypt itself, an Intel or AMD
 processor, many visitors at once, real email from this set-up and real Stripe
 payments.
