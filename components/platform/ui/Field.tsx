@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react";
 
 interface Shared {
   label: ReactNode;
@@ -54,6 +54,24 @@ function describe(id: string, { hint, error }: Shared) {
   };
 }
 
+/**
+ * People and password managers can fill in a field before the page's scripts have
+ * loaded. React doesn't hear about that and would empty it again, so pass it on.
+ */
+function useEarlyInput<T extends HTMLInputElement | HTMLTextAreaElement>(
+  value: string,
+  onChange: (value: string) => void
+) {
+  const field = useRef<T>(null);
+  useEffect(() => {
+    const typed = field.current?.value;
+    if (typed && typed !== value) onChange(typed);
+    // Once, on opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return field;
+}
+
 interface TextProps
   extends Shared,
     Omit<ComponentProps<"input">, "onChange" | "value" | "prefix" | "className"> {
@@ -67,8 +85,10 @@ interface TextProps
 export const TextField = (props: TextProps) => {
   const { label, hint, error, optional, className, onChange, prefix, suffix, ...input } = props;
   const id = useId();
+  const field = useEarlyInput<HTMLInputElement>(props.value, onChange);
   const control = (
     <input
+      ref={field}
       type="text"
       {...input}
       {...describe(id, props)}
@@ -110,9 +130,11 @@ interface AreaProps
 export const TextArea = (props: AreaProps) => {
   const { label, hint, error, optional, className, onChange, ...area } = props;
   const id = useId();
+  const field = useEarlyInput<HTMLTextAreaElement>(props.value, onChange);
   return (
     <Frame {...{ label, hint, error, optional, className, id }}>
       <textarea
+        ref={field}
         {...area}
         {...describe(id, props)}
         onChange={(event) => onChange(event.target.value)}
