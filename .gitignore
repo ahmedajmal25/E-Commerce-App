@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/backend/e2e.sqlite3
 
 # next.js
 /.next/

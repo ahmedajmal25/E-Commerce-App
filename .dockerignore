@@ -6,3 +6,5 @@ backend
 deploy
 backups
 .env*
+e2e
+playwright.config.ts
