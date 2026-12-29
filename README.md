@@ -8,6 +8,12 @@ Next.js serves the pages; Django runs the API.
 - Every shop has its own subdomain, such as `demo.example.com`.
 - One customer account works in every shop. Carts and orders stay separate.
 
+![An uploaded spreadsheet shown as a shop, before signing up](docs/screenshots/list-to-shop.jpg)
+
+| What shoppers see | What the owner sees |
+| --- | --- |
+| ![Product page of a shop with photos, filters and prices](docs/screenshots/products.jpg) | ![Orders to ship in the owner's dashboard](docs/screenshots/orders.jpg) |
+
 ## Run it locally
 
 You need Node.js 20+ and Python 3.12+.
@@ -136,6 +142,18 @@ cd backend && .venv/bin/python manage.py test
 npm run lint && npm run check:messages && npm run build
 ```
 
+Browser tests, with Playwright, on a desktop and a phone screen:
+
+```bash
+npx playwright install chromium   # first time only
+npm run test:e2e
+```
+
+They upload a product list and publish the shop, buy a product, and log in and out.
+They start their own copy of the site, with an empty database and without emails or
+Stripe, so your own shops stay as they are. The API has to be set up first (see
+above). All of this also runs on GitHub for every push.
+
 ## Platform admin and help
 
 `/admin` on the main address is for whoever runs the platform: shops, plans,
@@ -158,6 +176,7 @@ See [DEPLOY.md](DEPLOY.md).
 | `lib/api.ts` | Catalogue reads made on the Next.js server |
 | `backend/operations/` | Platform admin, help, reports, health and logs |
 | `deploy/`, `compose.yaml`, `scripts/` | Running it on a server, and backups |
+| `e2e/` | Browser tests |
 | `lib/client.ts` | Calls made from the browser |
 | `backend/accounts/` | Users, who sign in by email |
 | `backend/store/pricing.py` | Discounts, shipping and tax |
