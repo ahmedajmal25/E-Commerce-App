@@ -5,7 +5,7 @@ test.use({ baseURL: DEMO_SHOP });
 
 test("a shopper buys a product without an account", async ({ page }) => {
   await page.goto("/products");
-  const name = "Insulated Water Bottle";
+  const name = "Colouring Pencils, pack of 12";
   await page.getByRole("main").getByRole("link", { name }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 

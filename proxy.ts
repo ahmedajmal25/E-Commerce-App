@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ROOT_DOMAIN } from "./lib/root-domain";
 
 /**
  * Every shop lives on its own subdomain; the main domain is the platform.
@@ -9,7 +10,6 @@ import { NextResponse, type NextRequest } from "next/server";
  * Django and lib/api.ts read X-Shop to know which shop is meant. It is always
  * set here, so a visitor can't choose it.
  */
-const ROOT_DOMAIN = process.env.ROOT_DOMAIN ?? "localhost";
 // Shops with an address of their own: "slug=shop.example.com,other=other.example.com".
 const SHOP_HOSTS = new Map(
   (process.env.SHOP_HOSTS ?? "")

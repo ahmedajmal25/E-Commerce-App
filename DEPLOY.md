@@ -109,6 +109,7 @@ A real shop needs a paid plan or a server of your own (above).
 | `FRONTEND_URL` | API | `https://MY-DEMO.vercel.app` |
 | `SHOP_HOSTS` | both | `linden-market=MY-SHOP.vercel.app` |
 | `ROOT_DOMAIN` | web | `MY-DEMO.vercel.app` |
+| `DEMO` | web | `true` shows a notice on the main site |
 | `API_URL` | web | `https://MY-API.vercel.app` |
 
 Every deployment of the API brings the database up to date and makes the shop

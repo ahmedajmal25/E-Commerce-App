@@ -1,18 +1,18 @@
 sku,name,category,price,stock,description,image_url,featured,compare_at_price,group,option
-EL-001,Gaming Controller,Electronics,59.99,25,"A comfortable controller with responsive triggers and textured grips.",/gaming_pad.jpg,yes,,,
-EL-002,Noise-Cancelling Headphones,Electronics,129.00,12,"Over-ear headphones that quiet the room, with 30 hours of playback.",,yes,149.00,,
-EL-003,Smart Watch,Electronics,199.00,8,"Tracks workouts, sleep and heart rate, and shows your notifications.",,yes,,,
-EL-004,Portable Speaker,Electronics,45.50,30,"A splash-proof speaker that fits in a backpack.",,no,,,
-CL-001-1,Organic Cotton T-Shirt,Clothing,24.00,14,"A soft everyday T-shirt in a relaxed fit.",,yes,,t-shirt,Small
-CL-001-2,Organic Cotton T-Shirt,Clothing,24.00,25,"A soft everyday T-shirt in a relaxed fit.",,yes,,t-shirt,Medium
-CL-001-3,Organic Cotton T-Shirt,Clothing,24.00,21,"A soft everyday T-shirt in a relaxed fit.",,yes,,t-shirt,Large
-CL-001-4,Organic Cotton T-Shirt,Clothing,24.00,0,"A soft everyday T-shirt in a relaxed fit.",,yes,,t-shirt,Extra large
-CL-002,Classic Denim Jacket,Clothing,79.90,15,"A mid-weight denim jacket that suits most seasons.",,no,,,
-CL-003,Merino Wool Beanie,Clothing,29.50,3,"Warm, light and itch-free.",,no,,,
-HO-001,Ceramic Pour-Over Set,Home,38.00,20,"A coffee dripper and matching server for slow mornings.",,yes,,,
-HO-002,Linen Cushion Cover,Home,15.95,40,"Washed linen, 50 x 50 cm.",,no,19.95,,
-HO-003,Desk Lamp,Home,54.00,0,"Dimmable warm light with an adjustable arm.",,no,,,
-BO-001,The Weeknight Cookbook,Books,27.50,18,"Eighty simple dinners that take about half an hour.",,yes,,,
-BO-002,A Field Guide to Night Skies,Books,22.00,10,"Learn to spot constellations with the naked eye.",,no,,,
-SP-001,Yoga Mat,Sports,35.00,22,"A 5 mm non-slip mat with a carry strap.",,yes,,,
-SP-002,Insulated Water Bottle,Sports,28.00,50,"Keeps drinks cold for 24 hours or hot for 12.",,yes,,,
+EL-001,Gaming Controller,Electronics,59.99,25,A comfortable controller with responsive triggers and textured grips.,/gaming_pad.jpg,yes,,,
+EL-002,Headphones,Electronics,129.00,12,Over-ear headphones with 30 hours of battery life.,https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Bluedio_Turbine_headset.JPG/960px-Bluedio_Turbine_headset.JPG,yes,149.00,,
+EL-003,Loudspeaker,Electronics,89.00,19,"Clear, full sound for a living room.",https://upload.wikimedia.org/wikipedia/commons/6/61/Glosnik-w-obudowie.jpg,no,,,
+CL-001-1,Tie-Dye T-Shirt,Clothing,24.00,14,"Organic cotton, dyed by hand, so no two are the same.",https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/02123jfClothes_shirts_pants_in_Philippinesfvf_05.jpg/960px-02123jfClothes_shirts_pants_in_Philippinesfvf_05.jpg,yes,,t-shirt,Small
+CL-001-2,Tie-Dye T-Shirt,Clothing,24.00,25,"Organic cotton, dyed by hand, so no two are the same.",https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/02123jfClothes_shirts_pants_in_Philippinesfvf_05.jpg/960px-02123jfClothes_shirts_pants_in_Philippinesfvf_05.jpg,yes,,t-shirt,Medium
+CL-001-3,Tie-Dye T-Shirt,Clothing,24.00,21,"Organic cotton, dyed by hand, so no two are the same.",https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/02123jfClothes_shirts_pants_in_Philippinesfvf_05.jpg/960px-02123jfClothes_shirts_pants_in_Philippinesfvf_05.jpg,yes,,t-shirt,Large
+CL-001-4,Tie-Dye T-Shirt,Clothing,24.00,0,"Organic cotton, dyed by hand, so no two are the same.",https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/02123jfClothes_shirts_pants_in_Philippinesfvf_05.jpg/960px-02123jfClothes_shirts_pants_in_Philippinesfvf_05.jpg,yes,,t-shirt,Extra large
+CL-002,Denim Jacket,Clothing,79.90,15,Sturdy denim that softens with wear.,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Jean_jacket.jpg/960px-Jean_jacket.jpg,no,,,
+CL-003,Knitted Scarf,Clothing,24.90,3,"Soft wool blend, 180 cm long.",https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/2016-366-334_Always_Count_on_Mom%27s_Scarf_%2830960879140%29.jpg/960px-2016-366-334_Always_Count_on_Mom%27s_Scarf_%2830960879140%29.jpg,no,,,
+CL-004,Wristwatch,Clothing,119.00,6,Quartz movement and a leather strap.,https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/1961_Enicar_Ultrasonic_gold-plated_%22Cioccolatone%22_design.jpg/960px-1961_Enicar_Ultrasonic_gold-plated_%22Cioccolatone%22_design.jpg,yes,,,
+HO-001,Painted Teapot,Home,29.00,20,Porcelain with a colourful pattern. Makes four cups.,https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Teapot_2010_G1.jpg/960px-Teapot_2010_G1.jpg,yes,,,
+HO-002,"Cushion, 45 x 45 cm",Home,15.95,40,"Cotton cover with a zip, washable at 30 degrees.",https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Kapok_Kissen.JPG/960px-Kapok_Kissen.JPG,no,19.95,,
+HO-003,Desk Lamp,Home,54.00,0,Adjustable arm. Takes a standard E27 bulb.,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Jaren_80_%E2%80%93_2009-046-294_%289624486954%29.jpg/960px-Jaren_80_%E2%80%93_2009-046-294_%289624486954%29.jpg,no,,,
+ST-001,"Notebooks, set of 3",Stationery,14.90,50,"Plain covers, 48 dotted pages each.",https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Baron_Fig_2017-01-12_%28Unsplash%29.jpg/960px-Baron_Fig_2017-01-12_%28Unsplash%29.jpg,yes,,,
+ST-002,"Colouring Pencils, pack of 12",Stationery,5.90,42,Bright colours that blend well.,https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Colored-Pencils.jpg/960px-Colored-Pencils.jpg,no,,,
+SP-001,"Football, size 5",Sports,22.90,22,Hand-stitched for training and matches.,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/C030516_%2826538812130%29.jpg/960px-C030516_%2826538812130%29.jpg,yes,,,
+SP-002,Two-Person Tent,Sports,119.00,4,"Waterproof, 2.4 kg, and up in five minutes.",https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Backpacker%27s_tent_2.jpg/960px-Backpacker%27s_tent_2.jpg,yes,,,

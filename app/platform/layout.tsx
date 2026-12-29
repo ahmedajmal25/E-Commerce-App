@@ -12,10 +12,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function PlatformLayout({ children }: { children: React.ReactNode }) {
+export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
+  const [{ name }, t] = await Promise.all([getPlatform(), getTranslations("platform.meta")]);
   // Dialogs are placed inside #platform to pick up its colors.
   return (
     <div id="platform" className="platform">
+      {process.env.DEMO === "true" && (
+        <p className="bg-[#d5f5e5] px-4 py-2 text-center text-[0.9375rem] font-medium">{t("demo", { name })}</p>
+      )}
       {children}
     </div>
   );

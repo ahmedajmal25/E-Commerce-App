@@ -834,6 +834,7 @@
   },
   "meta": {
     "title": "{name}: Ihre Produktliste ist Ihr Shop",
-    "description": "Laden Sie Ihre vorhandene Produktliste hoch und erhalten Sie einen Onlineshop. {days} Tage kostenlos, ohne Karte."
+    "description": "Laden Sie Ihre vorhandene Produktliste hoch und erhalten Sie einen Onlineshop. {days} Tage kostenlos, ohne Karte.",
+    "demo": "Demo: {name} ist ein Portfolio-Projekt, kein echtes Unternehmen. Es wird nichts verkauft und es werden keine E-Mails verschickt. Bitte geben Sie keine echten Daten ein."
   }
 }

@@ -834,6 +834,7 @@
   },
   "meta": {
     "title": "{name} : votre liste de produits, c'est votre boutique",
-    "description": "Importez votre liste de produits et obtenez une boutique en ligne. Gratuit {days} jours, sans carte."
+    "description": "Importez votre liste de produits et obtenez une boutique en ligne. Gratuit {days} jours, sans carte.",
+    "demo": "Démo : {name} est un projet de portfolio, pas une vraie entreprise. Rien n’est vendu et aucun e-mail n’est envoyé. N’indiquez pas de vraies données."
   }
 }

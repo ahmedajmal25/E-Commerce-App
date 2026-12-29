@@ -8,6 +8,7 @@ import ShopTheme from "@/components/store/ShopTheme";
 import StoreProvider from "@/components/store/StoreProvider";
 import ThemeTrial from "@/components/store/ThemeTrial";
 import { getCategories, getShop, getTriedTheme } from "@/lib/api";
+import { ROOT_DOMAIN } from "@/lib/root-domain";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
@@ -37,9 +38,9 @@ export default async function ShopLayout({ children }: Readonly<{ children: Reac
     return <ClosedShopFrame closed={shop} shop={shop.service}>{children}</ClosedShopFrame>;
   }
 
-  const host = (await headers()).get("host") ?? "";
+  const port = (await headers()).get("host")?.match(/:\d+$/)?.[0] ?? "";
   // The report form is on the main address, which the shop can't change.
-  const reportUrl = `//${host.slice(shop.slug.length + 1)}/report?shop=${shop.slug}`;
+  const reportUrl = `//${ROOT_DOMAIN}${port}/report?shop=${shop.slug}`;
 
   const [categories, triedTheme, t] = await Promise.all([
     getCategories(),

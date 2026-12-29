@@ -23,7 +23,8 @@ export function useList() {
   const queue = useRef(Promise.resolve());
 
   useEffect(() => {
-    request<ListDraft>("list")
+    // First in the queue, so that its answer can't replace a list chosen meanwhile.
+    queue.current = request<ListDraft>("list")
       .then(setDraft)
       .catch((error) => {
         setDraft(null);
