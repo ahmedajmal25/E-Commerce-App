@@ -9,8 +9,8 @@ No prices are given, because none have been checked.
 
 | What | Needed? | Free alternative |
 | --- | --- | --- |
-| A domain name | Yes | None for a real shop address |
-| A server with a public address (2 GB memory or more) | Yes | Your own computer, for trying it out only |
+| A domain name | Yes | For a demo only: a DuckDNS name, see "A free live demo" |
+| A server with a public address (2 GB memory or more) | Yes | For a demo only: see "A free live demo" |
 | Sending email | Yes, for real customers | `EMAIL_HOST=console` prints emails instead; some providers have a free allowance |
 | Stripe fees on card payments | Only with card payments | Pay on delivery needs no Stripe |
 | A lawyer to check the legal texts | Strongly advised | None |
@@ -83,6 +83,39 @@ Caddy gets a certificate the first time someone opens a shop's address, and only
 for shops that exist. Let's Encrypt allows 50 new certificates per domain per
 week, so more than 50 new shops in a week would have to wait
 ([rate limits](https://letsencrypt.org/docs/rate-limits/)).
+
+## A free live demo
+
+For showing the project to people, not for real customers. **These steps have not
+been tried yet.** You need two free accounts:
+
+- **[Oracle Cloud](https://www.oracle.com/cloud/free/)** for the server. Its
+  [Always Free allowance](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
+  includes an Arm server with up to 2 processors and 12 GB of memory. Read on the
+  sign-up page whether it wants a payment card, and don't upgrade the account.
+- **[DuckDNS](https://www.duckdns.org)** for the address. Every name under yours, such as
+  `linden-market.YOURNAME.duckdns.org`, leads to the same server, so each shop gets
+  its own address.
+
+1. At Oracle, make a server with Ubuntu and the shape `VM.Standard.A1.Flex`, and give
+   it a public address. Open ports 80 and 443 in its network's security list **and**
+   in the firewall of the server itself.
+2. At DuckDNS, choose a name and enter the server's address.
+3. Install Docker, then follow steps 3 to 7 of "Put it on a server" with
+   `DOMAIN=YOURNAME.duckdns.org` and `EMAIL_HOST=console`.
+4. Open the site, upload a product list and make a shop, as an owner would. The link
+   that confirms your email is in `docker compose logs api`.
+5. In the shop's settings, turn on pay on delivery, and set the announcement to
+   something like "Demo shop: nothing is delivered. Please don't enter real details."
+
+Good to know:
+
+- Other visitors can sign up, but can't open a shop: only you can read the link that
+  confirms their email.
+- Oracle may take back a server that is idle: for 7 days, less than 20% of its
+  processor, network **and** memory in use. A server with less memory reaches 20%
+  sooner; the whole set-up used about 0.5 GB when tested. Keep a backup elsewhere.
+- The site is public, so "Before you open to the public" still applies.
 
 ## Card payments
 
