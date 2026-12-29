@@ -1,6 +1,7 @@
 """Settings come from environment variables; backend/.env is read in development."""
 
 import os
+import re
 from pathlib import Path
 
 import dj_database_url
@@ -38,10 +39,17 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 PLATFORM_NAME = "ShopMind"
-# Each shop lives on its own subdomain of FRONTEND_URL.
+# Vercel sets this one. Nothing written to disk there stays (see DEPLOY.md).
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+if ON_VERCEL:
+    ALLOWED_HOSTS += env_list("VERCEL_PROJECT_PRODUCTION_URL") + env_list("VERCEL_URL")
+# Each shop lives on its own subdomain of FRONTEND_URL, except those named here:
+# SHOP_HOSTS=slug=shop.example.com,other=other.example.com. proxy.ts reads it too.
+SHOP_HOSTS = dict(pair.split("=", 1) for pair in env_list("SHOP_HOSTS"))
 CSRF_TRUSTED_ORIGINS = [
     FRONTEND_URL,
     FRONTEND_URL.replace("://", "://*.", 1),
+    *(f"{FRONTEND_URL.split('://')[0]}://{host}" for host in SHOP_HOSTS.values()),
     *env_list("CSRF_TRUSTED_ORIGINS"),
 ]
 
@@ -87,9 +95,16 @@ TEMPLATES = [
     }
 ]
 
+# Supabase calls it POSTGRES_URL, and adds a "supa" setting that Postgres refuses.
+DATABASE_URL = os.environ.get("DATABASE_URL") or re.sub(
+    r"&supa=[^&]*|supa=[^&]*&?", "", os.environ.get("POSTGRES_URL", "")
+)
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=60
+    "default": dj_database_url.parse(
+        DATABASE_URL or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        # There, a pooler shares the connections out anew for every transaction.
+        conn_max_age=0 if ON_VERCEL else 60,
+        disable_server_side_cursors=ON_VERCEL,
     )
 }
 if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
@@ -118,7 +133,7 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path("/tmp/media") if ON_VERCEL else BASE_DIR / "media"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["store.authentication.SessionAuthentication"],

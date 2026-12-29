@@ -9,7 +9,7 @@ No prices are given, because none have been checked.
 
 | What | Needed? | Free alternative |
 | --- | --- | --- |
-| A domain name | Yes | For a demo only: a DuckDNS name, see "A free live demo" |
+| A domain name | Yes | For a demo only: see "A free live demo" |
 | A server with a public address (2 GB memory or more) | Yes | For a demo only: see "A free live demo" |
 | Sending email | Yes, for real customers | `EMAIL_HOST=console` prints emails instead; some providers have a free allowance |
 | Stripe fees on card payments | Only with card payments | Pay on delivery needs no Stripe |
@@ -86,36 +86,43 @@ week, so more than 50 new shops in a week would have to wait
 
 ## A free live demo
 
-For showing the project to people, not for real customers. **These steps have not
-been tried yet.** You need two free accounts:
+For showing the project to people, not for real customers. Vercel runs both the web
+app and the API, and Supabase keeps the database. **It was tested on a Mac with the
+same settings and Postgres, but has not been put online yet.**
 
-- **[Oracle Cloud](https://www.oracle.com/cloud/free/)** for the server. Its
-  [Always Free allowance](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
-  includes an Arm server with up to 2 processors and 12 GB of memory. Read on the
-  sign-up page whether it wants a payment card, and don't upgrade the account.
-- **[DuckDNS](https://www.duckdns.org)** for the address. Every name under yours, such as
-  `linden-market.YOURNAME.duckdns.org`, leads to the same server, so each shop gets
-  its own address.
+Vercel's free Hobby plan is for
+[personal, non-commercial use](https://vercel.com/docs/limits/fair-use-guidelines).
+A real shop needs a paid plan or a server of your own (above).
 
-1. At Oracle, make a server with Ubuntu and the shape `VM.Standard.A1.Flex`, and give
-   it a public address. Open ports 80 and 443 in its network's security list **and**
-   in the firewall of the server itself.
-2. At DuckDNS, choose a name and enter the server's address.
-3. Install Docker, then follow steps 3 to 7 of "Put it on a server" with
-   `DOMAIN=YOURNAME.duckdns.org` and `EMAIL_HOST=console`.
-4. Open the site, upload a product list and make a shop, as an owner would. The link
-   that confirms your email is in `docker compose logs api`.
-5. In the shop's settings, turn on pay on delivery, and set the announcement to
-   something like "Demo shop: nothing is delivered. Please don't enter real details."
+1. In Vercel, make two projects from this repository: one for the API with
+   `backend` as its root directory, and one for the web app with the top folder.
+2. Add a free Supabase database to the **API** project, in Frankfurt. It sets
+   `POSTGRES_URL` and `POSTGRES_URL_NON_POOLING`.
+3. Give the web project a second address for the demo shop.
+4. Set these for production, then deploy the API first:
 
-Good to know:
+| Setting | Project | Example |
+|---|---|---|
+| `SECRET_KEY` | API | the output of `openssl rand -hex 32` |
+| `EMAIL_HOST` | API | `console` |
+| `FRONTEND_URL` | API | `https://MY-DEMO.vercel.app` |
+| `SHOP_HOSTS` | both | `linden-market=MY-SHOP.vercel.app` |
+| `ROOT_DOMAIN` | web | `MY-DEMO.vercel.app` |
+| `API_URL` | web | `https://MY-API.vercel.app` |
 
-- Other visitors can sign up, but can't open a shop: only you can read the link that
-  confirms their email.
-- Oracle may take back a server that is idle: for 7 days, less than 20% of its
-  processor, network **and** memory in use. A server with less memory reaches 20%
-  sooner; the whole set-up used about 0.5 GB when tested. Keep a backup elsewhere.
-- The site is public, so "Before you open to the public" still applies.
+Every deployment of the API brings the database up to date and makes the shop
+"Linden Market" with photos, if it isn't there (`manage.py seed_demo`).
+
+What this demo can't do:
+
+- **Only the shops named in `SHOP_HOSTS` have an address.** The others would need a
+  domain of your own.
+- Uploaded photos and logos disappear. Photos given as web addresses stay.
+- Emails are only printed in the logs, so visitors can sign up but not open a shop.
+- The background jobs don't run.
+- Supabase [pauses a free database](https://supabase.com/docs/guides/platform/free-project-pausing)
+  after a week with little use. `backend/vercel.json` opens it three times a day,
+  which should prevent that but is no guarantee.
 
 ## Card payments
 

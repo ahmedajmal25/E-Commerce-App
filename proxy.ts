@@ -10,6 +10,13 @@ import { NextResponse, type NextRequest } from "next/server";
  * set here, so a visitor can't choose it.
  */
 const ROOT_DOMAIN = process.env.ROOT_DOMAIN ?? "localhost";
+// Shops with an address of their own: "slug=shop.example.com,other=other.example.com".
+const SHOP_HOSTS = new Map(
+  (process.env.SHOP_HOSTS ?? "")
+    .split(",")
+    .filter(Boolean)
+    .map((pair) => pair.trim().split("=").reverse() as [string, string])
+);
 const LANGUAGE_COOKIE = "language";
 const PREVIEW_COOKIE = "shop_preview";
 const THEMES = ["catalogue", "shelf", "showcase"];
@@ -18,7 +25,7 @@ export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const hostname = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
   const isShop = hostname.endsWith(`.${ROOT_DOMAIN}`) && hostname !== `www.${ROOT_DOMAIN}`;
-  const shop = isShop ? hostname.slice(0, -ROOT_DOMAIN.length - 1) : "";
+  const shop = SHOP_HOSTS.get(hostname) ?? (isShop ? hostname.slice(0, -ROOT_DOMAIN.length - 1) : "");
 
   // An owner's preview link: remember it, then drop it from the address.
   const preview = searchParams.get("preview");

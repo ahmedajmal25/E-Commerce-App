@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "buildCommand": "DATABASE_URL=\"${POSTGRES_URL_NON_POOLING%%&supa=*}\" sh -c 'python manage.py migrate --noinput && python manage.py createcachetable && python manage.py seed_demo'",
+  "crons": [
+    { "path": "/api/health", "schedule": "0 4 * * *" },
+    { "path": "/api/health", "schedule": "0 12 * * *" },
+    { "path": "/api/health", "schedule": "0 20 * * *" }
+  ]
+}

@@ -167,7 +167,8 @@ class Shop(models.Model):
     @property
     def url(self):
         root = urlsplit(settings.FRONTEND_URL)
-        return f"{root.scheme}://{self.slug}.{root.netloc}"
+        host = settings.SHOP_HOSTS.get(self.slug) or f"{self.slug}.{root.netloc}"
+        return f"{root.scheme}://{host}"
 
     @property
     def ships_to(self):
