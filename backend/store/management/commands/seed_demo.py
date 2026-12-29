@@ -14,8 +14,10 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         self.close_data_api()
-        if Shop.objects.filter(slug="linden-market").exists():
-            self.stdout.write("The demo shop already exists, so nothing was changed.")
+        shop = Shop.objects.filter(slug="linden-market").first()
+        if shop:
+            changed = self.update_photos(shop)
+            self.stdout.write(f"The demo shop already exists. Photos changed: {changed}.")
             return
         with transaction.atomic():
             shop = Shop.objects.create(
@@ -38,6 +40,13 @@ class Command(BaseCommand):
             products = ProductList.read(DEMO_CSV.read_bytes())
             created, *_ = save_products(shop, products.check(shop))
         self.stdout.write(self.style.SUCCESS(f"Created {shop} with {created} products."))
+
+    def update_photos(self, shop):
+        changed = 0
+        for row in ProductList.read(DEMO_CSV.read_bytes()).check(shop):
+            sku, photo = row.values["sku"], row.values["image_url"]
+            changed += shop.products.filter(sku=sku).exclude(image_url=photo).update(image_url=photo)
+        return changed
 
     def close_data_api(self):
         """Supabase also offers the tables on a web address of its own. We don't use it."""
