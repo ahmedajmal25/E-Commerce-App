@@ -94,6 +94,11 @@ class OpeningTests(PlatformTestCase):
                 self.assertEqual(self.post("shop", {"name": "X", "slug": slug}).status_code, 400)
         self.assertTrue(self.get("shop/address?slug=bean-bar").json()["available"])
 
+    @override_settings(FRONTEND_URL="https://example.com", SHOP_HOSTS={"corner": "corner.example.org"})
+    def test_a_shop_can_have_an_address_of_its_own(self):
+        self.assertEqual(Shop(slug="corner").url, "https://corner.example.org")
+        self.assertEqual(Shop(slug="other").url, "https://other.example.com")
+
     def test_plan_cannot_be_given_to_yourself(self):
         data = {"name": "X", "slug": "xyz", "plan": "complimentary", "stripe_ready": True, "is_published": True}
         shop = self.post("shop", data).json()

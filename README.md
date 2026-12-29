@@ -1,5 +1,7 @@
 # ShopMind
 
+**Live demo:** [the main site](https://shopmind-demo.vercel.app), where you can try a product list, and [a demo shop](https://linden-market-demo.vercel.app), where you can place a pretend order.
+
 Open an online shop in a few minutes: upload the product list you
 already have, pick a name, and publish. Owners pay a monthly subscription after a free trial.
 Next.js serves the pages; Django runs the API.
