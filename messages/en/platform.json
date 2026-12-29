@@ -834,6 +834,7 @@
   },
   "meta": {
     "title": "{name}: your product list is your shop",
-    "description": "Upload the product list you already have and get a working online shop. Free for {days} days, no card needed."
+    "description": "Upload the product list you already have and get a working online shop. Free for {days} days, no card needed.",
+    "demo": "Demo: {name} is a portfolio project, not a real business. Nothing is sold and no emails are sent. Please don’t enter real details."
   }
 }

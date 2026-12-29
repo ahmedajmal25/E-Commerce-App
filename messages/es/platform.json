@@ -834,6 +834,7 @@
   },
   "meta": {
     "title": "{name}: su lista de productos es su tienda",
-    "description": "Suba la lista de productos que ya tiene y obtenga una tienda en línea. Gratis {days} días, sin tarjeta."
+    "description": "Suba la lista de productos que ya tiene y obtenga una tienda en línea. Gratis {days} días, sin tarjeta.",
+    "demo": "Demo: {name} es un proyecto de portafolio, no una empresa real. No se vende nada ni se envían correos. No introduzcas datos reales."
   }
 }

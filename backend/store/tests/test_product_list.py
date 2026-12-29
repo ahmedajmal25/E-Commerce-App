@@ -172,6 +172,7 @@ class SavingTests(StoreTestCase):
         rows = check(SAMPLE_CSV.read_bytes())
         self.assertEqual([r.errors for r in rows if r.errors], [])
         self.assertEqual(sum(r.values.get("group") == "t-shirt" for r in rows), 4)
+        self.assertTrue(all(r.values.get("image_url") for r in rows))
 
     def test_adds_updates_and_reuses_categories(self):
         done = self.save("sku,name,category,price,stock\nRED-BOOK,Redder Book,books,12.50,\nN,Lamp,Home,5,7")

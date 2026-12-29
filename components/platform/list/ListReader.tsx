@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type DragEvent } from "react";
 import Button from "../ui/Button";
 import Notice from "../ui/Notice";
-import { LoadingRows } from "../ui/States";
 
 /** Drop in a list, then answer what we couldn't work out from it. */
 const ListReader = ({ list }: { list: List }) => {
@@ -21,8 +20,6 @@ const ListReader = ({ list }: { list: List }) => {
     const file = event.dataTransfer.files[0];
     if (file) void list.upload(file);
   };
-
-  if (draft === undefined) return <LoadingRows rows={3} />;
 
   return (
     <div className="flex flex-col gap-5">
@@ -46,6 +43,7 @@ const ListReader = ({ list }: { list: List }) => {
             event.target.value = "";
           }}
         />
+        {/* Also while we look for an earlier list: most visitors have none, and nothing jumps. */}
         {draft ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{draft.filename}</p>
