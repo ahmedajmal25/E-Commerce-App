@@ -8,9 +8,25 @@
 
 (site) {
 	encode zstd gzip
-	header {
-		Strict-Transport-Security "max-age=31536000"
-		-Server
+	header -Server
+}
+
+(hsts) {
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+(app) {
+	import site
+
+	# Uploaded photos and logos.
+	handle_path /media/* {
+		root * /srv/media
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:3000
 	}
 }
 
@@ -20,6 +36,7 @@ https://api.{$DOMAIN} {
 		on_demand
 	}
 	import site
+	import hsts
 	reverse_proxy api:8000
 }
 
@@ -34,16 +51,17 @@ https:// {
 	tls {
 		on_demand
 	}
-	import site
+	import app
+	import hsts
+}
 
-	# Uploaded photos and logos.
-	handle_path /media/* {
-		root * /srv/media
-		header X-Content-Type-Options nosniff
-		file_server
+# To try it on your own computer (DOMAIN=localhost). No one hands out certificates
+# for these addresses, so Caddy makes them itself. Without HSTS, which would also
+# force HTTPS on the development servers.
+https://localhost, https://*.localhost {
+	tls {
+		issuer internal
+		on_demand
 	}
-
-	handle {
-		reverse_proxy web:3000
-	}
+	import app
 }

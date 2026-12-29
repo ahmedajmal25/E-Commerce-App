@@ -6,7 +6,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 # The key is only needed to start Django; this one signs nothing.
 RUN SECRET_KEY=build-only python manage.py collectstatic --noinput \
-  && useradd --system app && mkdir -p media && chown app media
+  && useradd --system --create-home app && mkdir -p media && chown app media
 USER app
 EXPOSE 8000
 # Access logs would contain visitors' addresses; errors are logged by Django.

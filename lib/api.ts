@@ -10,7 +10,7 @@ export const PAGE_SIZE = 12;
 
 async function get<T>(path: string): Promise<T> {
   // Prices and stock must be current, so nothing is cached between visits.
-  const incoming = await headers(); // middleware.ts puts the shop in here.
+  const incoming = await headers(); // proxy.ts puts the shop in here.
   const response = await fetch(`${API_URL}/api/${path}`, {
     cache: "no-store",
     headers: {
@@ -30,7 +30,7 @@ export const getShop = cache(async () => {
   return theme ? { ...shop, theme } : shop;
 });
 
-/** The theme an owner is trying with ?theme=, already checked by middleware.ts. */
+/** The theme an owner is trying with ?theme=, already checked by proxy.ts. */
 export const getTriedTheme = async () => (await headers()).get("x-shop-theme") as Theme | null;
 
 export const getPlatform = cache(() => get<Platform>("platform"));
