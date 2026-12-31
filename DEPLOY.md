@@ -112,6 +112,8 @@ A real shop needs a paid plan or a server of your own (above).
 | `DEMO` | web | `true` shows a notice on the main site |
 | `API_URL` | web | `https://MY-API.vercel.app` |
 
+Don't set `AI_API_KEY` for a public demo: anybody can sign up and use it.
+
 Every deployment of the API brings the database up to date and makes the shop
 "Linden Market" with photos, if it isn't there (`manage.py seed_demo`).
 
@@ -132,6 +134,22 @@ Set `STRIPE_SECRET_KEY` (start with a test key), `STRIPE_WEBHOOK_SECRET` and
 `STRIPE_PLAN_PRICE`, then run `docker compose up -d`. In Stripe, add two
 webhooks to `https://api.YOURDOMAIN/api/stripe/webhook`: one for your account and
 one for connected accounts. The events are listed in README.md.
+
+## Descriptions written by AI
+
+Optional. Set `AI_API_KEY` in `.env` and run `docker compose up -d`. Without it the
+feature stays hidden. Before you do:
+
+- **Limits.** `AI_DRAFTS_PER_SHOP` (10) and `AI_REQUESTS_PER_DAY` (60) are for a day
+  in UTC. 60 leaves room for tests on
+  [Groq's free plan](https://console.groq.com/docs/rate-limits), which allows 100 a day
+  for each model. With a paid plan, set a spending limit at the service too.
+- **Privacy.** Product names, categories, options and pack sizes go to the AI
+  service, for Groq in the USA. Read [how it handles data](https://console.groq.com/docs/your-data)
+  and name the service in your privacy policy if your lawyer asks for it. No
+  customer data is sent, unless an owner puts some in a product's name.
+- **Time.** A draft takes up to 25 seconds. A proxy in front of the API has to wait
+  at least 30.
 
 ## Updating
 

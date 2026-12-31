@@ -1,0 +1,8 @@
+{
+  "source": "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+  "read_on": "2026-12-31",
+  "usd_per_million_tokens": {
+    "openai/gpt-oss-120b": { "input": 0.33, "output": 0.71 },
+    "openai/gpt-oss-20b": { "input": 0.17, "output": 0.36 }
+  }
+}

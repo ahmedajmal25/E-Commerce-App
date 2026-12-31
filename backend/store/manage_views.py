@@ -296,6 +296,8 @@ class ProductsView(OwnerView):
             )
         elif params.get("status") == "hidden":
             products = products.filter(is_active=False)
+        elif params.get("status") == "no_description":
+            products = products.filter(description="")
         return self.page(products, ProductSettingsSerializer)
 
     @transaction.atomic
