@@ -1,0 +1,49 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 01:36+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The AI service is busy. Try again in a minute."
+msgstr "Der KI-Dienst ist ausgelastet. Versuchen Sie es in einer Minute noch einmal."
+
+msgid "The AI service didn't answer. Try again in a moment."
+msgstr "Der KI-Dienst hat nicht geantwortet. Versuchen Sie es gleich noch einmal."
+
+msgid "AI descriptions aren't set up correctly. Please tell our support."
+msgstr "Die KI-Beschreibungen sind nicht richtig eingerichtet. Bitte melden Sie sich bei unserem Support."
+
+msgid "The AI's text didn't pass our checks. Try again, or write it yourself."
+msgstr "Der Text der KI hat unsere Prüfung nicht bestanden. Versuchen Sie es noch einmal oder schreiben Sie ihn selbst."
+
+msgid "ShopMind has reached its limit for AI descriptions today. Try again tomorrow."
+msgstr "ShopMind hat das heutige Limit für KI-Beschreibungen erreicht. Versuchen Sie es morgen wieder."
+
+msgid "Writing was interrupted. Try again."
+msgstr "Das Schreiben wurde unterbrochen. Versuchen Sie es noch einmal."
+
+msgid "There is too little information about this product. Give it a clearer name or category."
+msgstr "Zu diesem Produkt gibt es zu wenig Angaben. Geben Sie ihm einen klareren Namen oder eine passendere Kategorie."
+
+msgid "Another description for this shop is being written. Try again in a moment."
+msgstr "Für diesen Shop wird gerade eine andere Beschreibung geschrieben. Versuchen Sie es gleich noch einmal."
+
+msgid "Your shop has used all its AI descriptions for today. Try again tomorrow."
+msgstr "Ihr Shop hat alle KI-Beschreibungen für heute verbraucht. Versuchen Sie es morgen wieder."
+
+msgid "This product has a description by now. Approving replaces it."
+msgstr "Dieses Produkt hat inzwischen eine Beschreibung. Wenn Sie zustimmen, wird sie ersetzt."

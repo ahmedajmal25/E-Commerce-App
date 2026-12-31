@@ -1,0 +1,70 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 13:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+
+msgid "The AI service is busy. Try again in a minute."
+msgstr "El servicio de IA está ocupado. Inténtelo de nuevo en un minuto."
+
+msgid "The AI service didn't answer. Try again in a moment."
+msgstr "El servicio de IA no ha respondido. Inténtelo de nuevo en un momento."
+
+msgid "AI descriptions aren't set up correctly. Please tell our support."
+msgstr ""
+"Las descripciones con IA no están bien configuradas. Avise a nuestro equipo "
+"de asistencia."
+
+msgid "The AI's text didn't pass our checks. Try again, or write it yourself."
+msgstr ""
+"El texto de la IA no ha superado nuestros controles. Inténtelo de nuevo o "
+"escríbalo usted."
+
+msgid ""
+"ShopMind has reached its limit for AI descriptions today. Try again tomorrow."
+msgstr ""
+"ShopMind ha alcanzado su límite de descripciones con IA por hoy. Inténtelo "
+"de nuevo mañana."
+
+msgid "Writing was interrupted. Try again."
+msgstr "La redacción se ha interrumpido. Inténtelo de nuevo."
+
+msgid ""
+"There is too little information about this product. Give it a clearer name "
+"or category."
+msgstr ""
+"Hay muy poca información sobre este producto. Dele un nombre o una categoría "
+"más claros."
+
+msgid ""
+"Another description for this shop is being written. Try again in a moment."
+msgstr ""
+"Se está escribiendo otra descripción para esta tienda. Inténtelo de nuevo en "
+"un momento."
+
+msgid ""
+"Your shop has used all its AI descriptions for today. Try again tomorrow."
+msgstr ""
+"Su tienda ha usado todas sus descripciones con IA de hoy. Inténtelo de nuevo "
+"mañana."
+
+msgid "This product has a description by now. Approving replaces it."
+msgstr "Este producto ya tiene una descripción. Si la aprueba, se sustituirá."
+
+#~ msgid "Owner"
+#~ msgstr "Propietario"

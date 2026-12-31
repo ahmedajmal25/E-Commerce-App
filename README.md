@@ -72,6 +72,40 @@ they sign up. Nothing is saved to a shop until they confirm.
 The matching rules are in `FIELDS` in `backend/store/product_list.py`. From the
 command line: `manage.py import_products demo list.xlsx --check`.
 
+## Descriptions written by AI
+
+Many lists come without descriptions. Owners and managers can ask for drafts, and
+only approving one changes the product. So far this is the API; the dashboard
+pages come next.
+
+It is off until `backend/.env` has a key, for example a free one from
+[Groq](https://console.groq.com/keys):
+
+```
+AI_API_KEY=...
+```
+
+- Only the product's name, category, option, pack size and the shop's language are
+  sent, never anything about customers or orders.
+- An answer is refused if it has the wrong length or language, a price, a number
+  that isn't in the product's data, or HTML. **These checks can't notice every
+  invented fact**, so somebody has to read each draft.
+- A shop gets 10 drafts a day and the whole site 60 requests, including retries.
+  The other settings are in `backend/.env.example`.
+- `evals/descriptions/` measures how good a prompt is; see the README there.
+
+### Decisions
+
+| Decision | Why | The price of it |
+| --- | --- | --- |
+| Any service with OpenAI's chat completions, Groq first | Free to start, and changing it is a setting | Small differences between services remain, so run the evals after a change. Only the request format is tested here, not every service |
+| One product per request, one at a time for each shop | Fits the free limit, and one failure can't stop the others | Ten products take a while |
+| 25 seconds for a draft with all its retries | Next.js gives up on the API after 30 | A longer wait is left to the browser, with `retry_after` |
+| Counters in the database, raised in one `UPDATE` with its limit | Processes share no memory, and two requests can't both take the last place | A small write for every request |
+| Failed drafts count too | The limit on requests holds whatever goes wrong | A bad day at the AI service uses up a shop's drafts |
+| Instructions and product data are sent apart, and answers are checked | Names come from uploaded files and may contain instructions | It makes tricks harder, not impossible |
+| No model-based check for shops | It would double the requests | Only the evals have it |
+
 ## Payments
 
 Without a Stripe key, local development uses a demo payment page that takes no
@@ -144,6 +178,9 @@ cd backend && .venv/bin/python manage.py test
 npm run lint && npm run check:messages && npm run build
 ```
 
+No test ever calls a real AI service. Three tests of requests at the same moment need
+Postgres (`DATABASE_URL`) and are skipped on SQLite.
+
 Browser tests, with Playwright, on a desktop and a phone screen:
 
 ```bash
@@ -186,6 +223,7 @@ See [DEPLOY.md](DEPLOY.md).
 | `backend/store/checkout.py` | Orders, stock, card payments and refunds |
 | `backend/store/billing.py` | Owners' plans and their Stripe accounts |
 | `backend/store/manage_views.py` | The API behind the owner dashboard |
+| `backend/descriptions/` | Drafts written by AI: `ai.py` talks to the service, `writer.py` has the rules, `limits.py` counts |
 | `backend/store/tables.py` | Reads Excel and CSV files |
 | `backend/store/product_list.py` | Works out what the columns mean, checks and saves |
 | `backend/store/shop.py` | Decides which shop a request is for |

@@ -31,10 +31,11 @@ export default defineConfig({
         DATABASE_URL: "sqlite:///e2e.sqlite3",
         FRONTEND_URL: WEB,
         RATE_LIMITS: "off",
-        // Set, but empty, so that backend/.env can't turn on real emails or payments.
+        // Set, but empty, so that backend/.env can't turn on real emails, payments or AI.
         EMAIL_HOST: "",
         STRIPE_SECRET_KEY: "",
         STRIPE_WEBHOOK_SECRET: "",
+        AI_API_KEY: "",
       },
     },
     {

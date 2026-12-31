@@ -66,6 +66,10 @@ ALLOWED = {
     "manage/help": {"get": MANAGER, "post": MANAGER},
     "manage/help/<int:pk>": {"get": MANAGER, "post": MANAGER},
     "manage/legal": {"get": MANAGER},
+    "manage/descriptions": {"get": MANAGER, "post": MANAGER},
+    "manage/descriptions/<int:pk>": {"patch": MANAGER},
+    "manage/descriptions/<int:pk>/approve": {"post": MANAGER},
+    "manage/descriptions/<int:pk>/reject": {"post": MANAGER},
     "manage/legal/<str:kind>": {"get": MANAGER, "put": MANAGER, "delete": MANAGER},
 }
 # Without this, closing the shop is what is being asked for.

@@ -2,6 +2,7 @@
 
 import os
 import re
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -66,6 +67,7 @@ INSTALLED_APPS = [
     "aftersales",
     "business",
     "operations",
+    "descriptions",
 ]
 
 MIDDLEWARE = [
@@ -154,6 +156,7 @@ REST_FRAMEWORK = {
         "invite": "20/hour",
         "help": "20/hour",
         "report": "10/hour",
+        "describe": "30/hour",
     },
     # Next.js sits in front of the API and adds the visitor's address.
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "1")),
@@ -197,6 +200,23 @@ DEMO_PAYMENTS = DEBUG and not STRIPE_SECRET_KEY
 
 # Largest request with a file: a product photo or a CSV.
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+# --- Descriptions written by AI -------------------------------------------
+# Any service that speaks OpenAI's chat completions. Without a key, it's all hidden.
+AI_API_KEY = os.environ.get("AI_API_KEY", "")
+AI_BASE_URL = os.environ.get("AI_BASE_URL") or "https://api.groq.com/openai/v1"
+AI_WRITE_MODEL = os.environ.get("AI_WRITE_MODEL") or "openai/gpt-oss-120b"
+AI_CHECK_MODEL = os.environ.get("AI_CHECK_MODEL") or "openai/gpt-oss-20b"  # Only for evals.
+AI_PROMPT = os.environ.get("AI_PROMPT") or "write-v1"
+# "none" leaves it out, for models that don't know this setting.
+AI_REASONING_EFFORT = (os.environ.get("AI_REASONING_EFFORT") or "low").replace("none", "")
+AI_TIMEOUT = float(os.environ.get("AI_TIMEOUT") or 10)  # Seconds, for one try.
+# A day, counted in UTC. The second one counts every request, also retries.
+AI_DRAFTS_PER_SHOP = int(os.environ.get("AI_DRAFTS_PER_SHOP") or 10)
+AI_REQUESTS_PER_DAY = int(os.environ.get("AI_REQUESTS_PER_DAY") or 60)
+if sys.argv[1:2] == ["test"]:
+    # Tests must never reach a real service, whatever backend/.env says.
+    AI_API_KEY, AI_BASE_URL = "", "http://127.0.0.1:9/v1"
 
 # --- Logs -----------------------------------------------------------------
 # In production, one line of JSON each and no personal data (operations/logs.py).
