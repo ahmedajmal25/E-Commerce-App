@@ -1,6 +1,7 @@
 "use client";
 
 import { chooseLanguage, isLanguage, LANGUAGES } from "@/lib/languages";
+import { useReady } from "@/lib/useReady";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
@@ -8,10 +9,12 @@ const LanguagePicker = ({ className = "" }: { className?: string }) => {
   const t = useTranslations("platform.common");
   const locale = useLocale();
   const router = useRouter();
+  const ready = useReady();
   return (
     <select
       aria-label={t("language")}
       value={locale}
+      disabled={!ready}
       onChange={(event) => {
         if (!isLanguage(event.target.value)) return;
         chooseLanguage(event.target.value);

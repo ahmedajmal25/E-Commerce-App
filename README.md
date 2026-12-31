@@ -151,7 +151,8 @@ npx playwright install chromium   # first time only
 npm run test:e2e
 ```
 
-They upload a product list and publish the shop, buy a product, and log in and out.
+They upload a product list and publish the shop, buy a product, log in and out, and
+click before the page's scripts have loaded.
 They start their own copy of the site, with an empty database and without emails or
 Stripe, so your own shops stay as they are. The API has to be set up first (see
 above). All of this also runs on GitHub for every push.

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO_SHOP, newAccount, register, signIn, untilSeen } from "./accounts";
+import { DEMO_SHOP, holdScripts, newAccount, register, signIn, untilSeen } from "./accounts";
 
 test("an owner logs in on the main site and out again", async ({ page }) => {
   const account = newAccount();
@@ -41,14 +41,7 @@ test("what someone types before the page has finished loading is kept", async ({
   const account = newAccount();
   await register(page, account);
 
-  // Holds the scripts back, as a slow connection would.
-  let release = () => {};
-  const typed = new Promise<void>((resolve) => (release = resolve));
-  await page.route(/\/_next\/static\/.+\.js/, async (route) => {
-    await typed;
-    await route.continue();
-  });
-
+  const release = await holdScripts(page);
   await page.goto("/login", { waitUntil: "commit" });
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Password").fill(account.password);

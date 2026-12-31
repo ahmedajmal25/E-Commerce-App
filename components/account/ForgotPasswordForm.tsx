@@ -7,12 +7,14 @@ import FormPage from "@/components/form/FormPage";
 import { useSubmit } from "@/components/form/useSubmit";
 import Message from "@/components/store/Message";
 import { api } from "@/lib/client";
+import { useReady } from "@/lib/useReady";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 const ForgotPasswordForm = () => {
   const t = useTranslations("shop");
   const { busy, error, fields, submit } = useSubmit();
+  const ready = useReady();
   const [sentTo, setSentTo] = useState("");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -39,7 +41,7 @@ const ForgotPasswordForm = () => {
     >
       <Field label={t("common.email")} name="email" type="email" autoComplete="email" required error={fields.email} />
       <FormError>{error}</FormError>
-      <Button disabled={busy}>{busy ? t("account.sending") : t("account.sendLink")}</Button>
+      <Button disabled={busy || !ready}>{busy ? t("account.sending") : t("account.sendLink")}</Button>
     </FormPage>
   );
 };

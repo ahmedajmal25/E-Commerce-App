@@ -9,6 +9,7 @@ import { useSubmit } from "@/components/form/useSubmit";
 import Message from "@/components/store/Message";
 import { useStore } from "@/components/store/StoreProvider";
 import { api, ApiError } from "@/lib/client";
+import { useReady } from "@/lib/useReady";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -17,6 +18,7 @@ const ResetPasswordForm = () => {
   const t = useTranslations("shop");
   const { reload } = useStore();
   const { busy, error, fields, submit } = useSubmit();
+  const ready = useReady();
   const [done, setDone] = useState(false);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -58,7 +60,7 @@ const ResetPasswordForm = () => {
         error={fields.password}
       />
       <FormError>{error}</FormError>
-      <Button disabled={busy}>{busy ? t("common.saving") : t("account.savePassword")}</Button>
+      <Button disabled={busy || !ready}>{busy ? t("common.saving") : t("account.savePassword")}</Button>
     </FormPage>
   );
 };

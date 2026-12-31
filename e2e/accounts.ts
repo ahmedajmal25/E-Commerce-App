@@ -23,6 +23,17 @@ export async function register(page: Page, account: { email: string; password: s
   await page.context().clearCookies();
 }
 
+/** Holds the page's scripts back, as a slow connection would, until the returned function is called. */
+export async function holdScripts(page: Page) {
+  let release = () => {};
+  const waited = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/_next\/static\/.+\.js/, async (route) => {
+    await waited;
+    await route.continue();
+  });
+  return release;
+}
+
 /**
  * A click does nothing until the page's scripts are running, which a test can be
  * too fast for. Like a person would, this tries again until the result shows.
