@@ -7,6 +7,7 @@ import FormPage from "@/components/form/FormPage";
 import { useSubmit } from "@/components/form/useSubmit";
 import { useStore } from "@/components/store/StoreProvider";
 import { api } from "@/lib/client";
+import { useReady } from "@/lib/useReady";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ const AccountForm = ({ mode, next }: { mode: "login" | "register"; next: string 
   const { user, reload } = useStore();
   const router = useRouter();
   const { busy, error, fields, submit } = useSubmit();
+  const ready = useReady();
   const registering = mode === "register";
 
   // Both after signing in here, and for people who already were.
@@ -70,7 +72,7 @@ const AccountForm = ({ mode, next }: { mode: "login" | "register"; next: string 
         error={fields.password}
       />
       <FormError>{error}</FormError>
-      <Button disabled={busy}>
+      <Button disabled={busy || !ready}>
         {busy ? t("common.oneMoment") : registering ? t("account.create") : t("common.signIn")}
       </Button>
       {!registering && <Link href="/forgot-password" className="link self-start">{t("account.forgot")}</Link>}

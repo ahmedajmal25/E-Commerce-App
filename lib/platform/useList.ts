@@ -34,6 +34,7 @@ export function useList() {
 
   // One after the other, so that quick answers can't overtake each other.
   const run = (action: () => Promise<ListDraft | null>) => {
+    setBusy(true); // At once: the first answer can still be on its way.
     queue.current = queue.current.then(async () => {
       setBusy(true);
       setError("");
